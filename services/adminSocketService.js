@@ -35,7 +35,7 @@ module.exports = function (io) {
 
     socket.on("disconnect", () => {
       connectedAdmins.delete(adminId);
-      console.log(`❌ Admin ${adminId} disconnected`);
+      console.log(`Admin ${adminId} disconnected`);
     });
   });
 
