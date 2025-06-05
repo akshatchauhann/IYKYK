@@ -9,9 +9,20 @@ const Navbar = () => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [searchActive, setSearchActive] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [categoryDropdownOpen, setCategoryDropdownOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
   const searchInputRef = useRef(null);
+  const categoryDropdownRef = useRef(null);
+
+  // Sample categories - replace with your actual categories
+  const categories = [
+    { name: "Jewelry", slug: "jewelry", subcategories: ["Necklaces", "Rings", "Earrings", "Bracelets"] },
+    { name: "Watches", slug: "watches", subcategories: ["Luxury", "Sport", "Classic", "Smart"] },
+    { name: "Accessories", slug: "accessories", subcategories: ["Bags", "Scarves", "Sunglasses", "Belts"] },
+    { name: "Perfumes", slug: "perfumes", subcategories: ["Women", "Men", "Unisex", "Gift Sets"] },
+    { name: "Home Decor", slug: "home-decor", subcategories: ["Lighting", "Vases", "Candles", "Art"] }
+  ];
 
   useEffect(() => {
     const handleScroll = () => {
@@ -24,6 +35,7 @@ const Navbar = () => {
   useEffect(() => {
     setIsOpen(false); // Close mobile menu on route change
     setSearchActive(false); // Close search on route change
+    setCategoryDropdownOpen(false); // Close category dropdown on route change
   }, [location]);
 
   // Only check login status without adding complex login/logout functionality
@@ -53,6 +65,16 @@ const Navbar = () => {
     }
   };
 
+  const handleCategoryClick = (categorySlug) => {
+    navigate(`/category/${categorySlug}`);
+    setCategoryDropdownOpen(false);
+  };
+
+  const handleSubcategoryClick = (categorySlug, subcategory) => {
+    navigate(`/category/${categorySlug}/${subcategory.toLowerCase().replace(' ', '-')}`);
+    setCategoryDropdownOpen(false);
+  };
+
   const handleClickOutside = (e) => {
     // Close search if clicking outside search area
     if (
@@ -62,6 +84,15 @@ const Navbar = () => {
     ) {
       setSearchActive(false);
     }
+
+    // Close category dropdown if clicking outside
+    if (
+      categoryDropdownOpen &&
+      categoryDropdownRef.current &&
+      !categoryDropdownRef.current.contains(e.target)
+    ) {
+      setCategoryDropdownOpen(false);
+    }
   };
 
   // Add event listener for click outside
@@ -70,13 +101,14 @@ const Navbar = () => {
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, [searchActive]);
+  }, [searchActive, categoryDropdownOpen]);
 
-  // Handle escape key to close search
+  // Handle escape key to close search and dropdown
   useEffect(() => {
     const handleEsc = (e) => {
       if (e.key === "Escape") {
         setSearchActive(false);
+        setCategoryDropdownOpen(false);
       }
     };
     window.addEventListener("keydown", handleEsc);
@@ -87,21 +119,16 @@ const Navbar = () => {
 
   return (
     <header
-      className={`fixed top-0 left-0 w-full z-40 transition-all duration-300 ${
+      className={`fixed top-0 left-0 w-full z-40 transition-all duration-700 ease-out ${
         scrolled
-          ? "bg-cream bg-opacity-90 backdrop-blur-sm shadow-sm"
-          : "bg-transparent"
+          ? "bg-white/90 backdrop-blur-md shadow-lg border-b border-gray-200/60"
+          : "bg-white/60 backdrop-blur-sm"
       }`}
     >
       <div className="container mx-auto px-4 py-4 flex justify-between items-center">
         <Link to="/" className="flex items-center">
-          <img
-            src="/assets/logo.svg"
-            alt="LUXE LUMINAA"
-            className="h-auto w-auto max-h-8 mr-4"
-          />
           <span className="font-cormorant text-xl md:text-2xl tracking-widest">
-            LUXE LUMINAA
+            KALASWATI
           </span>
         </Link>
 
@@ -126,6 +153,73 @@ const Navbar = () => {
               {item}
             </Link>
           ))}
+
+          {/* Categories Dropdown */}
+          <div className="relative" ref={categoryDropdownRef}>
+            <button
+              onClick={() => setCategoryDropdownOpen(!categoryDropdownOpen)}
+              className="flex items-center text-sm tracking-wider hover:text-amber-700 transition-colors"
+            >
+              Categories
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className={`w-4 h-4 ml-1 transition-transform duration-200 ${
+                  categoryDropdownOpen ? "rotate-180" : ""
+                }`}
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={1.5}
+                  d="M19 9l-7 7-7-7"
+                />
+              </svg>
+            </button>
+
+            <AnimatePresence>
+              {categoryDropdownOpen && (
+                <motion.div
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.2 }}
+                  className="absolute top-full left-0 mt-2 w-80 bg-white rounded-lg shadow-lg border border-gray-100 py-4 z-50"
+                >
+                  <div className="grid grid-cols-1">
+                    {categories.map((category) => (
+                      <div key={category.slug} className="group">
+                        <button
+                          onClick={() => handleCategoryClick(category.slug)}
+                          className="w-full text-left px-6 py-3 hover:bg-amber-50 transition-colors border-b border-gray-50 last:border-b-0"
+                        >
+                          <div className="font-medium text-gray-900 mb-1">
+                            {category.name}
+                          </div>
+                          <div className="flex flex-wrap gap-2">
+                            {category.subcategories.map((sub) => (
+                              <button
+                                key={sub}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleSubcategoryClick(category.slug, sub);
+                                }}
+                                className="text-xs text-gray-600 hover:text-amber-700 transition-colors"
+                              >
+                                {sub}
+                              </button>
+                            ))}
+                          </div>
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
         </nav>
 
         {/* Right side actions */}
@@ -286,7 +380,7 @@ const Navbar = () => {
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.3 }}
-            className="md:hidden bg-cream shadow-lg"
+            className="md:hidden bg-white/80 backdrop-blur-md shadow-lg border-t border-gray-200/50"
           >
             <div className="container mx-auto px-4 py-4">
               {/* Mobile Search */}
@@ -320,6 +414,7 @@ const Navbar = () => {
                   </button>
                 </div>
               </form>
+
               <nav className="flex flex-col space-y-4">
                 {["Home", "Shop", "About", "Contact"].map((item) => (
                   <Link
@@ -331,10 +426,38 @@ const Navbar = () => {
                   </Link>
                 ))}
 
+                {/* Mobile Categories */}
+                <div className="border-t pt-4">
+                  <h3 className="text-sm font-medium mb-3 text-gray-900">Categories</h3>
+                  <div className="space-y-3">
+                    {categories.map((category) => (
+                      <div key={category.slug}>
+                        <button
+                          onClick={() => handleCategoryClick(category.slug)}
+                          className="text-sm text-left hover:text-amber-700 transition-colors font-medium"
+                        >
+                          {category.name}
+                        </button>
+                        <div className="ml-4 mt-1 flex flex-wrap gap-2">
+                          {category.subcategories.map((sub) => (
+                            <button
+                              key={sub}
+                              onClick={() => handleSubcategoryClick(category.slug, sub)}
+                              className="text-xs text-gray-600 hover:text-amber-700 transition-colors"
+                            >
+                              {sub}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
                 {/* Mobile Cart Link - Always visible but redirects to login if not logged in */}
                 <Link
                   to={isLoggedIn ? "/cart" : "/LoginPage"}
-                  className="text-sm py-2 tracking-wider hover:text-amber-700 transition-colors flex items-center"
+                  className="text-sm py-2 tracking-wider hover:text-amber-700 transition-colors flex items-center border-t pt-4"
                 >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
