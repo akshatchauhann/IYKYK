@@ -1,6 +1,6 @@
 const express = require("express");
 const router = express.Router();
-const userController = require("../controllers/userController");
+const userController = require("../controller/userController");
 const authMiddleware = require("../middleware/authMiddleware"); // JWT-based auth
 
 // Public routes

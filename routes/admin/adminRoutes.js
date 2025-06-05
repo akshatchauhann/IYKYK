@@ -2,9 +2,9 @@ const express = require("express");
 const {
   loginAdmin,
   getAdminProfile,
-} = require("../controllers/adminController");
+} = require("../../controller/admin/adminController");
 
-const { protectAdmin } = require("../../middleware/authMiddleware");
+const { protectAdmin } = require("../../middleware/adminMiddleware");
 
 const router = express.Router();
 

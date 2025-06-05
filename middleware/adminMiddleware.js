@@ -1,5 +1,5 @@
 const jwt = require("jsonwebtoken");
-const Admin = require("../models/Admin");
+const Admin = require("../models/adminModel");
 
 const protectAdmin = async (req, res, next) => {
   let token;

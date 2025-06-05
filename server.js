@@ -3,12 +3,14 @@ const dotenv = require("dotenv");
 const cors = require("cors");
 const morgan = require("morgan");
 const http = require("http");
-const mongoose = require("mongoose");
+const connectDB = require("./connection/mongodb");
 const { initSocket } = require("./services/socketService");
 const adminSocketService = require("./services/adminSocketService");
 
 // Load .env variables
 dotenv.config();
+
+connectDB();
 
 // Express app setup
 const app = express();
@@ -28,10 +30,10 @@ app.use(express.urlencoded({ extended: true }));
 app.use(morgan("dev"));
 
 // Routes
-app.use("/api/users", require("./routes/userRoutes"));
-app.use("/api/admin", require("./routes/adminRoutes"));
-app.use("/api/products", require("./routes/productRoutes"));
-app.use("/api/orders", require("./routes/orderRoutes"));
+app.use("/users", require("./routes/userRoutes"));
+app.use("/admin", require("./routes/admin/adminRoutes"));
+app.use("/products", require("./routes/productRoutes"));
+app.use("/orders", require("./routes/orderRoutes"));
 // Add more route files as needed
 
 // Socket services
@@ -45,5 +47,5 @@ app.get("/", (req, res) => {
 });
 
 // Server start
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 5005;
 server.listen(PORT, () => console.log(`Server listening on port ${PORT}`));
