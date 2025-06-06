@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Filter, Search, Heart, Eye, ShoppingBag, ChevronDown, X, Star } from "lucide-react";
 
@@ -9,6 +9,7 @@ const Shop = () => {
   const [showFilters, setShowFilters] = useState(false);
   const [viewMode, setViewMode] = useState("grid");
   const [favorites, setFavorites] = useState(new Set());
+  const [visibleImages, setVisibleImages] = useState(new Set());
 
   const filters = [
     { id: "all", name: "All Collections", count: 48 },
@@ -134,6 +135,34 @@ const Shop = () => {
     setFavorites(newFavorites);
   };
 
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          const imageId = parseInt(entry.target.dataset.imageId);
+          if (entry.isIntersecting) {
+            setVisibleImages(prev => new Set([...prev, imageId]));
+          } else {
+            setVisibleImages(prev => {
+              const newSet = new Set(prev);
+              newSet.delete(imageId);
+              return newSet;
+            });
+          }
+        });
+      },
+      {
+        threshold: 0.3,
+        rootMargin: '0px'
+      }
+    );
+
+    const imageElements = document.querySelectorAll('[data-image-id]');
+    imageElements.forEach(el => observer.observe(el));
+
+    return () => observer.disconnect();
+  }, [filteredArtworks]);
+
   return (
     <main className="min-h-screen bg-stone-50">
       {/* Hero Section */}
@@ -152,7 +181,7 @@ const Shop = () => {
               className="h-px bg-amber-600 mx-auto mb-8"
             />
             
-            <h1 className="font-cormorant text-5xl md:text-7xl font-light mb-6 text-stone-800 tracking-wide">
+            <h1 className="font-serif text-5xl md:text-7xl font-light mb-6 text-stone-800 tracking-wide">
               The Collection
             </h1>
             
@@ -269,30 +298,33 @@ const Shop = () => {
             </p>
           </motion.div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredArtworks.map((artwork, index) => (
               <motion.div
                 key={artwork.id}
                 initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: index * 0.1 }}
-                className="group cursor-pointer"
+                className="group cursor-pointer bg-white rounded-lg overflow-hidden shadow-sm hover:shadow-lg transition-shadow duration-300"
+                data-image-id={artwork.id}
               >
-                <div className="relative overflow-hidden aspect-[4/5] mb-6 bg-stone-100">
+                <div className="relative w-full h-64 overflow-hidden bg-stone-100">
                   <img
                     src={artwork.image}
                     alt={artwork.title}
-                    className="w-full h-full object-cover grayscale group-hover:grayscale-0 transform group-hover:scale-105 transition-all duration-700"
+                    className={`w-full h-full object-cover transform group-hover:scale-105 transition-all duration-[2000ms] ease-in-out ${
+                      visibleImages.has(artwork.id) ? 'grayscale-0' : 'grayscale'
+                    }`}
                   />
                   
                   {artwork.featured && (
-                    <div className="absolute top-4 left-4 bg-amber-600 text-white px-3 py-1 text-xs tracking-wider">
+                    <div className="absolute top-2 left-2 bg-amber-600 text-white px-2 py-1 text-xs tracking-wider">
                       FEATURED
                     </div>
                   )}
 
                   {artwork.originalPrice && (
-                    <div className="absolute top-4 right-4 bg-red-600 text-white px-3 py-1 text-xs tracking-wider">
+                    <div className="absolute top-2 right-2 bg-red-600 text-white px-2 py-1 text-xs tracking-wider">
                       SALE
                     </div>
                   )}
@@ -300,65 +332,65 @@ const Shop = () => {
                   <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-opacity duration-500" />
                   
                   <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-                    <div className="flex space-x-4">
+                    <div className="flex space-x-2">
                       <motion.button
                         whileHover={{ scale: 1.1 }}
                         whileTap={{ scale: 0.9 }}
                         onClick={() => toggleFavorite(artwork.id)}
-                        className="p-3 bg-white rounded-full shadow-lg hover:shadow-xl transition-shadow"
+                        className="p-2 bg-white rounded-full shadow-lg hover:shadow-xl transition-shadow"
                       >
                         <Heart 
-                          className={`w-5 h-5 ${favorites.has(artwork.id) ? 'text-red-500 fill-current' : 'text-stone-600'}`} 
+                          className={`w-3 h-3 ${favorites.has(artwork.id) ? 'text-red-500 fill-current' : 'text-stone-600'}`} 
                         />
                       </motion.button>
                       
                       <motion.button
                         whileHover={{ scale: 1.1 }}
                         whileTap={{ scale: 0.9 }}
-                        className="p-3 bg-white rounded-full shadow-lg hover:shadow-xl transition-shadow"
+                        className="p-2 bg-white rounded-full shadow-lg hover:shadow-xl transition-shadow"
                       >
-                        <Eye className="w-5 h-5 text-stone-600" />
+                        <Eye className="w-3 h-3 text-stone-600" />
                       </motion.button>
                       
                       <motion.button
                         whileHover={{ scale: 1.1 }}
                         whileTap={{ scale: 0.9 }}
-                        className="p-3 bg-stone-800 rounded-full shadow-lg hover:shadow-xl transition-shadow"
+                        className="p-2 bg-stone-800 rounded-full shadow-lg hover:shadow-xl transition-shadow"
                       >
-                        <ShoppingBag className="w-5 h-5 text-white" />
+                        <ShoppingBag className="w-3 h-3 text-white" />
                       </motion.button>
                     </div>
                   </div>
                 </div>
                 
-                <div className="space-y-3">
-                  <div className="flex items-center space-x-2 text-sm">
+                <div className="p-3 space-y-2">
+                  <div className="flex items-center space-x-1 text-xs">
                     <div className="flex items-center space-x-1">
                       {[...Array(5)].map((_, i) => (
                         <Star
                           key={i}
-                          className={`w-3 h-3 ${i < Math.floor(artwork.rating) ? 'text-amber-400 fill-current' : 'text-stone-300'}`}
+                          className={`w-2.5 h-2.5 ${i < Math.floor(artwork.rating) ? 'text-amber-400 fill-current' : 'text-stone-300'}`}
                         />
                       ))}
                     </div>
-                    <span className="text-stone-500">({artwork.reviews})</span>
+                    <span className="text-stone-500 text-xs">({artwork.reviews})</span>
                   </div>
                   
                   <div>
-                    <h3 className="font-cormorant text-xl text-stone-800 mb-1 group-hover:text-amber-700 transition-colors">
+                    <h3 className="font-serif text-sm text-stone-800 mb-1 group-hover:text-amber-700 transition-colors line-clamp-1">
                       {artwork.title}
                     </h3>
-                    <p className="text-stone-600 text-sm mb-2">{artwork.artist}</p>
-                    <p className="text-xs text-stone-500 mb-3">{artwork.medium} • {artwork.dimensions}</p>
+                    <p className="text-stone-600 text-xs mb-1 line-clamp-1">{artwork.artist}</p>
+                    <p className="text-xs text-stone-500 mb-2 line-clamp-1">{artwork.medium}</p>
                   </div>
                   
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-2">
-                      <span className="text-xl font-light text-stone-800">
+                    <div className="flex flex-col">
+                      <span className="text-sm font-medium text-stone-800">
                         ${artwork.price.toLocaleString()}
                       </span>
                       {artwork.originalPrice && (
-                        <span className="text-sm text-stone-500 line-through">
+                        <span className="text-xs text-stone-500 line-through">
                           ${artwork.originalPrice.toLocaleString()}
                         </span>
                       )}
@@ -367,9 +399,9 @@ const Shop = () => {
                     <motion.button
                       whileHover={{ scale: 1.05 }}
                       whileTap={{ scale: 0.95 }}
-                      className="text-sm text-amber-700 hover:text-amber-800 border-b border-amber-700 hover:border-amber-800 pb-1 transition-colors"
+                      className="text-xs text-amber-700 hover:text-amber-800 border-b border-amber-700 hover:border-amber-800 pb-1 transition-colors"
                     >
-                      View Details
+                      View
                     </motion.button>
                   </div>
                 </div>
@@ -387,37 +419,6 @@ const Shop = () => {
             <button className="group px-8 py-4 border border-stone-300 text-stone-700 hover:bg-stone-800 hover:text-white hover:border-stone-800 transition-all duration-500">
               <span className="font-light tracking-wider">Load More Artworks</span>
             </button>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Newsletter Section */}
-      <section className="py-16 bg-stone-800">
-        <div className="container mx-auto px-4 max-w-4xl text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8 }}
-          >
-            <h2 className="font-cormorant text-3xl md:text-4xl font-light text-white mb-6">
-              Stay Connected to <em className="text-amber-400">Art</em>
-            </h2>
-            
-            <p className="text-stone-300 mb-8 leading-relaxed">
-              Be the first to discover new acquisitions and exclusive collections
-            </p>
-            
-            <div className="flex flex-col sm:flex-row max-w-md mx-auto">
-              <input
-                type="email"
-                placeholder="Your email address"
-                className="flex-1 px-4 py-3 bg-white text-stone-800 focus:outline-none sm:rounded-l sm:rounded-r-none rounded"
-              />
-              <button className="px-6 py-3 bg-amber-600 text-white hover:bg-amber-700 transition-colors sm:rounded-r sm:rounded-l-none rounded sm:rounded-t-none sm:mt-0 mt-2">
-                Subscribe
-              </button>
-            </div>
           </motion.div>
         </div>
       </section>
