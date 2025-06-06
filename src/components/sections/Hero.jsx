@@ -98,12 +98,6 @@ const HeroSection = () => {
       {/* Enhanced gradient overlay */}
       <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/60 z-10" />
 
-
-
-
-
-
-
       {/* Content */}
       <div className="absolute inset-0 z-20 flex items-center justify-start pl-16">
         <div className="max-w-2xl text-left">
@@ -121,19 +115,23 @@ const HeroSection = () => {
             </span>
           </motion.div>
 
-          {/* Main heading */}
+          {/* Main heading with different font options */}
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1, ease: "easeOut" }}
             className="mb-8"
           >
-            <h1 className="text-5xl md:text-6xl lg:text-7xl text-white font-light tracking-wide leading-tight text-left">
+            {/* Option 2: Modern sans-serif (uncomment to use) */}
+            <h1 className="text-5xl md:text-6xl lg:text-7xl text-white font-sans font-light tracking-wide leading-tight text-left">
               Where{" "}
-              <span className="font-serif italic text-amber-200">Art</span>
+              <span className="font-sans italic text-amber-200">Art</span>
               <br />
               Finds Its Home
             </h1>
+           
+
+           
           </motion.div>
 
           {/* Dynamic description */}
@@ -158,50 +156,22 @@ const HeroSection = () => {
             className="flex flex-col sm:flex-row items-start justify-start gap-6"
           >
             {/* Shop Now Button */}
-            <motion.button
-              whileHover={{ scale: 1.02, y: -2 }}
-              whileTap={{ scale: 0.98 }}
-              className="group relative bg-white text-black px-8 py-4 text-sm font-medium tracking-wide uppercase transition-all duration-300 hover:bg-amber-50 hover:shadow-2xl overflow-hidden"
-            >
-              <motion.div
-                className="absolute inset-0 bg-gradient-to-r from-amber-400/20 to-transparent"
-                initial={{ x: "-100%" }}
-                whileHover={{ x: "100%" }}
-                transition={{ duration: 0.6 }}
-              />
+            <button className="group relative bg-white text-black px-8 py-4 text-sm font-medium tracking-wide uppercase transition-all duration-200 hover:bg-amber-50 hover:shadow-xl hover:scale-105 hover:-translate-y-1 overflow-hidden">
+              <div className="absolute inset-0 bg-gradient-to-r from-amber-400/20 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-500"></div>
               <span className="relative flex items-center gap-2">
                 Explore Collection
-                <motion.div 
-                  className="transition-transform duration-300 group-hover:translate-x-1"
-                  whileHover={{ rotate: 45 }}
-                >
-                  <ArrowRight size={16} />
-                </motion.div>
+                <ArrowRight size={16} className="transition-transform duration-200 group-hover:translate-x-1 group-hover:rotate-45" />
               </span>
-            </motion.button>
+            </button>
 
-            {/* Our Story Button */}
-            <motion.button
-              whileHover={{ scale: 1.02, y: -2 }}
-              whileTap={{ scale: 0.98 }}
-              className="group relative border border-white/30 text-white px-8 py-4 text-sm font-medium tracking-wide uppercase backdrop-blur-sm transition-all duration-300 hover:border-white/60 hover:bg-white/10 hover:shadow-2xl overflow-hidden"
-            >
-              <motion.div
-                className="absolute inset-0 bg-white/5"
-                initial={{ scale: 0, opacity: 0 }}
-                whileHover={{ scale: 1, opacity: 1 }}
-                transition={{ duration: 0.3 }}
-              />
+            {/* Our Heritage Button */}
+            <button className="group relative border border-white/30 text-white px-8 py-4 text-sm font-medium tracking-wide uppercase backdrop-blur-sm transition-all duration-200 hover:border-white/60 hover:bg-white/10 hover:shadow-xl hover:scale-105 hover:-translate-y-1 overflow-hidden">
+              <div className="absolute inset-0 bg-white/5 scale-0 group-hover:scale-100 transition-transform duration-200"></div>
               <span className="relative flex items-center gap-2">
                 Our Heritage
-                <motion.div 
-                  className="transition-transform duration-300"
-                  whileHover={{ rotate: 180 }}
-                >
-                  <Info size={16} />
-                </motion.div>
+                <Info size={16} className="transition-transform duration-300 group-hover:rotate-180" />
               </span>
-            </motion.button>
+            </button>
           </motion.div>
 
           {/* Enhanced decorative elements */}
