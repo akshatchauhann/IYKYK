@@ -1,201 +1,63 @@
-import { useEffect, useRef, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { ArrowRight, Info } from "lucide-react";
 
 const HeroSection = () => {
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const intervalRef = useRef(null);
-
-  // Background images array
-  const backgroundImages = [
-    {
-      src: "/images/bg-image-1.jpg",
-      alt: "Classical Art Gallery",
-      title: "Classical Heritage",
-      subtitle: "Timeless masterpieces that have shaped artistic legacy"
-    },
-    {
-      src: "/images/bg-image-2.jpg", 
-      alt: "Contemporary Art Space",
-      title: "Contemporary Vision",
-      subtitle: "Modern expressions that challenge and inspire"
-    },
-    {
-      src: "/images/bg-image-3.jpg",
-      alt: "Abstract Art Collection",
-      title: "Abstract Expressions",
-      subtitle: "Bold interpretations of emotion and form"
-    },
-    {
-      src: "/images/bg-image-4.jpg",
-      alt: "Portrait Gallery",
-      title: "Portrait Masters",
-      subtitle: "Capturing the essence of human character"
-    },
-    {
-      src: "/images/bg-image-5.jpg",
-      alt: "Sculpture Exhibition",
-      title: "Sculptural Forms",
-      subtitle: "Three-dimensional poetry in stone and bronze"
-    }
-  ];
-
-  // Auto-advance carousel - always running
-  useEffect(() => {
-    intervalRef.current = setInterval(() => {
-      setCurrentIndex((prevIndex) => 
-        prevIndex === backgroundImages.length - 1 ? 0 : prevIndex + 1
-      );
-    }, 4000); // Change image every 4 seconds
-
-    return () => {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-      }
-    };
-  }, [backgroundImages.length]);
-
-  // Navigation functions (keeping for potential future use)
-  const goToSlide = (index) => {
-    setCurrentIndex(index);
-  };
-
   return (
-    <section className="relative h-screen overflow-hidden">
-      {/* Background Images Carousel */}
-      <div className="absolute inset-0 z-0">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={currentIndex}
-            initial={{ opacity: 0, scale: 1.1 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.95 }}
-            transition={{ 
-              duration: 1.2, 
-              ease: [0.25, 0.46, 0.45, 0.94] 
-            }}
-            className="absolute inset-0"
-          >
-            <img
-              src={backgroundImages[currentIndex].src}
-              alt={backgroundImages[currentIndex].alt}
-              className="w-full h-full object-cover"
-              loading="eager"
-            />
-            
-            {/* Parallax overlay effect */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.8 }}
-              className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/50 to-black/30"
-            />
-          </motion.div>
-        </AnimatePresence>
-      </div>
+    <section className="relative w-full h-screen overflow-hidden bg-[#3d3d30] text-white">
+      {/* Background image */}
+      <img
+        src="/images/bg-image-6.jpg"
+        alt="Floral Hero"
+        className="absolute inset-0 w-full h-full object-cover opacity-90 z-0"
+      />
 
-      {/* Enhanced gradient overlay */}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/60 z-10" />
+      {/* Overlay */}
+      <div className="absolute inset-0 bg-gradient-to-r from-black/60 to-black/30 z-10" />
 
       {/* Content */}
-      <div className="absolute inset-0 z-20 flex items-center justify-start pl-16">
-        <div className="max-w-2xl text-left">
-          {/* Dynamic subtitle based on current image */}
+      <div className="relative z-20 flex flex-col lg:flex-row justify-between h-full px-8 lg:px-20 py-20">
+        {/* Left Side Text */}
+        <div className="flex flex-col justify-center lg:max-w-xl space-y-4 text-left">
+          <p className="tracking-widest text-sm lg:text-base text-gray-200 uppercase">
+            BESPOKE FLORAL DESIGNS FOR YOUR SPECIAL DAY
+          </p>
+          <h1 className="text-6xl lg:text-8xl font-serif text-white">
+            FLORALY
+          </h1>
+        </div>
+
+        {/* Right Side Buttons */}
+        {/* Call-to-Action Buttons styled like Floraly side grid */}
+        <div className="grid grid-cols-2 gap-4 max-w-sm mt-10 lg:mt-0">
+          {/* Explore Collection */}
           <motion.div
-            key={`subtitle-${currentIndex}`}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.6 }}
-            className="mb-4"
+            whileHover={{ scale: 1.05 }}
+            className="bg-white text-black rounded-xl flex items-center justify-center h-20 shadow-md cursor-pointer transition-all duration-300 group relative overflow-hidden"
           >
-            <span className="text-amber-200 text-sm font-medium tracking-widest uppercase">
-              {backgroundImages[currentIndex].title}
+            <div className="absolute inset-0 bg-gradient-to-r from-amber-400/20 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-500 z-0" />
+            <span className="relative z-10 flex items-center gap-2 font-medium text-sm tracking-wide uppercase">
+              Explore Collection
+              <ArrowRight
+                size={16}
+                className="transition-transform duration-200 group-hover:translate-x-1 group-hover:rotate-45"
+              />
             </span>
           </motion.div>
 
-          {/* Main heading with different font options */}
+          {/* Our Heritage */}
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, ease: "easeOut" }}
-            className="mb-8"
+            whileHover={{ scale: 1.05 }}
+            className="border border-white/30 text-white rounded-xl flex items-center justify-center h-20 backdrop-blur-sm shadow-md cursor-pointer transition-all duration-300 group relative overflow-hidden"
           >
-            {/* Option 2: Modern sans-serif (uncomment to use) */}
-            <h1 className="text-5xl md:text-6xl lg:text-7xl text-white font-sans font-light tracking-wide leading-tight text-left">
-              Where{" "}
-              <span className="font-sans italic text-amber-200">Art</span>
-              <br />
-              Finds Its Home
-            </h1>
-           
-
-           
+            <div className="absolute inset-0 bg-white/5 scale-0 group-hover:scale-100 transition-transform duration-300 z-0" />
+            <span className="relative z-10 flex items-center gap-2 font-medium text-sm tracking-wide uppercase">
+              Our Heritage
+              <Info
+                size={16}
+                className="transition-transform duration-300 group-hover:rotate-180"
+              />
+            </span>
           </motion.div>
-
-          {/* Dynamic description */}
-          <AnimatePresence mode="wait">
-            <motion.p
-              key={`desc-${currentIndex}`}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              transition={{ duration: 0.8 }}
-              className="text-lg md:text-xl text-neutral-300 max-w-xl mb-12 leading-relaxed font-light text-left"
-            >
-              {backgroundImages[currentIndex].subtitle}
-            </motion.p>
-          </AnimatePresence>
-
-          {/* Buttons */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, delay: 0.6, ease: "easeOut" }}
-            className="flex flex-col sm:flex-row items-start justify-start gap-6"
-          >
-            {/* Shop Now Button */}
-            <button className="group relative bg-white text-black px-8 py-4 text-sm font-medium tracking-wide uppercase transition-all duration-200 hover:bg-amber-50 hover:shadow-xl hover:scale-105 hover:-translate-y-1 overflow-hidden">
-              <div className="absolute inset-0 bg-gradient-to-r from-amber-400/20 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-500"></div>
-              <span className="relative flex items-center gap-2">
-                Explore Collection
-                <ArrowRight size={16} className="transition-transform duration-200 group-hover:translate-x-1 group-hover:rotate-45" />
-              </span>
-            </button>
-
-            {/* Our Heritage Button */}
-            <button className="group relative border border-white/30 text-white px-8 py-4 text-sm font-medium tracking-wide uppercase backdrop-blur-sm transition-all duration-200 hover:border-white/60 hover:bg-white/10 hover:shadow-xl hover:scale-105 hover:-translate-y-1 overflow-hidden">
-              <div className="absolute inset-0 bg-white/5 scale-0 group-hover:scale-100 transition-transform duration-200"></div>
-              <span className="relative flex items-center gap-2">
-                Our Heritage
-                <Info size={16} className="transition-transform duration-300 group-hover:rotate-180" />
-              </span>
-            </button>
-          </motion.div>
-
-          {/* Enhanced decorative elements */}
-          <div className="mt-16 space-y-4">
-            <motion.div
-              initial={{ width: 0 }}
-              animate={{ width: "120px" }}
-              transition={{ duration: 1.5, delay: 1, ease: "easeOut" }}
-              className="h-px bg-gradient-to-r from-amber-200 via-white/50 to-transparent"
-            />
-            
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 1.8 }}
-              className="flex items-center space-x-4 text-white/60 text-xs tracking-wider"
-            >
-              <span>CURATED</span>
-              <div className="w-1 h-1 bg-amber-200 rounded-full" />
-              <span>AUTHENTIC</span>
-              <div className="w-1 h-1 bg-amber-200 rounded-full" />
-              <span>TIMELESS</span>
-            </motion.div>
-          </div>
         </div>
       </div>
     </section>
