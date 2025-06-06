@@ -74,7 +74,7 @@ const Footer = () => {
 
   return (
     <motion.footer 
-      className="bg-light-taupe text-dark-gray pt-16 pb-8 relative overflow-hidden"
+      className="bg-amber-50 text-dark-gray pt-16 pb-8 relative overflow-hidden"
       initial="hidden"
       whileInView="visible"
       viewport={{ once: false, amount: 0.2 }}
@@ -115,7 +115,7 @@ const Footer = () => {
                   href={social.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-10 h-10 rounded-full bg-white shadow-sm flex items-center justify-center text-dark-gray transition-all duration-300 hover:shadow-md hover:bg-amber-50 hover:-translate-y-1"
+                  className="w-10 h-10 rounded-full bg-white shadow-sm flex items-center justify-center text-dark-gray transition-all duration-300 hover:shadow-md hover:bg-amber-100 hover:-translate-y-1"
                   aria-label={`Visit our ${social.name} page`}
                   whileHover={{ scale: 1.1 }}
                   whileTap={{ scale: 0.95 }}
@@ -225,14 +225,7 @@ const Footer = () => {
         </motion.div>
       </div>
 
-      {/* Decorative line at the top */}
-      <motion.div
-        className="absolute top-0 left-1/2 transform -translate-x-1/2 w-24 h-px bg-gradient-to-r from-transparent via-amber-300 to-transparent"
-        initial={{ scaleX: 0 }}
-        whileInView={{ scaleX: 1 }}
-        viewport={{ once: false }}
-        transition={{ duration: 0.8, delay: 0.2 }}
-      />
+
     </motion.footer>
   );
 };
