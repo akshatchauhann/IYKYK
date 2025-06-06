@@ -28,6 +28,52 @@ const Home = () => {
     },
   ];
 
+  // Different image sets for each carousel
+  const carousel1Images = [
+    "/images/Carousel-1/carousel-1-1.jpg",
+    "/images/Carousel-1/carousel-1-2.jpg",
+    "/images/Carousel-1/carousel-1-3.jpg",
+    "/images/Carousel-1/carousel-1-4.jpg",
+    "/images/Carousel-1/carousel-1-5.jpg",
+    "/images/Carousel-1/carousel-1-6.jpg",
+    "/images/Carousel-1/carousel-1-7.jpg",
+    "/images/Carousel-1/carousel-1-8.jpg",
+  ];
+
+  const carousel2Images = [
+    "/images/Carousel-2/carousel-2-1.jpg",
+    "/images/Carousel-2/carousel-2-2.jpg",
+    "/images/Carousel-2/carousel-2-3.jpg",
+    "/images/Carousel-2/carousel-2-4.jpg",
+    "/images/Carousel-2/carousel-2-5.jpg",
+    "/images/Carousel-2/carousel-2-6.jpg",
+    "/images/Carousel-2/carousel-2-7.jpg",
+    "/images/Carousel-2/carousel-2-8.jpg",
+  ];
+
+  const carousel3Images = [
+    "/images/Carousel-3/carousel-3-1.jpg",
+    "/images/Carousel-3/carousel-3-2.jpg",
+    "/images/Carousel-3/carousel-3-3.jpg",
+    "/images/Carousel-3/carousel-3-4.jpg",
+    "/images/Carousel-3/carousel-3-5.jpg",
+    "/images/Carousel-3/carousel-3-6.jpg",
+    "/images/Carousel-3/carousel-3-7.jpg",
+    "/images/Carousel-3/carousel-3-8.jpg",
+  ];
+
+  // Text carousel content
+  const textCarouselItems = [
+    "CURATED WITH PASSION",
+    "TIMELESS ELEGANCE",
+    "ARTISTIC HERITAGE",
+    "VINTAGE TREASURES",
+    "CULTURAL ARTIFACTS",
+    "HANDPICKED MASTERPIECES",
+    "STORIES OF THE PAST",
+    "ETERNAL BEAUTY",
+  ];
+
   return (
     <main className="w-full bg-stone-50">
       {/* Hero Section */}
@@ -51,10 +97,14 @@ const Home = () => {
                   transition={{ duration: 1.2 }}
                   className="aspect-[4/5] overflow-hidden max-w-sm mx-auto lg:mx-0"
                 >
-                  <img
+                  <motion.img
                     src="/images/art-5.jpg"
                     alt="Artistic heritage"
-                    className="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-700"
+                    className="w-full h-full object-cover transition-all duration-700"
+                    initial={{ filter: "grayscale(100%)" }}
+                    whileInView={{ filter: "grayscale(0%)" }}
+                    viewport={{ once: false, amount: 0.3 }}
+                    transition={{ duration: 1.5 }}
                   />
                 </motion.div>
                 
@@ -176,10 +226,14 @@ const Home = () => {
               >
                 <Link to={collection.link} className="block">
                   <div className="relative overflow-hidden aspect-[4/5] mb-4 max-w-xs mx-auto">
-                    <img
+                    <motion.img
                       src={collection.image}
                       alt={collection.name}
-                      className="w-full h-full object-cover grayscale group-hover:grayscale-0 transform group-hover:scale-105 transition-all duration-700"
+                      className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700"
+                      initial={{ filter: "grayscale(100%)" }}
+                      whileInView={{ filter: "grayscale(0%)" }}
+                      viewport={{ once: false, amount: 0.4 }}
+                      transition={{ duration: 1.2, delay: index * 0.1 }}
                     />
                     
                     <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-opacity duration-500"></div>
@@ -213,9 +267,63 @@ const Home = () => {
         </div>
       </section>
 
-      {/* Values Section - Compact */}
-      <section className="py-16 bg-stone-50">
-        <div className="container mx-auto px-4 max-w-5xl">
+      {/* Artistic Text Carousel Section */}
+      <section className="py-20 bg-stone-50 overflow-hidden relative">
+        <div className="relative">
+          {/* Main scrolling text */}
+          <div className="flex whitespace-nowrap">
+            <motion.div
+              animate={{ x: ['0%', '-100%'] }}
+              transition={{
+                duration: 120,
+                repeat: Infinity,
+                ease: "linear",
+                repeatType: "loop"
+              }}
+              className="flex items-center text-2xl md:text-3xl lg:text-4xl font-cormorant font-extralight"
+            >
+              {/* Create seamless continuous text */}
+              {[...textCarouselItems, ...textCarouselItems, ...textCarouselItems].map((text, index) => (
+                <span key={index} className="flex items-center">
+                  <motion.span 
+                    className="text-orange-500 opacity-70 tracking-[0.3em] uppercase transition-all duration-700"
+                    style={{
+                      opacity: 1,
+                      color: '#f97316'
+                    }}
+                    whileInView={{
+                      opacity: 1,
+                      color: '#ea580c'
+                    }}
+                    viewport={{
+                      amount: 0.5,
+                      margin: "-50% 0px -50% 0px"
+                    }}
+                    transition={{
+                      duration: 0.5,
+                      ease: "easeInOut"
+                    }}
+                  >
+                    {text}
+                  </motion.span>
+                  <span className="text-orange-400 opacity-50 mx-8">•</span>
+                </span>
+              ))}
+            </motion.div>
+          </div>
+        </div>
+        
+        {/* Center highlight zone indicator (invisible) */}
+        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-1 h-full pointer-events-none"></div>
+        
+        {/* Gradient fade edges */}
+        <div className="absolute inset-y-0 left-0 w-32 bg-gradient-to-r from-stone-50 to-transparent pointer-events-none"></div>
+        <div className="absolute inset-y-0 right-0 w-32 bg-gradient-to-l from-stone-50 to-transparent pointer-events-none"></div>
+      </section>
+
+      {/* Vertical Carousels Section */}
+      <section className="py-16 bg-white overflow-hidden">
+        <div className="container mx-auto px-4 max-w-6xl">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -225,102 +333,109 @@ const Home = () => {
           >
             <motion.div
               initial={{ width: 0 }}
-              whileInView={{ width: "60px" }}
+              whileInView={{ width: "80px" }}
               viewport={{ once: true }}
               transition={{ duration: 0.8 }}
               className="h-px bg-amber-600 mx-auto mb-6"
             ></motion.div>
             
-            {/* <h2 className="font-cormorant text-3xl font-light text-stone-800">
-              Our Promise
-            </h2> */}
-          </motion.div>
-
-          {/* <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {[
-              {
-                icon: "🎨",
-                title: "Authentic Artistry",
-                description: "Each piece carefully selected for its historical significance and artistic merit.",
-              },
-              {
-                icon: "🌍",
-                title: "Global Heritage",
-                description: "Sourced from cultures worldwide, celebrating humanity's diverse creative legacy.",
-              },
-              {
-                icon: "✨",
-                title: "Timeless Quality",
-                description: "Museum-quality preservation ensuring your treasures endure for generations.",
-              },
-            ].map((value, index) => (
-              <motion.div
-                key={value.title}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.8, delay: index * 0.15 }}
-                className="text-center group"
-              >
-                <motion.div 
-                  className="text-3xl mb-6 transform group-hover:scale-110 transition-transform duration-300"
-                  whileHover={{ rotate: [0, -10, 10, 0] }}
-                  transition={{ duration: 0.5 }}
-                >
-                  {value.icon}
-                </motion.div>
-                
-                <h3 className="font-cormorant text-lg text-stone-800 mb-3">
-                  {value.title}
-                </h3>
-                
-                <p className="text-stone-600 font-light leading-relaxed text-sm max-w-xs mx-auto">
-                  {value.description}
-                </p>
-              </motion.div>
-            ))}
-          </div> */}
-        </div>
-      </section>
-
-      {/* CTA Section - Compact */}
-      <section className="py-16 bg-stone-800">
-        <div className="container mx-auto px-4 text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8 }}
-            className="max-w-2xl mx-auto"
-          >
-            <h2 className="font-cormorant text-3xl md:text-4xl font-light text-white mb-6 leading-tight">
-              Begin your journey into 
-              <br />
-              <em className="text-amber-400">artistic heritage</em>
+            <h2 className="font-cormorant text-3xl md:text-4xl font-light mb-4 text-stone-800">
+              Gallery
             </h2>
             
-            <motion.div
-              initial={{ width: 0 }}
-              whileInView={{ width: "100px" }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.8, delay: 0.3 }}
-              className="h-px bg-amber-400 mx-auto mb-8"
-            ></motion.div>
-            
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: 0.5 }}
-            >
-              <Link
-                to="/collection"
-                className="group inline-block border border-white text-white px-10 py-3 hover:bg-white hover:text-stone-800 transition-all duration-500"
-              >
-                <span className="font-light tracking-wider">Explore Collection</span>
-              </Link>
-            </motion.div>
+            <p className="text-lg text-stone-600 font-light max-w-2xl mx-auto leading-relaxed">
+              A glimpse into our curated collection
+            </p>
           </motion.div>
+
+          <div className="flex justify-center gap-8 h-96">
+            {/* First Carousel - Moving Up */}
+            <div className="relative w-48 h-full overflow-hidden">
+              <motion.div
+                animate={{ y: [-100, -100 - (carousel1Images.length * 208)] }}
+                transition={{
+                  duration: 20,
+                  repeat: Infinity,
+                  ease: "linear",
+                  repeatType: "loop"
+                }}
+                className="flex flex-col gap-4"
+              >
+                {/* Triple the images to create seamless loop */}
+                {[...carousel1Images, ...carousel1Images, ...carousel1Images].map((image, index) => (
+                  <div
+                    key={index}
+                    className="relative w-full h-48 flex-shrink-0 overflow-hidden shadow-lg"
+                  >
+                    <img
+                      src={image}
+                      alt={`Gallery 1-${index + 1}`}
+                      className="w-full h-full object-cover transition-all duration-500"
+                    />
+                    <div className="absolute inset-0 bg-black bg-opacity-0 hover:bg-opacity-20 transition-opacity duration-300"></div>
+                  </div>
+                ))}
+              </motion.div>
+            </div>
+
+            {/* Second Carousel - Moving Down */}
+            <div className="relative w-48 h-full overflow-hidden">
+              <motion.div
+                animate={{ y: [-100 - (carousel2Images.length * 208), -100] }}
+                transition={{
+                  duration: 25,
+                  repeat: Infinity,
+                  ease: "linear",
+                  repeatType: "loop"
+                }}
+                className="flex flex-col gap-4"
+              >
+                {/* Triple the images to create seamless loop */}
+                {[...carousel2Images, ...carousel2Images, ...carousel2Images].map((image, index) => (
+                  <div
+                    key={index}
+                    className="relative w-full h-48 flex-shrink-0 overflow-hidden shadow-lg"
+                  >
+                    <img
+                      src={image}
+                      alt={`Gallery 2-${index + 1}`}
+                      className="w-full h-full object-cover transition-all duration-500"
+                    />
+                    <div className="absolute inset-0 bg-black bg-opacity-0 hover:bg-opacity-20 transition-opacity duration-300"></div>
+                  </div>
+                ))}
+              </motion.div>
+            </div>
+
+            {/* Third Carousel - Moving Up (Slower) */}
+            <div className="relative w-48 h-full overflow-hidden">
+              <motion.div
+                animate={{ y: [-100, -100 - (carousel3Images.length * 208)] }}
+                transition={{
+                  duration: 30,
+                  repeat: Infinity,
+                  ease: "linear",
+                  repeatType: "loop"
+                }}
+                className="flex flex-col gap-4"
+              >
+                {/* Triple the images to create seamless loop */}
+                {[...carousel3Images, ...carousel3Images, ...carousel3Images].map((image, index) => (
+                  <div
+                    key={index}
+                    className="relative w-full h-48 flex-shrink-0 overflow-hidden shadow-lg"
+                  >
+                    <img
+                      src={image}
+                      alt={`Gallery 3-${index + 1}`}
+                      className="w-full h-full object-cover transition-all duration-500"
+                    />
+                    <div className="absolute inset-0 bg-black bg-opacity-0 hover:bg-opacity-20 transition-opacity duration-300"></div>
+                  </div>
+                ))}
+              </motion.div>
+            </div>
+          </div>
         </div>
       </section>
     </main>

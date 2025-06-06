@@ -64,35 +64,31 @@ const HeroSection = () => {
     <section className="relative h-screen overflow-hidden">
       {/* Background Images Carousel */}
       <div className="absolute inset-0 z-0">
-        <AnimatePresence mode="wait">
+        {backgroundImages.map((image, index) => (
           <motion.div
-            key={currentIndex}
-            initial={{ opacity: 0, scale: 1.1 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.95 }}
+            key={index}
+            initial={false}
+            animate={{ 
+              opacity: index === currentIndex ? 1 : 0,
+              zIndex: index === currentIndex ? 2 : 1
+            }}
             transition={{ 
-              duration: 1.2, 
-              ease: [0.25, 0.46, 0.45, 0.94] 
+              duration: 0.8,
+              ease: [0.25, 0.46, 0.45, 0.94]
             }}
             className="absolute inset-0"
           >
             <img
-              src={backgroundImages[currentIndex].src}
-              alt={backgroundImages[currentIndex].alt}
+              src={image.src}
+              alt={image.alt}
               className="w-full h-full object-cover"
               loading="eager"
             />
             
             {/* Parallax overlay effect */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.8 }}
-              className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/50 to-black/30"
-            />
+            <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/50 to-black/30" />
           </motion.div>
-        </AnimatePresence>
+        ))}
       </div>
 
       {/* Enhanced gradient overlay */}
@@ -107,7 +103,7 @@ const HeroSection = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.6 }}
+            transition={{ duration: 0.4 }}
             className="mb-4"
           >
             <span className="text-amber-200 text-sm font-medium tracking-widest uppercase">
@@ -129,19 +125,16 @@ const HeroSection = () => {
               <br />
               Finds Its Home
             </h1>
-           
-
-           
           </motion.div>
 
           {/* Dynamic description */}
           <AnimatePresence mode="wait">
             <motion.p
               key={`desc-${currentIndex}`}
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              transition={{ duration: 0.8 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.4 }}
               className="text-lg md:text-xl text-neutral-300 max-w-xl mb-12 leading-relaxed font-light text-left"
             >
               {backgroundImages[currentIndex].subtitle}
