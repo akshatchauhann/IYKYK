@@ -147,7 +147,7 @@ const Navbar = () => {
     >
       <div className="container mx-auto px-4 py-4 flex justify-between items-center">
         <Link to="/" className="flex items-center">
-          <span className="font-cormorant text-xl md:text-2xl tracking-widest text-stone-800 hover:text-amber-700 transition-colors">
+          <span className="font-thin text-xl md:text-2xl tracking-[0.3em] text-stone-800 hover:text-amber-700 transition-all duration-500 ease-out font-sans">
             KALASWATI
           </span>
         </Link>
@@ -164,7 +164,7 @@ const Navbar = () => {
             <Link
               key={item.name}
               to={item.path}
-              className="relative text-sm tracking-wider text-stone-700 hover:text-amber-700 transition-colors"
+              className="relative text-sm font-light tracking-[0.15em] text-stone-600 hover:text-amber-700 transition-all duration-400 ease-out font-sans uppercase"
             >
               {location.pathname === item.path && (
                 <motion.span
@@ -179,68 +179,85 @@ const Navbar = () => {
             </Link>
           ))}
 
-          {/* Categories Dropdown */}
+          {/* Categories Dropdown - Minimal Version */}
           <div className="relative" ref={categoryDropdownRef}>
             <button
               onClick={() => setCategoryDropdownOpen(!categoryDropdownOpen)}
-              className="flex items-center text-sm tracking-wider text-stone-700 hover:text-amber-700 transition-colors"
+              className="flex items-center text-sm font-light tracking-[0.15em] text-stone-600 hover:text-amber-700 transition-all duration-400 ease-out font-sans uppercase"
             >
               Categories
-              <svg
+              <motion.svg
                 xmlns="http://www.w3.org/2000/svg"
-                className={`w-4 h-4 ml-1 transition-transform duration-200 ${
-                  categoryDropdownOpen ? "rotate-180" : ""
-                }`}
+                className="w-3 h-3 ml-2 opacity-60"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
+                strokeWidth={1}
+                animate={{ rotate: categoryDropdownOpen ? 180 : 0 }}
+                transition={{ duration: 0.5, ease: [0.23, 1, 0.32, 1] }}
               >
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  strokeWidth={1.5}
+                  strokeWidth={2}
                   d="M19 9l-7 7-7-7"
                 />
-              </svg>
+              </motion.svg>
             </button>
 
             <AnimatePresence>
               {categoryDropdownOpen && (
                 <motion.div
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.2 }}
-                  className="absolute top-full left-0 mt-2 w-80 bg-white rounded-lg shadow-xl border border-stone-100 py-4 z-50"
+                  initial={{ opacity: 0, y: 12, scale: 0.94 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 12, scale: 0.94 }}
+                  transition={{ 
+                    duration: 0.6, 
+                    ease: [0.23, 1, 0.32, 1],
+                    staggerChildren: 0.08,
+                    delayChildren: 0.1
+                  }}
+                  className="absolute top-full left-0 w-72 bg-white/95 backdrop-blur-sm shadow-2xl border-t-2 border-stone-100 py-4 z-50 overflow-hidden"
+                  style={{
+                    boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.15), 0 10px 20px -5px rgba(0, 0, 0, 0.1)'
+                  }}
                 >
-                  <div className="grid grid-cols-1">
-                    {categories.map((category) => (
-                      <div key={category.slug} className="group">
-                        <button
-                          onClick={() => handleCategoryClick(category.slug)}
-                          className="w-full text-left px-6 py-3 hover:bg-amber-50 transition-colors border-b border-stone-50 last:border-b-0"
-                        >
-                          <div className="font-medium text-stone-900 mb-1 font-cormorant text-lg">
-                            {category.name}
-                          </div>
-                          <div className="flex flex-wrap gap-2">
-                            {category.subcategories.map((sub) => (
-                              <button
-                                key={sub}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleSubcategoryClick(category.slug, sub);
-                                }}
-                                className="text-xs text-stone-600 hover:text-amber-700 transition-colors"
-                              >
-                                {sub}
-                              </button>
-                            ))}
-                          </div>
-                        </button>
-                      </div>
-                    ))}
-                  </div>
+                  {categories.map((category, index) => (
+                    <motion.button
+                      key={category.slug}
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ 
+                        duration: 0.5, 
+                        delay: index * 0.08,
+                        ease: [0.23, 1, 0.32, 1]
+                      }}
+                      onClick={() => handleCategoryClick(category.slug)}
+                      className="group w-full text-left px-8 py-3 hover:bg-gradient-to-r hover:from-amber-50/70 hover:to-amber-100/40 transition-all duration-500 ease-out flex items-center justify-between border-b border-stone-50 last:border-b-0"
+                    >
+                      <span className="text-sm font-extralight tracking-[0.1em] text-stone-700 group-hover:text-amber-800 transition-all duration-500 font-sans uppercase">
+                        {category.name}
+                      </span>
+                      <motion.svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        className="w-3 h-3 text-stone-300 group-hover:text-amber-600 opacity-0 group-hover:opacity-100"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        strokeWidth={1}
+                        initial={{ x: -8, opacity: 0 }}
+                        whileHover={{ x: 0, opacity: 1 }}
+                        transition={{ duration: 0.4, ease: [0.23, 1, 0.32, 1] }}
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M9 5l7 7-7 7"
+                        />
+                      </motion.svg>
+                    </motion.button>
+                  ))}
                 </motion.div>
               )}
             </AnimatePresence>
@@ -315,57 +332,10 @@ const Navbar = () => {
             </button>
           </div>
 
-          {/* Wishlist Icon */}
-          <Link
-            to="/wishlist"
-            className="relative flex items-center justify-center text-stone-700 hover:text-amber-700 transition-colors"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="w-6 h-6"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={1.5}
-                d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
-              />
-            </svg>
-          </Link>
-
-          {/* Cart Icon - Always visible but redirects to login if not logged in */}
-          <Link
-            to={isLoggedIn ? "/cart" : "/login"}
-            className="relative flex items-center justify-center text-stone-700 hover:text-amber-700 transition-colors"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="w-6 h-6"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={1.5}
-                d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007zM8.625 10.5a.375.375 0 11-.75 0 .375.375 0 01.75 0zm7.5 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"
-              />
-            </svg>
-            {isLoggedIn && (
-              <span className="absolute -top-2 -right-2 bg-amber-700 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
-                2
-              </span>
-            )}
-          </Link>
-
           {/* Login Button */}
           <Link
             to="/login"
-            className="hidden md:flex items-center justify-center text-sm tracking-wider text-stone-700 hover:text-amber-700 transition-colors"
+            className="hidden md:flex items-center justify-center text-sm font-light tracking-[0.15em] text-stone-600 hover:text-amber-700 transition-all duration-400 ease-out font-sans uppercase"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -472,36 +442,24 @@ const Navbar = () => {
                   <Link
                     key={item.name}
                     to={item.path}
-                    className="text-sm py-2 tracking-wider text-stone-700 hover:text-amber-700 transition-colors"
+                    className="text-sm py-2 font-light tracking-[0.1em] text-stone-600 hover:text-amber-700 transition-all duration-400 ease-out font-sans"
                   >
                     {item.name}
                   </Link>
                 ))}
 
-                {/* Mobile Categories */}
+                {/* Mobile Categories - Minimal Version */}
                 <div className="border-t pt-4">
-                  <h3 className="text-sm font-medium mb-3 text-stone-900 font-cormorant">Art Categories</h3>
-                  <div className="space-y-3">
+                  <h3 className="text-sm font-extralight mb-4 text-stone-800 font-sans tracking-[0.15em] uppercase">Categories</h3>
+                  <div className="space-y-1">
                     {categories.map((category) => (
-                      <div key={category.slug}>
-                        <button
-                          onClick={() => handleCategoryClick(category.slug)}
-                          className="text-sm text-left hover:text-amber-700 transition-colors font-medium text-stone-800"
-                        >
-                          {category.name}
-                        </button>
-                        <div className="ml-4 mt-1 flex flex-wrap gap-2">
-                          {category.subcategories.map((sub) => (
-                            <button
-                              key={sub}
-                              onClick={() => handleSubcategoryClick(category.slug, sub)}
-                              className="text-xs text-stone-600 hover:text-amber-700 transition-colors"
-                            >
-                              {sub}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
+                      <button
+                        key={category.slug}
+                        onClick={() => handleCategoryClick(category.slug)}
+                        className="block w-full text-left text-sm py-3 font-light tracking-[0.1em] text-stone-600 hover:text-amber-700 hover:bg-gradient-to-r hover:from-amber-50/30 hover:to-transparent rounded-xl px-4 transition-all duration-500 ease-out font-sans uppercase"
+                      >
+                        {category.name}
+                      </button>
                     ))}
                   </div>
                 </div>
@@ -510,7 +468,7 @@ const Navbar = () => {
                 <div className="border-t pt-4 space-y-3">
                   <Link
                     to="/wishlist"
-                    className="text-sm py-2 tracking-wider text-stone-700 hover:text-amber-700 transition-colors flex items-center"
+                    className="text-sm py-2 font-light tracking-[0.1em] text-stone-600 hover:text-amber-700 transition-all duration-400 ease-out flex items-center font-sans"
                   >
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
@@ -531,7 +489,7 @@ const Navbar = () => {
 
                   <Link
                     to={isLoggedIn ? "/cart" : "/login"}
-                    className="text-sm py-2 tracking-wider text-stone-700 hover:text-amber-700 transition-colors flex items-center"
+                    className="text-sm py-2 font-light tracking-[0.1em] text-stone-600 hover:text-amber-700 transition-all duration-400 ease-out flex items-center font-sans"
                   >
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
@@ -552,7 +510,7 @@ const Navbar = () => {
 
                   <Link
                     to="/login"
-                    className="text-sm py-2 tracking-wider text-stone-700 hover:text-amber-700 transition-colors flex items-center"
+                    className="text-sm py-2 font-light tracking-[0.1em] text-stone-600 hover:text-amber-700 transition-all duration-400 ease-out flex items-center font-sans"
                   >
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
