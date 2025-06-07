@@ -9,6 +9,10 @@ import Shop from "./pages/Shoppage";
 import Collection from "./components/sections/Collection";
 import Contact from "./components/sections/Contact";
 
+// Admin Components
+import AdminSignup from "./pages/Admin/AdminSignup";
+import AdminLogin from "./pages/Admin/AdminLogin";
+import AdminDashboard from "./pages/Admin/AdminDashboard";
 
 // About page placeholder - you can create this later
 const AboutPage = () => (
@@ -97,53 +101,100 @@ const CartPage = () => (
   </main>
 );
 
+// Admin Route Wrapper - only shows content without main navbar/footer
+const AdminLayout = ({ children }) => (
+  <div className="relative">
+    <CustomCursor />
+    {children}
+  </div>
+);
+
+// Main App Layout - shows navbar and footer
+const MainLayout = ({ children }) => (
+  <div className="relative">
+    <CustomCursor />
+    <Navbar />
+    {children}
+    <Footer />
+  </div>
+);
+
 const App = () => {
   return (
-    <div className="relative">
-      <CustomCursor />
-      <Navbar />
-      
-      <Routes>
-        {/* Main pages */}
-        <Route path="/" element={<Home />} />
-        <Route path="/shop" element={<Shop />} />
-        <Route path="/collection" element={<Collection />} />
-        <Route path="/contact" element={<Contact />} />
-        
-        {/* User pages */}
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/wishlist" element={<WishlistPage />} />
-        <Route path="/cart" element={<CartPage />} />
-        
-        {/* Category routes for shop filtering */}
-        <Route path="/shop/category/:category" element={<Shop />} />
-        <Route path="/shop/category/:category/:subcategory" element={<Shop />} />
-        
-        {/* Catch-all route for 404 */}
-        <Route path="*" element={
-          <main className="min-h-screen bg-stone-50 pt-20">
-            <div className="container mx-auto px-4 py-20">
-              <div className="max-w-4xl mx-auto text-center">
-                <h1 className="font-cormorant text-5xl md:text-7xl font-light mb-8 text-stone-800">
-                  Page Not <em className="text-amber-700">Found</em>
-                </h1>
-                <p className="text-xl text-stone-600 leading-relaxed mb-8">
-                  The page you're looking for doesn't exist.
-                </p>
-                <a
-                  href="/"
-                  className="inline-block px-8 py-4 bg-stone-800 text-white hover:bg-stone-700 transition-colors"
-                >
-                  Return Home
-                </a>
-              </div>
-            </div>
-          </main>
-        } />
-      </Routes>
-      
-      <Footer />
-    </div>
+    <Routes>
+      {/* Admin Routes - No navbar/footer */}
+      <Route path="/admin/*" element={
+        <AdminLayout>
+          <Routes>
+            <Route path="signup" element={<AdminSignup />} />
+            <Route path="login" element={<AdminLogin />} />
+            <Route path="dashboard" element={<AdminDashboard />} />
+            {/* Admin 404 */}
+            <Route path="*" element={
+              <main className="min-h-screen bg-gradient-to-br from-stone-900 via-stone-800 to-amber-900 flex items-center justify-center">
+                <div className="text-center">
+                  <h1 className="font-cormorant text-5xl font-light text-white mb-4">
+                    Admin Page Not <em className="text-amber-400">Found</em>
+                  </h1>
+                  <p className="text-stone-300 mb-8">The admin page you're looking for doesn't exist.</p>
+                  <a
+                    href="/admin/dashboard"
+                    className="inline-block px-8 py-4 bg-amber-600 text-white hover:bg-amber-700 transition-colors rounded-lg"
+                  >
+                    Go to Dashboard
+                  </a>
+                </div>
+              </main>
+            } />
+          </Routes>
+        </AdminLayout>
+      } />
+
+      {/* Main Site Routes - With navbar/footer */}
+      <Route path="/*" element={
+        <MainLayout>
+          <Routes>
+            {/* Main pages */}
+            <Route path="/" element={<Home />} />
+            <Route path="/shop" element={<Shop />} />
+            <Route path="/collection" element={<Collection />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route path="/about" element={<AboutPage />} />
+            
+            {/* User pages */}
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/wishlist" element={<WishlistPage />} />
+            <Route path="/cart" element={<CartPage />} />
+            
+            {/* Category routes for shop filtering */}
+            <Route path="/shop/category/:category" element={<Shop />} />
+            <Route path="/shop/category/:category/:subcategory" element={<Shop />} />
+            
+            {/* Main site 404 */}
+            <Route path="*" element={
+              <main className="min-h-screen bg-stone-50 pt-20">
+                <div className="container mx-auto px-4 py-20">
+                  <div className="max-w-4xl mx-auto text-center">
+                    <h1 className="font-cormorant text-5xl md:text-7xl font-light mb-8 text-stone-800">
+                      Page Not <em className="text-amber-700">Found</em>
+                    </h1>
+                    <p className="text-xl text-stone-600 leading-relaxed mb-8">
+                      The page you're looking for doesn't exist.
+                    </p>
+                    <a
+                      href="/"
+                      className="inline-block px-8 py-4 bg-stone-800 text-white hover:bg-stone-700 transition-colors rounded-lg"
+                    >
+                      Return Home
+                    </a>
+                  </div>
+                </div>
+              </main>
+            } />
+          </Routes>
+        </MainLayout>
+      } />
+    </Routes>
   );
 };
 
