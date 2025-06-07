@@ -1,6 +1,15 @@
 import React, { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Filter, Search, Heart, Eye, ShoppingBag, ChevronDown, X, Star } from "lucide-react";
+import {
+  Filter,
+  Search,
+  Heart,
+  Eye,
+  ShoppingBag,
+  ChevronDown,
+  X,
+  Star,
+} from "lucide-react";
 
 const Shop = () => {
   const [selectedFilter, setSelectedFilter] = useState("all");
@@ -17,7 +26,7 @@ const Shop = () => {
     { id: "maps", name: "Antique Maps", count: 12 },
     { id: "posters", name: "Vintage Posters", count: 15 },
     { id: "sculptures", name: "Sculptures", count: 8 },
-    { id: "prints", name: "Fine Prints", count: 10 }
+    { id: "prints", name: "Fine Prints", count: 10 },
   ];
 
   const sortOptions = [
@@ -25,7 +34,7 @@ const Shop = () => {
     { id: "price-low", name: "Price: Low to High" },
     { id: "price-high", name: "Price: High to Low" },
     { id: "newest", name: "Newest First" },
-    { id: "name", name: "Alphabetical" }
+    { id: "name", name: "Alphabetical" },
   ];
 
   const artworks = [
@@ -40,10 +49,11 @@ const Shop = () => {
       featured: true,
       rating: 4.9,
       reviews: 24,
-      description: "A breathtaking oil painting capturing the essence of Italian Renaissance gardens.",
-      dimensions: "24\" x 32\"",
+      description:
+        "A breathtaking oil painting capturing the essence of Italian Renaissance gardens.",
+      dimensions: '24" x 32"',
       year: "2023",
-      medium: "Oil on Canvas"
+      medium: "Oil on Canvas",
     },
     {
       id: 2,
@@ -55,10 +65,11 @@ const Shop = () => {
       featured: true,
       rating: 5.0,
       reviews: 12,
-      description: "Rare Venetian maritime map showcasing Mediterranean trade routes.",
-      dimensions: "18\" x 24\"",
+      description:
+        "Rare Venetian maritime map showcasing Mediterranean trade routes.",
+      dimensions: '18" x 24"',
       year: "1642",
-      medium: "Hand-colored Engraving"
+      medium: "Hand-colored Engraving",
     },
     {
       id: 3,
@@ -69,10 +80,11 @@ const Shop = () => {
       image: "/images/art-3.jpg",
       rating: 4.8,
       reviews: 18,
-      description: "Original lithographic poster from the 1900 Paris Exposition.",
-      dimensions: "20\" x 30\"",
+      description:
+        "Original lithographic poster from the 1900 Paris Exposition.",
+      dimensions: '20" x 30"',
       year: "1900",
-      medium: "Lithograph"
+      medium: "Lithograph",
     },
     {
       id: 4,
@@ -84,9 +96,9 @@ const Shop = () => {
       rating: 4.9,
       reviews: 8,
       description: "Contemporary marble sculpture inspired by classical forms.",
-      dimensions: "12\" x 8\" x 16\"",
+      dimensions: '12" x 8" x 16"',
       year: "2022",
-      medium: "Carrara Marble"
+      medium: "Carrara Marble",
     },
     {
       id: 5,
@@ -98,9 +110,9 @@ const Shop = () => {
       rating: 4.7,
       reviews: 32,
       description: "Limited edition botanical print from the Heritage Series.",
-      dimensions: "16\" x 20\"",
+      dimensions: '16" x 20"',
       year: "2023",
-      medium: "Archival Giclée Print"
+      medium: "Archival Giclée Print",
     },
     {
       id: 6,
@@ -111,17 +123,20 @@ const Shop = () => {
       image: "/images/art-3.jpg",
       rating: 4.8,
       reviews: 15,
-      description: "Impressionist painting capturing the warmth of Parisian café life.",
-      dimensions: "20\" x 26\"",
+      description:
+        "Impressionist painting capturing the warmth of Parisian café life.",
+      dimensions: '20" x 26"',
       year: "2023",
-      medium: "Oil on Linen"
-    }
+      medium: "Oil on Linen",
+    },
   ];
 
-  const filteredArtworks = artworks.filter(artwork => {
-    const matchesFilter = selectedFilter === "all" || artwork.category === selectedFilter;
-    const matchesSearch = artwork.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         artwork.artist.toLowerCase().includes(searchQuery.toLowerCase());
+  const filteredArtworks = artworks.filter((artwork) => {
+    const matchesFilter =
+      selectedFilter === "all" || artwork.category === selectedFilter;
+    const matchesSearch =
+      artwork.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      artwork.artist.toLowerCase().includes(searchQuery.toLowerCase());
     return matchesFilter && matchesSearch;
   });
 
@@ -141,9 +156,9 @@ const Shop = () => {
         entries.forEach((entry) => {
           const imageId = parseInt(entry.target.dataset.imageId);
           if (entry.isIntersecting) {
-            setVisibleImages(prev => new Set([...prev, imageId]));
+            setVisibleImages((prev) => new Set([...prev, imageId]));
           } else {
-            setVisibleImages(prev => {
+            setVisibleImages((prev) => {
               const newSet = new Set(prev);
               newSet.delete(imageId);
               return newSet;
@@ -153,12 +168,12 @@ const Shop = () => {
       },
       {
         threshold: 0.3,
-        rootMargin: '0px'
+        rootMargin: "0px",
       }
     );
 
-    const imageElements = document.querySelectorAll('[data-image-id]');
-    imageElements.forEach(el => observer.observe(el));
+    const imageElements = document.querySelectorAll("[data-image-id]");
+    imageElements.forEach((el) => observer.observe(el));
 
     return () => observer.disconnect();
   }, [filteredArtworks]);
@@ -180,34 +195,14 @@ const Shop = () => {
               transition={{ duration: 0.8, delay: 0.3 }}
               className="h-px bg-amber-600 mx-auto mb-8"
             />
-            
+
             <h1 className="font-serif text-5xl md:text-7xl font-light mb-6 text-stone-800 tracking-wide">
-              The Collection
+              The Shop
             </h1>
-            
+
             <p className="text-xl text-stone-600 font-light leading-relaxed mb-8">
               Curated masterpieces from across centuries and continents
             </p>
-            
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.6 }}
-              className="flex items-center justify-center space-x-8 text-sm text-stone-500"
-            >
-              <div className="flex items-center space-x-2">
-                <Star className="w-4 h-4 text-amber-600 fill-current" />
-                <span>Museum Quality</span>
-              </div>
-              <div className="w-px h-4 bg-stone-300" />
-              <div className="flex items-center space-x-2">
-                <span>Authenticated</span>
-              </div>
-              <div className="w-px h-4 bg-stone-300" />
-              <div className="flex items-center space-x-2">
-                <span>Worldwide Shipping</span>
-              </div>
-            </motion.div>
           </motion.div>
         </div>
       </section>
@@ -236,7 +231,11 @@ const Shop = () => {
               >
                 <Filter className="w-4 h-4" />
                 <span>Filter</span>
-                <ChevronDown className={`w-4 h-4 transform transition-transform ${showFilters ? 'rotate-180' : ''}`} />
+                <ChevronDown
+                  className={`w-4 h-4 transform transition-transform ${
+                    showFilters ? "rotate-180" : ""
+                  }`}
+                />
               </button>
 
               <select
@@ -244,7 +243,7 @@ const Shop = () => {
                 onChange={(e) => setSortBy(e.target.value)}
                 className="px-4 py-2 border border-stone-200 focus:border-amber-600 focus:outline-none bg-white"
               >
-                {sortOptions.map(option => (
+                {sortOptions.map((option) => (
                   <option key={option.id} value={option.id}>
                     {option.name}
                   </option>
@@ -264,14 +263,14 @@ const Shop = () => {
                 className="mt-6 pt-6 border-t border-stone-200"
               >
                 <div className="flex flex-wrap gap-3">
-                  {filters.map(filter => (
+                  {filters.map((filter) => (
                     <button
                       key={filter.id}
                       onClick={() => setSelectedFilter(filter.id)}
                       className={`px-4 py-2 text-sm transition-all duration-300 ${
                         selectedFilter === filter.id
-                          ? 'bg-stone-800 text-white'
-                          : 'bg-white border border-stone-200 hover:border-stone-300 text-stone-700'
+                          ? "bg-stone-800 text-white"
+                          : "bg-white border border-stone-200 hover:border-stone-300 text-stone-700"
                       }`}
                     >
                       {filter.name} ({filter.count})
@@ -313,10 +312,12 @@ const Shop = () => {
                     src={artwork.image}
                     alt={artwork.title}
                     className={`w-full h-full object-cover transform group-hover:scale-105 transition-all duration-[2000ms] ease-in-out ${
-                      visibleImages.has(artwork.id) ? 'grayscale-0' : 'grayscale'
+                      visibleImages.has(artwork.id)
+                        ? "grayscale-0"
+                        : "grayscale"
                     }`}
                   />
-                  
+
                   {artwork.featured && (
                     <div className="absolute top-2 left-2 bg-amber-600 text-white px-2 py-1 text-xs tracking-wider">
                       FEATURED
@@ -328,9 +329,9 @@ const Shop = () => {
                       SALE
                     </div>
                   )}
-                  
+
                   <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-opacity duration-500" />
-                  
+
                   <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-500">
                     <div className="flex space-x-2">
                       <motion.button
@@ -339,11 +340,15 @@ const Shop = () => {
                         onClick={() => toggleFavorite(artwork.id)}
                         className="p-2 bg-white rounded-full shadow-lg hover:shadow-xl transition-shadow"
                       >
-                        <Heart 
-                          className={`w-3 h-3 ${favorites.has(artwork.id) ? 'text-red-500 fill-current' : 'text-stone-600'}`} 
+                        <Heart
+                          className={`w-3 h-3 ${
+                            favorites.has(artwork.id)
+                              ? "text-red-500 fill-current"
+                              : "text-stone-600"
+                          }`}
                         />
                       </motion.button>
-                      
+
                       <motion.button
                         whileHover={{ scale: 1.1 }}
                         whileTap={{ scale: 0.9 }}
@@ -351,7 +356,7 @@ const Shop = () => {
                       >
                         <Eye className="w-3 h-3 text-stone-600" />
                       </motion.button>
-                      
+
                       <motion.button
                         whileHover={{ scale: 1.1 }}
                         whileTap={{ scale: 0.9 }}
@@ -362,28 +367,38 @@ const Shop = () => {
                     </div>
                   </div>
                 </div>
-                
+
                 <div className="p-3 space-y-2">
                   <div className="flex items-center space-x-1 text-xs">
                     <div className="flex items-center space-x-1">
                       {[...Array(5)].map((_, i) => (
                         <Star
                           key={i}
-                          className={`w-2.5 h-2.5 ${i < Math.floor(artwork.rating) ? 'text-amber-400 fill-current' : 'text-stone-300'}`}
+                          className={`w-2.5 h-2.5 ${
+                            i < Math.floor(artwork.rating)
+                              ? "text-amber-400 fill-current"
+                              : "text-stone-300"
+                          }`}
                         />
                       ))}
                     </div>
-                    <span className="text-stone-500 text-xs">({artwork.reviews})</span>
+                    <span className="text-stone-500 text-xs">
+                      ({artwork.reviews})
+                    </span>
                   </div>
-                  
+
                   <div>
                     <h3 className="font-serif text-sm text-stone-800 mb-1 group-hover:text-amber-700 transition-colors line-clamp-1">
                       {artwork.title}
                     </h3>
-                    <p className="text-stone-600 text-xs mb-1 line-clamp-1">{artwork.artist}</p>
-                    <p className="text-xs text-stone-500 mb-2 line-clamp-1">{artwork.medium}</p>
+                    <p className="text-stone-600 text-xs mb-1 line-clamp-1">
+                      {artwork.artist}
+                    </p>
+                    <p className="text-xs text-stone-500 mb-2 line-clamp-1">
+                      {artwork.medium}
+                    </p>
                   </div>
-                  
+
                   <div className="flex items-center justify-between">
                     <div className="flex flex-col">
                       <span className="text-sm font-medium text-stone-800">
@@ -395,7 +410,7 @@ const Shop = () => {
                         </span>
                       )}
                     </div>
-                    
+
                     <motion.button
                       whileHover={{ scale: 1.05 }}
                       whileTap={{ scale: 0.95 }}
@@ -417,7 +432,9 @@ const Shop = () => {
             className="text-center mt-16"
           >
             <button className="group px-8 py-4 border border-stone-300 text-stone-700 hover:bg-stone-800 hover:text-white hover:border-stone-800 transition-all duration-500">
-              <span className="font-light tracking-wider">Load More Artworks</span>
+              <span className="font-light tracking-wider">
+                Load More Artworks
+              </span>
             </button>
           </motion.div>
         </div>

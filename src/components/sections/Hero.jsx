@@ -95,7 +95,7 @@ const HeroSection = () => {
             <img
               src="/images/art-1.jpg"
               alt="Whispers in the Wind"
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 grayscale"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent z-10" />
             <p className="absolute bottom-4 left-4 text-white text-lg font-medium z-20">
@@ -113,7 +113,7 @@ const HeroSection = () => {
             <img
               src="/images/bg-image-1.jpg"
               alt="Sunset Silhouettes"
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 grayscale"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent z-10" />
             <p className="absolute bottom-4 left-4 text-white text-lg font-medium z-20">
