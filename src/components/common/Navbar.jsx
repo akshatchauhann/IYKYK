@@ -17,31 +17,36 @@ const Navbar = () => {
 
   // Updated categories to match art gallery theme
   const categories = [
-    { 
-      name: "Paintings", 
-      slug: "paintings", 
-      subcategories: ["Renaissance", "Baroque", "Contemporary", "Abstract"] 
+    {
+      name: "Paintings",
+      slug: "paintings",
+      subcategories: ["Renaissance", "Baroque", "Contemporary", "Abstract"],
     },
-    { 
-      name: "Antique Maps", 
-      slug: "maps", 
-      subcategories: ["World Maps", "City Plans", "Maritime Charts", "Historical"] 
+    {
+      name: "Antique Maps",
+      slug: "maps",
+      subcategories: [
+        "World Maps",
+        "City Plans",
+        "Maritime Charts",
+        "Historical",
+      ],
     },
-    { 
-      name: "Vintage Posters", 
-      slug: "posters", 
-      subcategories: ["Art Nouveau", "Travel", "Advertisement", "Political"] 
+    {
+      name: "Vintage Posters",
+      slug: "posters",
+      subcategories: ["Art Nouveau", "Travel", "Advertisement", "Political"],
     },
-    { 
-      name: "Sculptures", 
-      slug: "sculptures", 
-      subcategories: ["Classical", "Modern", "Bronze", "Marble"] 
+    {
+      name: "Sculptures",
+      slug: "sculptures",
+      subcategories: ["Classical", "Modern", "Bronze", "Marble"],
     },
-    { 
-      name: "Fine Prints", 
-      slug: "prints", 
-      subcategories: ["Etchings", "Lithographs", "Woodcuts", "Engravings"] 
-    }
+    {
+      name: "Fine Prints",
+      slug: "prints",
+      subcategories: ["Etchings", "Lithographs", "Woodcuts", "Engravings"],
+    },
   ];
 
   useEffect(() => {
@@ -91,7 +96,11 @@ const Navbar = () => {
   };
 
   const handleSubcategoryClick = (categorySlug, subcategory) => {
-    navigate(`/shop?category=${categorySlug}&subcategory=${subcategory.toLowerCase().replace(' ', '-')}`);
+    navigate(
+      `/shop?category=${categorySlug}&subcategory=${subcategory
+        .toLowerCase()
+        .replace(" ", "-")}`
+    );
     setCategoryDropdownOpen(false);
   };
 
@@ -159,7 +168,7 @@ const Navbar = () => {
             { name: "Shop", path: "/shop" },
             { name: "Collections", path: "/collection" },
             { name: "About", path: "/about" },
-            { name: "Contact", path: "/contact" }
+            { name: "Contact", path: "/contact" },
           ].map((item) => (
             <Link
               key={item.name}
@@ -467,7 +476,7 @@ const Navbar = () => {
                   { name: "Shop", path: "/shop" },
                   { name: "Collections", path: "/collection" },
                   { name: "About", path: "/about" },
-                  { name: "Contact", path: "/contact" }
+                  { name: "Contact", path: "/contact" },
                 ].map((item) => (
                   <Link
                     key={item.name}
@@ -480,7 +489,9 @@ const Navbar = () => {
 
                 {/* Mobile Categories */}
                 <div className="border-t pt-4">
-                  <h3 className="text-sm font-medium mb-3 text-stone-900 font-cormorant">Art Categories</h3>
+                  <h3 className="text-sm font-medium mb-3 text-stone-900 font-cormorant">
+                    Art Categories
+                  </h3>
                   <div className="space-y-3">
                     {categories.map((category) => (
                       <div key={category.slug}>
@@ -494,7 +505,9 @@ const Navbar = () => {
                           {category.subcategories.map((sub) => (
                             <button
                               key={sub}
-                              onClick={() => handleSubcategoryClick(category.slug, sub)}
+                              onClick={() =>
+                                handleSubcategoryClick(category.slug, sub)
+                              }
                               className="text-xs text-stone-600 hover:text-amber-700 transition-colors"
                             >
                               {sub}
