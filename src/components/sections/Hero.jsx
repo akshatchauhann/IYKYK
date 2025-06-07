@@ -5,11 +5,16 @@ const HeroSection = () => {
   return (
     <section className="relative h-screen w-full overflow-hidden bg-black text-white">
       {/* Main background image */}
-      <img
-        src="/images/bg-image-6.jpg"
-        alt="Main background"
-        className="absolute inset-0 w-full h-full object-cover z-0 grayscale"
-      />
+      <video
+        src="/videos/bg-video-2.mp4"
+        className="absolute inset-0 w-full h-full object-cover z-0"
+        autoPlay
+        muted
+        loop
+        playsInline
+      >
+        Your browser does not support the video tag.
+      </video>
 
       {/* Overlay */}
       <div className="absolute inset-0 bg-black/40 z-10" />

@@ -80,7 +80,7 @@ const Home = () => {
       <HeroSection />
 
       {/* Brand Story Section - Compact */}
-      <section className="py-16" style={{ backgroundColor: "#FFE4E1" }}>
+      <section className="py-16" style={{ backgroundColor: "#FFFFFF" }}>
         <div className="container mx-auto px-4 max-w-6xl">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <motion.div
@@ -264,8 +264,11 @@ const Home = () => {
       </section>
 
       {/* Artistic Text Carousel Section */}
-      <section className="py-20 bg-stone-50 overflow-hidden relative">
-        <div className="relative">
+      <section className="py-20 relative overflow-hidden">
+        {/* Blurry Grey Background Layer */}
+        <div className="absolute inset-0 z-0 bg-gray-200/50 backdrop-blur-md"></div>
+
+        <div className="relative z-10">
           {/* Main scrolling text */}
           <div className="flex whitespace-nowrap">
             <motion.div
@@ -278,7 +281,6 @@ const Home = () => {
               }}
               className="flex items-center text-2xl md:text-3xl lg:text-4xl font-cormorant font-extralight"
             >
-              {/* Create seamless continuous text */}
               {[
                 ...textCarouselItems,
                 ...textCarouselItems,
@@ -314,11 +316,11 @@ const Home = () => {
         </div>
 
         {/* Center highlight zone indicator (invisible) */}
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-1 h-full pointer-events-none"></div>
+        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-1 h-full pointer-events-none z-10"></div>
 
         {/* Gradient fade edges */}
-        <div className="absolute inset-y-0 left-0 w-32 bg-gradient-to-r from-stone-50 to-transparent pointer-events-none"></div>
-        <div className="absolute inset-y-0 right-0 w-32 bg-gradient-to-l from-stone-50 to-transparent pointer-events-none"></div>
+        <div className="absolute inset-y-0 left-0 w-32 bg-gradient-to-r from-gray-200 to-transparent pointer-events-none z-10"></div>
+        <div className="absolute inset-y-0 right-0 w-32 bg-gradient-to-l from-gray-200 to-transparent pointer-events-none z-10"></div>
       </section>
 
       {/* Vertical Carousels Section */}
