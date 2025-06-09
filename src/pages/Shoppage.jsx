@@ -182,7 +182,7 @@ const Shop = () => {
             />
             
             <h1 className="font-serif text-5xl md:text-7xl font-light mb-6 text-stone-800 tracking-wide">
-              The Collection
+              The Shop
             </h1>
             
             <p className="text-xl text-stone-600 font-light leading-relaxed mb-8">

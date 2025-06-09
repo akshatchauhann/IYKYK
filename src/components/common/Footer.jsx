@@ -74,7 +74,7 @@ const Footer = () => {
 
   return (
     <motion.footer 
-      className="bg-amber-50 text-dark-gray pt-16 pb-8 relative overflow-hidden"
+      className="bg-gray-100 text-gray-700 pt-16 pb-8 relative overflow-hidden"
       initial="hidden"
       whileInView="visible"
       viewport={{ once: false, amount: 0.2 }}
@@ -82,7 +82,7 @@ const Footer = () => {
     >
       {/* Subtle background pattern */}
       <div className="absolute inset-0 opacity-[0.02]">
-        <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-amber-600/20 via-transparent to-transparent" />
+        <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-gray-600/20 via-transparent to-transparent" />
       </div>
 
       <div className="container mx-auto px-4 relative">
@@ -93,12 +93,12 @@ const Footer = () => {
           {/* Brand Section */}
           <motion.div variants={itemVariants}>
             <Link to="/" className="mb-6 block group">
-              <span className="font-cormorant text-2xl tracking-widest transition-colors duration-300 group-hover:text-amber-700">
+              <span className="font-cormorant text-2xl tracking-widest transition-colors duration-300 group-hover:text-gray-900">
                 KALASWATI
               </span>
             </Link>
             <motion.p 
-              className="text-sm mb-6 max-w-xs leading-relaxed"
+              className="text-sm mb-6 max-w-xs leading-relaxed text-gray-600"
               variants={itemVariants}
             >
               Discover exquisite artworks and timeless pieces that celebrate the beauty of creativity and cultural heritage.
@@ -115,7 +115,7 @@ const Footer = () => {
                   href={social.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-10 h-10 rounded-full bg-white shadow-sm flex items-center justify-center text-dark-gray transition-all duration-300 hover:shadow-md hover:bg-amber-100 hover:-translate-y-1"
+                  className="w-10 h-10 rounded-full bg-white shadow-sm flex items-center justify-center text-gray-600 transition-all duration-300 hover:shadow-md hover:bg-gray-50 hover:-translate-y-1 hover:text-gray-800"
                   aria-label={`Visit our ${social.name} page`}
                   whileHover={{ scale: 1.1 }}
                   whileTap={{ scale: 0.95 }}
@@ -133,7 +133,7 @@ const Footer = () => {
           
           {/* Quick Links */}
           <motion.div variants={itemVariants}>
-            <h4 className="font-cormorant text-xl mb-6 text-dark-gray">Quick Links</h4>
+            <h4 className="font-cormorant text-xl mb-6 text-gray-800">Quick Links</h4>
             <ul className="space-y-3 text-sm">
               {[
                 { name: 'Home', path: '/' },
@@ -151,7 +151,7 @@ const Footer = () => {
                 >
                   <Link 
                     to={link.path} 
-                    className="hover:text-amber-700 transition-colors duration-200 hover:translate-x-1 inline-block"
+                    className="text-gray-600 hover:text-gray-900 transition-colors duration-200 hover:translate-x-1 inline-block"
                   >
                     {link.name}
                   </Link>
@@ -162,7 +162,7 @@ const Footer = () => {
           
           {/* Art Collections */}
           <motion.div variants={itemVariants}>
-            <h4 className="font-cormorant text-xl mb-6 text-dark-gray">Art Collections</h4>
+            <h4 className="font-cormorant text-xl mb-6 text-gray-800">Art Collections</h4>
             <ul className="space-y-3 text-sm">
               {[
                 'Classical Heritage',
@@ -180,7 +180,7 @@ const Footer = () => {
                 >
                   <Link 
                     to="/collections" 
-                    className="hover:text-amber-700 transition-colors duration-200 hover:translate-x-1 inline-block"
+                    className="text-gray-600 hover:text-gray-900 transition-colors duration-200 hover:translate-x-1 inline-block"
                   >
                     {collection}
                   </Link>
@@ -192,7 +192,7 @@ const Footer = () => {
         
         {/* Bottom section */}
         <motion.div 
-          className="border-t border-gray-200 pt-8 flex flex-col md:flex-row justify-between items-center text-xs text-gray-500"
+          className="border-t border-gray-300 pt-8 flex flex-col md:flex-row justify-between items-center text-xs text-gray-500"
           variants={itemVariants}
         >
           <motion.p
@@ -216,7 +216,7 @@ const Footer = () => {
               <Link 
                 key={link.name}
                 to={link.path} 
-                className="hover:text-amber-700 transition-colors duration-200"
+                className="hover:text-gray-700 transition-colors duration-200"
               >
                 {link.name}
               </Link>
@@ -224,8 +224,6 @@ const Footer = () => {
           </motion.div>
         </motion.div>
       </div>
-
-
     </motion.footer>
   );
 };
