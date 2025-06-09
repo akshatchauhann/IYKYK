@@ -3,11 +3,19 @@ import { ArrowRight, Info } from "lucide-react";
 
 const HeroSection = () => {
   return (
+<<<<<<< HEAD
     <section className="relative min-h-screen w-full overflow-hidden bg-black text-white">
       {/* Main background video */}
       <video
         src="/videos/bg-video-2.mp4"
         className="absolute inset-0 w-full h-full object-cover z-0 grayscale"
+=======
+    <section className="relative h-screen w-full overflow-hidden bg-black text-white">
+      {/* Main background image */}
+      <video
+        src="/videos/bg-video-2.mp4"
+        className="absolute inset-0 w-full h-full object-cover z-0"
+>>>>>>> 335cd5e3418acb01fb53f8d9223c91ef6583dfee
         autoPlay
         muted
         loop
@@ -87,6 +95,7 @@ const HeroSection = () => {
           </motion.div>
         </div>
 
+<<<<<<< HEAD
         {/* RIGHT IMAGE CARDS */}
         <div className="w-full lg:w-1/2 flex flex-col sm:flex-row gap-4 sm:gap-6 items-center justify-center lg:justify-end">
           
@@ -187,6 +196,45 @@ const HeroSection = () => {
               </div>
             </motion.div>
           </div>
+=======
+        {/* RIGHT IMAGE CARDS - SIDE BY SIDE */}
+        <div className="w-1/2 flex gap-6 items-center justify-end">
+          {/* Left card */}
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.6 }}
+            className="w-[48%] h-64 rounded-lg overflow-hidden relative group cursor-pointer shadow-xl"
+          >
+            <img
+              src="/images/art-1.jpg"
+              alt="Whispers in the Wind"
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 grayscale"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent z-10" />
+            <p className="absolute bottom-4 left-4 text-white text-lg font-medium z-20">
+              Whispers in the Wind
+            </p>
+          </motion.div>
+
+          {/* Right card */}
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.8 }}
+            className="w-[48%] h-64 rounded-lg overflow-hidden relative group cursor-pointer shadow-xl"
+          >
+            <img
+              src="/images/bg-image-1.jpg"
+              alt="Sunset Silhouettes"
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 grayscale"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent z-10" />
+            <p className="absolute bottom-4 left-4 text-white text-lg font-medium z-20">
+              Sunset Silhouettes
+            </p>
+          </motion.div>
+>>>>>>> 335cd5e3418acb01fb53f8d9223c91ef6583dfee
         </div>
       </div>
     </section>
