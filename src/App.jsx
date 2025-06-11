@@ -11,6 +11,10 @@ import Contact from "./pages/ContactPage";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import About from "./pages/AboutPage";
+import UserProfile from "./pages/UserProfilePage";
+import Cart from "./pages/CartPage";
+import Orders from "./pages/OrderPage";
+import ProductDetail from "./pages/ProductDetailPage";
 
 // Admin Components
 import AdminSignup from "./pages/Admin/AdminSignup";
@@ -90,6 +94,11 @@ const App = () => {
               <Route path="/login" element={<Login />} />
               <Route path="/signup" element={<Signup />} />
               <Route path="/about" element={<About />} />
+              <Route path="/userprofile" element={<UserProfile />} />
+              <Route path="/cart" element={<Cart />} />
+              <Route path="/orders" element={<Orders />} />
+              <Route path="/productdetail" element={<ProductDetail />} />
+
 
               {/* Category routes for shop filtering */}
               <Route path="/shop/category/:category" element={<Shop />} />
