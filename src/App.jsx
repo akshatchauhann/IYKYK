@@ -99,7 +99,6 @@ const App = () => {
               <Route path="/orders" element={<Orders />} />
               <Route path="/productdetail" element={<ProductDetail />} />
 
-
               {/* Category routes for shop filtering */}
               <Route path="/shop/category/:category" element={<Shop />} />
               <Route

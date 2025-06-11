@@ -1,12 +1,14 @@
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { motion } from "framer-motion";
+import { useAuth } from "../context/authContext";
 
 const Login = () => {
   const navigate = useNavigate(); // 👈 useNavigate hook
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const { login } = useAuth();
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -24,6 +26,7 @@ const Login = () => {
 
       const data = await res.json();
       if (!res.ok) throw new Error(data.message);
+      login(data.token);
       // 👇 Save token to localStorage or sessionStorage
       sessionStorage.setItem("token", data.token); // or sessionStorage.setItem(...)
 
@@ -87,6 +90,7 @@ const Login = () => {
           </div>
           <button
             type="submit"
+            onClick={() => navigate("/")}
             className="w-full bg-white text-black hover:bg-black hover:text-white font-semibold py-2 rounded-lg transition duration-300 shadow-md"
           >
             Log In
