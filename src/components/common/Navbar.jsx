@@ -13,7 +13,7 @@ const Navbar = () => {
   const [mobileCategoryDropdownOpen, setMobileCategoryDropdownOpen] = useState(false);
   const [expandedCategory, setExpandedCategory] = useState(null);
   const [mobileExpandedCategory, setMobileExpandedCategory] = useState(null);
-  const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
+  const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   
   // Smart Search States - using in-memory storage instead of localStorage
   const [showSuggestions, setShowSuggestions] = useState(false);
@@ -21,17 +21,17 @@ const Navbar = () => {
   const [recentSearches, setRecentSearches] = useState([]);
   const [selectedSuggestionIndex, setSelectedSuggestionIndex] = useState(-1);
   
-  // Cart and Wishlist counts (you can connect these to your state management)
-  const [cartCount, setCartCount] = useState(3);
-  const [wishlistCount, setWishlistCount] = useState(2);
-  const [notificationCount, setNotificationCount] = useState(5);
+  // Cart and notification states
+  const [cartCount, setCartCount] = useState(3); // Example count
+  const [notificationCount, setNotificationCount] = useState(2); // Example count
+  const [wishlistCount, setWishlistCount] = useState(5); // Example count
   
   const location = useLocation();
   const navigate = useNavigate();
   const searchInputRef = useRef(null);
   const categoryDropdownRef = useRef(null);
   const suggestionsRef = useRef(null);
-  const profileDropdownRef = useRef(null);
+  const userDropdownRef = useRef(null);
 
   // Comprehensive suggestion database - artists, artworks, styles, periods
   const searchDatabase = [
@@ -142,7 +142,7 @@ const Navbar = () => {
     setMobileExpandedCategory(null);
     setShowSuggestions(false);
     setSelectedSuggestionIndex(-1);
-    setProfileDropdownOpen(false);
+    setUserDropdownOpen(false);
   }, [location]);
 
   useEffect(() => {
@@ -296,7 +296,7 @@ const Navbar = () => {
   const handleLogout = () => {
     sessionStorage.removeItem("token");
     setIsLoggedIn(false);
-    setProfileDropdownOpen(false);
+    setUserDropdownOpen(false);
     navigate("/");
   };
 
@@ -323,13 +323,13 @@ const Navbar = () => {
       setExpandedCategory(null);
     }
 
-    // Close profile dropdown if clicking outside
+    // Close user dropdown if clicking outside
     if (
-      profileDropdownOpen &&
-      profileDropdownRef.current &&
-      !profileDropdownRef.current.contains(e.target)
+      userDropdownOpen &&
+      userDropdownRef.current &&
+      !userDropdownRef.current.contains(e.target)
     ) {
-      setProfileDropdownOpen(false);
+      setUserDropdownOpen(false);
     }
   };
 
@@ -338,7 +338,7 @@ const Navbar = () => {
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, [searchActive, categoryDropdownOpen, profileDropdownOpen]);
+  }, [searchActive, categoryDropdownOpen, userDropdownOpen]);
 
   useEffect(() => {
     const handleEsc = (e) => {
@@ -350,7 +350,7 @@ const Navbar = () => {
         setMobileExpandedCategory(null);
         setShowSuggestions(false);
         setSelectedSuggestionIndex(-1);
-        setProfileDropdownOpen(false);
+        setUserDropdownOpen(false);
       }
     };
     window.addEventListener("keydown", handleEsc);
@@ -388,12 +388,6 @@ const Navbar = () => {
         setSelectedSuggestionIndex(-1);
       }
     }
-  };
-
-  // Simulate login for testing (remove this in production)
-  const handleTestLogin = () => {
-    sessionStorage.setItem("token", "test-token");
-    setIsLoggedIn(true);
   };
 
   return (
@@ -779,7 +773,7 @@ const Navbar = () => {
               )}
             </AnimatePresence>
 
-            {/* Search Toggle Button */}
+            {/* Search Toggle Button - Same aesthetic as original */}
             <button
               className={`flex items-center justify-center text-stone-700 hover:text-amber-700 transition-colors ${
                 searchActive ? "text-amber-700" : ""
@@ -804,124 +798,14 @@ const Navbar = () => {
             </button>
           </div>
 
-          {/* Wishlist Icon */}
-          <Link
-            to="/wishlist"
-            className="hidden md:flex items-center justify-center text-stone-700 hover:text-amber-700 transition-colors relative"
-            aria-label="Wishlist"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="w-6 h-6"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={1.5}
-                d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
-              />
-            </svg>
-            {wishlistCount > 0 && (
-              <span className="absolute -top-2 -right-2 bg-amber-600 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-medium">
-                {wishlistCount}
-              </span>
-            )}
-          </Link>
-
-          {/* Cart Icon */}
-          <Link
-            to="/cart"
-            className="hidden md:flex items-center justify-center text-stone-700 hover:text-amber-700 transition-colors relative"
-            aria-label="Shopping Cart"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="w-6 h-6"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={1.5}
-                d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17M17 13v6a2 2 0 01-2 2H9a2 2 0 01-2-2v-6m8 0V9a2 2 0 00-2-2H9a2 2 0 00-2 2v4.01"
-              />
-            </svg>
-            {cartCount > 0 && (
-              <span className="absolute -top-2 -right-2 bg-amber-600 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-medium">
-                {cartCount}
-              </span>
-            )}
-          </Link>
-
-          {/* Notifications Icon */}
-          <button
-            className="hidden md:flex items-center justify-center text-stone-700 hover:text-amber-700 transition-colors relative"
-            aria-label="Notifications"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="w-6 h-6"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={1.5}
-                d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
-              />
-            </svg>
-            {notificationCount > 0 && (
-              <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-medium">
-                {notificationCount}
-              </span>
-            )}
-          </button>
-
-          {/* Login/Profile Button */}
-          {!isLoggedIn ? (
-            <div className="hidden md:flex items-center space-x-2">
-              <Link
-                to="/login"
-                className="flex items-center justify-center text-sm font-light tracking-[0.15em] text-stone-600 hover:text-amber-700 transition-all duration-400 ease-out font-sans uppercase"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="w-5 h-5 mr-1"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={1.5}
-                    d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"
-                  />
-                </svg>
-                Login
-              </Link>
-              {/* Test Login Button - Remove in production */}
+          {/* Conditional rendering based on login status */}
+          {isLoggedIn ? (
+            <>
+              {/* Notifications Button */}
               <button
-                onClick={handleTestLogin}
-                className="text-xs px-2 py-1 bg-amber-100 text-amber-700 rounded hover:bg-amber-200 transition-colors"
-              >
-                Test Login
-              </button>
-            </div>
-          ) : (
-            /* User Profile Dropdown */
-            <div className="hidden md:block relative" ref={profileDropdownRef}>
-              <button
-                onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-                className="flex items-center justify-center text-stone-700 hover:text-amber-700 transition-colors"
-                aria-label="User Profile"
+                onClick={() => navigate('/notifications')}
+                className="relative flex items-center justify-center text-stone-700 hover:text-amber-700 transition-colors"
+                aria-label="Notifications"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -934,55 +818,236 @@ const Navbar = () => {
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     strokeWidth={1.5}
-                    d="M17.982 18.725A7.488 7.488 0 0012 15.75a7.488 7.488 0 00-5.982 2.975m11.963 0a9 9 0 10-11.963 0m11.963 0A8.966 8.966 0 0112 21a8.966 8.966 0 01-5.982-2.275M15 9.75a3 3 0 11-6 0 3 3 0 016 0z"
+                    d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
                   />
                 </svg>
+                {notificationCount > 0 && (
+                  <span className="absolute -top-2 -right-2 bg-amber-600 text-white text-xs font-medium rounded-full w-5 h-5 flex items-center justify-center">
+                    {notificationCount > 9 ? '9+' : notificationCount}
+                  </span>
+                )}
               </button>
 
-              <AnimatePresence>
-                {profileDropdownOpen && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 12, scale: 0.94 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 12, scale: 0.94 }}
-                    transition={{ duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
-                    className="absolute top-full right-0 w-48 bg-white/95 backdrop-blur-sm shadow-xl border border-stone-200 rounded-lg py-2 z-50"
-                  >
-                    <Link
-                      to="/profile"
-                      className="block px-4 py-2 text-sm text-stone-700 hover:bg-amber-50/50 hover:text-amber-800 transition-colors"
-                    >
-                      My Profile
-                    </Link>
-                    <Link
-                      to="/orders"
-                      className="block px-4 py-2 text-sm text-stone-700 hover:bg-amber-50/50 hover:text-amber-800 transition-colors"
-                    >
-                      My Orders
-                    </Link>
-                    <Link
-                      to="/wishlist"
-                      className="block px-4 py-2 text-sm text-stone-700 hover:bg-amber-50/50 hover:text-amber-800 transition-colors"
-                    >
-                      Wishlist
-                    </Link>
-                    <Link
-                      to="/settings"
-                      className="block px-4 py-2 text-sm text-stone-700 hover:bg-amber-50/50 hover:text-amber-800 transition-colors"
-                    >
-                      Settings
-                    </Link>
-                    <hr className="my-2 border-stone-200" />
-                    <button
-                      onClick={handleLogout}
-                      className="block w-full text-left px-4 py-2 text-sm text-stone-700 hover:bg-red-50/50 hover:text-red-600 transition-colors"
-                    >
-                      Logout
-                    </button>
-                  </motion.div>
+              {/* Wishlist Button */}
+              <button
+                onClick={() => navigate('/wishlist')}
+                className="relative flex items-center justify-center text-stone-700 hover:text-amber-700 transition-colors"
+                aria-label="Wishlist"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="w-6 h-6"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={1.5}
+                    d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+                  />
+                </svg>
+                {wishlistCount > 0 && (
+                  <span className="absolute -top-2 -right-2 bg-amber-600 text-white text-xs font-medium rounded-full w-5 h-5 flex items-center justify-center">
+                    {wishlistCount > 9 ? '9+' : wishlistCount}
+                  </span>
                 )}
-              </AnimatePresence>
-            </div>
+              </button>
+
+              {/* Cart Button */}
+              <button
+                onClick={() => navigate('/cart')}
+                className="relative flex items-center justify-center text-stone-700 hover:text-amber-700 transition-colors"
+                aria-label="Cart"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="w-6 h-6"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={1.5}
+                    d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007zM8.625 10.5a.375.375 0 11-.75 0 .375.375 0 01.75 0zm7.5 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"
+                  />
+                </svg>
+                {cartCount > 0 && (
+                  <span className="absolute -top-2 -right-2 bg-amber-600 text-white text-xs font-medium rounded-full w-5 h-5 flex items-center justify-center">
+                    {cartCount > 9 ? '9+' : cartCount}
+                  </span>
+                )}
+              </button>
+
+              {/* User Profile Dropdown */}
+              <div className="relative" ref={userDropdownRef}>
+                <button
+                  onClick={() => setUserDropdownOpen(!userDropdownOpen)}
+                  className="flex items-center justify-center text-stone-700 hover:text-amber-700 transition-colors"
+                  aria-label="User menu"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="w-6 h-6"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={1.5}
+                      d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"
+                    />
+                  </svg>
+                </button>
+
+                <AnimatePresence>
+                  {userDropdownOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 12, scale: 0.94 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 12, scale: 0.94 }}
+                      transition={{ 
+                        duration: 0.3, 
+                        ease: [0.23, 1, 0.32, 1]
+                      }}
+                      className="absolute top-full right-0 w-48 bg-white/95 backdrop-blur-sm shadow-2xl border border-stone-200 rounded-lg py-2 z-50 overflow-hidden"
+                      style={{
+                        boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.15), 0 10px 20px -5px rgba(0, 0, 0, 0.1)'
+                      }}
+                    >
+                      <div className="px-4 py-3 border-b border-stone-100">
+                        <p className="text-sm font-medium text-stone-800">John Doe</p>
+                        <p className="text-xs text-stone-500">john.doe@example.com</p>
+                      </div>
+                      
+                      <div className="py-1">
+                        <Link
+                          to="/profile"
+                          onClick={() => setUserDropdownOpen(false)}
+                          className="flex items-center px-4 py-2 text-sm text-stone-700 hover:bg-amber-50/50 hover:text-amber-800 transition-colors"
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            className="w-4 h-4 mr-3 text-stone-400"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={1.5}
+                              d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                            />
+                          </svg>
+                          My Profile
+                        </Link>
+                        
+                        <Link
+                          to="/orders"
+                          onClick={() => setUserDropdownOpen(false)}
+                          className="flex items-center px-4 py-2 text-sm text-stone-700 hover:bg-amber-50/50 hover:text-amber-800 transition-colors"
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            className="w-4 h-4 mr-3 text-stone-400"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={1.5}
+                              d="M16 11V7a4 4 0 00-8 0v4M8 11v6a2 2 0 002 2h4a2 2 0 002-2v-6M8 11h8"
+                            />
+                          </svg>
+                          My Orders
+                        </Link>
+                        
+                        <Link
+                          to="/settings"
+                          onClick={() => setUserDropdownOpen(false)}
+                          className="flex items-center px-4 py-2 text-sm text-stone-700 hover:bg-amber-50/50 hover:text-amber-800 transition-colors"
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            className="w-4 h-4 mr-3 text-stone-400"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={1.5}
+                              d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
+                            />
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={1.5}
+                              d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                            />
+                          </svg>
+                          Settings
+                        </Link>
+                      </div>
+                      
+                      <div className="border-t border-stone-100 py-1">
+                        <button
+                          onClick={handleLogout}
+                          className="flex items-center w-full px-4 py-2 text-sm text-stone-700 hover:bg-amber-50/50 hover:text-amber-800 transition-colors"
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            className="w-4 h-4 mr-3 text-stone-400"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={1.5}
+                              d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
+                            />
+                          </svg>
+                          Sign Out
+                        </button>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            </>
+          ) : (
+            /* Login Button for non-logged in users */
+            <Link
+              to="/login"
+              className="hidden md:flex items-center justify-center text-sm font-light tracking-[0.15em] text-stone-600 hover:text-amber-700 transition-all duration-400 ease-out font-sans uppercase"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="w-5 h-5 mr-1"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={1.5}
+                  d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"
+                />
+              </svg>
+              Login
+            </Link>
           )}
 
           {/* Hamburger icon */}
@@ -1220,85 +1285,230 @@ const Navbar = () => {
                   </AnimatePresence>
                 </div>
 
-                {/* Mobile Action Links */}
+                {/* Mobile Action Links - Conditional based on login status */}
                 <div className="border-t pt-4 space-y-3">
-                  <Link
-                    to="/wishlist"
-                    className="text-sm py-2 font-light tracking-[0.1em] text-stone-600 hover:text-amber-700 transition-all duration-400 ease-out flex items-center font-sans"
-                  >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      className="w-5 h-5 mr-2"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={1.5}
-                        d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
-                      />
-                    </svg>
-                    Wishlist
-                    {wishlistCount > 0 && (
-                      <span className="ml-2 bg-amber-600 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-medium">
-                        {wishlistCount}
-                      </span>
-                    )}
-                  </Link>
+                  {isLoggedIn ? (
+                    <>
+                      {/* Mobile User Info */}
+                      <div className="px-4 py-3 bg-stone-50/50 rounded-lg border border-stone-200">
+                        <p className="text-sm font-medium text-stone-800">John Doe</p>
+                        <p className="text-xs text-stone-500">john.doe@example.com</p>
+                      </div>
 
-                  <Link
-                    to="/cart"
-                    className="text-sm py-2 font-light tracking-[0.1em] text-stone-600 hover:text-amber-700 transition-all duration-400 ease-out flex items-center font-sans"
-                  >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      className="w-5 h-5 mr-2"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={1.5}
-                        d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17M17 13v6a2 2 0 01-2 2H9a2 2 0 01-2-2v-6m8 0V9a2 2 0 00-2-2H9a2 2 0 00-2 2v4.01"
-                      />
-                    </svg>
-                    Cart
-                    {cartCount > 0 && (
-                      <span className="ml-2 bg-amber-600 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-medium">
-                        {cartCount}
-                      </span>
-                    )}
-                  </Link>
+                      {/* Mobile User Actions */}
+                      <Link
+                        to="/profile"
+                        className="text-sm py-2 font-light tracking-[0.1em] text-stone-600 hover:text-amber-700 transition-all duration-400 ease-out flex items-center font-sans"
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          className="w-5 h-5 mr-2"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={1.5}
+                            d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                          />
+                        </svg>
+                        My Profile
+                      </Link>
 
-                  <button className="text-sm py-2 font-light tracking-[0.1em] text-stone-600 hover:text-amber-700 transition-all duration-400 ease-out flex items-center font-sans w-full text-left">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      className="w-5 h-5 mr-2"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={1.5}
-                        d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
-                      />
-                    </svg>
-                    Notifications
-                    {notificationCount > 0 && (
-                      <span className="ml-2 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-medium">
-                        {notificationCount}
-                      </span>
-                    )}
-                  </button>
+                      <Link
+                        to="/orders"
+                        className="text-sm py-2 font-light tracking-[0.1em] text-stone-600 hover:text-amber-700 transition-all duration-400 ease-out flex items-center font-sans"
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          className="w-5 h-5 mr-2"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={1.5}
+                            d="M16 11V7a4 4 0 00-8 0v4M8 11v6a2 2 0 002 2h4a2 2 0 002-2v-6M8 11h8"
+                          />
+                        </svg>
+                        My Orders
+                      </Link>
 
-                  {!isLoggedIn ? (
-                    <div className="flex items-center space-x-2">
+                      <Link
+                        to="/notifications"
+                        className="text-sm py-2 font-light tracking-[0.1em] text-stone-600 hover:text-amber-700 transition-all duration-400 ease-out flex items-center font-sans"
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          className="w-5 h-5 mr-2"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={1.5}
+                            d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
+                          />
+                        </svg>
+                        Notifications
+                        {notificationCount > 0 && (
+                          <span className="ml-auto bg-amber-600 text-white text-xs font-medium rounded-full px-2 py-1">
+                            {notificationCount}
+                          </span>
+                        )}
+                      </Link>
+
+                      <Link
+                        to="/wishlist"
+                        className="text-sm py-2 font-light tracking-[0.1em] text-stone-600 hover:text-amber-700 transition-all duration-400 ease-out flex items-center font-sans"
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          className="w-5 h-5 mr-2"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={1.5}
+                            d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+                          />
+                        </svg>
+                        Wishlist
+                        {wishlistCount > 0 && (
+                          <span className="ml-auto bg-amber-600 text-white text-xs font-medium rounded-full px-2 py-1">
+                            {wishlistCount}
+                          </span>
+                        )}
+                      </Link>
+
+                      <Link
+                        to="/cart"
+                        className="text-sm py-2 font-light tracking-[0.1em] text-stone-600 hover:text-amber-700 transition-all duration-400 ease-out flex items-center font-sans"
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          className="w-5 h-5 mr-2"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={1.5}
+                            d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007zM8.625 10.5a.375.375 0 11-.75 0 .375.375 0 01.75 0zm7.5 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"
+                          />
+                        </svg>
+                        Cart
+                        {cartCount > 0 && (
+                          <span className="ml-auto bg-amber-600 text-white text-xs font-medium rounded-full px-2 py-1">
+                            {cartCount}
+                          </span>
+                        )}
+                      </Link>
+
+                      <Link
+                        to="/settings"
+                        className="text-sm py-2 font-light tracking-[0.1em] text-stone-600 hover:text-amber-700 transition-all duration-400 ease-out flex items-center font-sans"
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          className="w-5 h-5 mr-2"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={1.5}
+                            d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
+                          />
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={1.5}
+                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                          />
+                        </svg>
+                        Settings
+                      </Link>
+
+                      <button
+                        onClick={handleLogout}
+                        className="w-full text-left text-sm py-2 font-light tracking-[0.1em] text-stone-600 hover:text-amber-700 transition-all duration-400 ease-out flex items-center font-sans"
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          className="w-5 h-5 mr-2"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={1.5}
+                            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
+                          />
+                        </svg>
+                        Sign Out
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      {/* Mobile actions for non-logged in users */}
+                      <Link
+                        to="/wishlist"
+                        className="text-sm py-2 font-light tracking-[0.1em] text-stone-600 hover:text-amber-700 transition-all duration-400 ease-out flex items-center font-sans"
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          className="w-5 h-5 mr-2"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={1.5}
+                            d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+                          />
+                        </svg>
+                        Wishlist
+                      </Link>
+
+                      <Link
+                        to="/cart"
+                        className="text-sm py-2 font-light tracking-[0.1em] text-stone-600 hover:text-amber-700 transition-all duration-400 ease-out flex items-center font-sans"
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          className="w-5 h-5 mr-2"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={1.5}
+                            d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007zM8.625 10.5a.375.375 0 11-.75 0 .375.375 0 01.75 0zm7.5 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"
+                          />
+                        </svg>
+                        Cart
+                      </Link>
+
                       <Link
                         to="/login"
                         className="text-sm py-2 font-light tracking-[0.1em] text-stone-600 hover:text-amber-700 transition-all duration-400 ease-out flex items-center font-sans"
@@ -1319,55 +1529,7 @@ const Navbar = () => {
                         </svg>
                         Login
                       </Link>
-                      {/* Test Login Button - Remove in production */}
-                      <button
-                        onClick={handleTestLogin}
-                        className="text-xs px-2 py-1 bg-amber-100 text-amber-700 rounded hover:bg-amber-200 transition-colors"
-                      >
-                        Test
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="space-y-2">
-                      <Link
-                        to="/profile"
-                        className="text-sm py-2 font-light tracking-[0.1em] text-stone-600 hover:text-amber-700 transition-all duration-400 ease-out flex items-center font-sans"
-                      >
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          className="w-5 h-5 mr-2"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={1.5}
-                            d="M17.982 18.725A7.488 7.488 0 0012 15.75a7.488 7.488 0 00-5.982 2.975m11.963 0a9 9 0 10-11.963 0m11.963 0A8.966 8.966 0 0112 21a8.966 8.966 0 01-5.982-2.275M15 9.75a3 3 0 11-6 0 3 3 0 016 0z"
-                          />
-                        </svg>
-                        My Profile
-                      </Link>
-                      <Link
-                        to="/orders"
-                        className="text-sm py-2 font-light tracking-[0.1em] text-stone-600 hover:text-amber-700 transition-all duration-400 ease-out flex items-center font-sans ml-7"
-                      >
-                        My Orders
-                      </Link>
-                      <Link
-                        to="/settings"
-                        className="text-sm py-2 font-light tracking-[0.1em] text-stone-600 hover:text-amber-700 transition-all duration-400 ease-out flex items-center font-sans ml-7"
-                      >
-                        Settings
-                      </Link>
-                      <button
-                        onClick={handleLogout}
-                        className="text-sm py-2 font-light tracking-[0.1em] text-red-600 hover:text-red-700 transition-all duration-400 ease-out flex items-center font-sans ml-7"
-                      >
-                        Logout
-                      </button>
-                    </div>
+                    </>
                   )}
                 </div>
               </nav>
