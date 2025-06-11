@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   Filter,
   Search,
@@ -19,6 +20,9 @@ const Shop = () => {
   const [viewMode, setViewMode] = useState("grid");
   const [favorites, setFavorites] = useState(new Set());
   const [visibleImages, setVisibleImages] = useState(new Set());
+
+  const location = useLocation();
+  const navigate = useNavigate();
 
   const filters = [
     { id: "all", name: "All Collections", count: 48 },
@@ -54,6 +58,7 @@ const Shop = () => {
       dimensions: '24" x 32"',
       year: "2023",
       medium: "Oil on Canvas",
+      tags: ["renaissance", "garden", "oil painting", "italian", "landscape"]
     },
     {
       id: 2,
@@ -70,6 +75,7 @@ const Shop = () => {
       dimensions: '18" x 24"',
       year: "1642",
       medium: "Hand-colored Engraving",
+      tags: ["venetian", "cartography", "maritime", "historical", "engraving"]
     },
     {
       id: 3,
@@ -85,6 +91,7 @@ const Shop = () => {
       dimensions: '20" x 30"',
       year: "1900",
       medium: "Lithograph",
+      tags: ["art nouveau", "exposition", "paris", "lithograph", "vintage"]
     },
     {
       id: 4,
@@ -99,6 +106,7 @@ const Shop = () => {
       dimensions: '12" x 8" x 16"',
       year: "2022",
       medium: "Carrara Marble",
+      tags: ["marble", "contemporary", "classical", "sculpture", "carrara"]
     },
     {
       id: 5,
@@ -113,6 +121,7 @@ const Shop = () => {
       dimensions: '16" x 20"',
       year: "2023",
       medium: "Archival Giclée Print",
+      tags: ["botanical", "studies", "limited edition", "heritage", "nature"]
     },
     {
       id: 6,
@@ -128,17 +137,124 @@ const Shop = () => {
       dimensions: '20" x 26"',
       year: "2023",
       medium: "Oil on Linen",
+      tags: ["parisian", "café", "impressionist", "culture", "oil painting"]
     },
   ];
 
+  // Parse URL parameters on component mount and when location changes
+  useEffect(() => {
+    const urlParams = new URLSearchParams(location.search);
+    const categoryParam = urlParams.get('category');
+    const searchParam = urlParams.get('search');
+    const sortParam = urlParams.get('sort');
+
+    if (categoryParam && filters.some(filter => filter.id === categoryParam)) {
+      setSelectedFilter(categoryParam);
+    } else if (!categoryParam) {
+      setSelectedFilter('all');
+    }
+
+    if (searchParam) {
+      setSearchQuery(decodeURIComponent(searchParam));
+    } else {
+      setSearchQuery('');
+    }
+
+    if (sortParam && sortOptions.some(option => option.id === sortParam)) {
+      setSortBy(sortParam);
+    }
+
+    // Auto-open filters if there are active filters
+    if (categoryParam && categoryParam !== 'all') {
+      setShowFilters(true);
+    }
+  }, [location.search]);
+
+  // Update URL when filters change
+  const updateURL = (newFilter = selectedFilter, newSearch = searchQuery, newSort = sortBy) => {
+    const params = new URLSearchParams();
+    
+    if (newFilter && newFilter !== 'all') {
+      params.set('category', newFilter);
+    }
+    
+    if (newSearch && newSearch.trim()) {
+      params.set('search', encodeURIComponent(newSearch.trim()));
+    }
+    
+    if (newSort && newSort !== 'featured') {
+      params.set('sort', newSort);
+    }
+
+    const newURL = params.toString() ? `${location.pathname}?${params.toString()}` : location.pathname;
+    navigate(newURL, { replace: true });
+  };
+
+  // Enhanced filtering logic
   const filteredArtworks = artworks.filter((artwork) => {
     const matchesFilter =
       selectedFilter === "all" || artwork.category === selectedFilter;
-    const matchesSearch =
+    
+    const matchesSearch = !searchQuery || 
       artwork.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      artwork.artist.toLowerCase().includes(searchQuery.toLowerCase());
+      artwork.artist.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      artwork.medium.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      artwork.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (artwork.tags && artwork.tags.some(tag => 
+        tag.toLowerCase().includes(searchQuery.toLowerCase())
+      ));
+    
     return matchesFilter && matchesSearch;
   });
+
+  // Sort filtered artworks
+  const sortedArtworks = [...filteredArtworks].sort((a, b) => {
+    switch (sortBy) {
+      case 'price-low':
+        return a.price - b.price;
+      case 'price-high':
+        return b.price - a.price;
+      case 'newest':
+        return parseInt(b.year) - parseInt(a.year);
+      case 'name':
+        return a.title.localeCompare(b.title);
+      case 'featured':
+      default:
+        // Featured items first, then by ID
+        if (a.featured && !b.featured) return -1;
+        if (!a.featured && b.featured) return 1;
+        return a.id - b.id;
+    }
+  });
+
+  const handleFilterChange = (filterId) => {
+    setSelectedFilter(filterId);
+    updateURL(filterId, searchQuery, sortBy);
+  };
+
+  const handleSearchChange = (e) => {
+    const newSearch = e.target.value;
+    setSearchQuery(newSearch);
+    
+    // Debounce URL update for search
+    clearTimeout(window.searchTimeout);
+    window.searchTimeout = setTimeout(() => {
+      updateURL(selectedFilter, newSearch, sortBy);
+    }, 500);
+  };
+
+  const handleSortChange = (e) => {
+    const newSort = e.target.value;
+    setSortBy(newSort);
+    updateURL(selectedFilter, searchQuery, newSort);
+  };
+
+  const clearAllFilters = () => {
+    setSelectedFilter('all');
+    setSearchQuery('');
+    setSortBy('featured');
+    navigate(location.pathname, { replace: true });
+  };
 
   const toggleFavorite = (id) => {
     const newFavorites = new Set(favorites);
@@ -176,7 +292,10 @@ const Shop = () => {
     imageElements.forEach((el) => observer.observe(el));
 
     return () => observer.disconnect();
-  }, [filteredArtworks]);
+  }, [sortedArtworks]);
+
+  // Check if any filters are active
+  const hasActiveFilters = selectedFilter !== 'all' || searchQuery.trim() || sortBy !== 'featured';
 
   return (
     <main className="min-h-screen bg-stone-50">
@@ -203,6 +322,47 @@ const Shop = () => {
             <p className="text-xl text-stone-600 font-light leading-relaxed mb-8">
               Curated masterpieces from across centuries and continents
             </p>
+
+            {/* Active filters indicator */}
+            {hasActiveFilters && (
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="flex flex-wrap items-center justify-center gap-2 mt-4"
+              >
+                {selectedFilter !== 'all' && (
+                  <span className="inline-flex items-center px-3 py-1 bg-amber-100 text-amber-800 text-sm rounded-full">
+                    Category: {filters.find(f => f.id === selectedFilter)?.name}
+                    <button
+                      onClick={() => handleFilterChange('all')}
+                      className="ml-2 hover:text-amber-900"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </span>
+                )}
+                {searchQuery.trim() && (
+                  <span className="inline-flex items-center px-3 py-1 bg-amber-100 text-amber-800 text-sm rounded-full">
+                    Search: "{searchQuery}"
+                    <button
+                      onClick={() => {
+                        setSearchQuery('');
+                        updateURL(selectedFilter, '', sortBy);
+                      }}
+                      className="ml-2 hover:text-amber-900"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </span>
+                )}
+                <button
+                  onClick={clearAllFilters}
+                  className="text-amber-600 hover:text-amber-700 text-sm underline"
+                >
+                  Clear all filters
+                </button>
+              </motion.div>
+            )}
           </motion.div>
         </div>
       </section>
@@ -216,21 +376,39 @@ const Shop = () => {
               <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-stone-400 w-5 h-5" />
               <input
                 type="text"
-                placeholder="Search artworks, artists..."
+                placeholder="Search artworks, artists, styles..."
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={handleSearchChange}
                 className="w-full pl-12 pr-4 py-3 border border-stone-200 focus:border-amber-600 focus:outline-none transition-colors bg-stone-50 text-stone-800"
               />
+              {searchQuery && (
+                <button
+                  onClick={() => {
+                    setSearchQuery('');
+                    updateURL(selectedFilter, '', sortBy);
+                  }}
+                  className="absolute right-4 top-1/2 transform -translate-y-1/2 text-stone-400 hover:text-stone-600"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
             </div>
 
             {/* Filters */}
             <div className="flex items-center space-x-4">
               <button
                 onClick={() => setShowFilters(!showFilters)}
-                className="flex items-center space-x-2 px-4 py-2 border border-stone-200 hover:border-stone-300 transition-colors"
+                className={`flex items-center space-x-2 px-4 py-2 border transition-colors ${
+                  selectedFilter !== 'all' 
+                    ? 'border-amber-600 bg-amber-50 text-amber-700' 
+                    : 'border-stone-200 hover:border-stone-300'
+                }`}
               >
                 <Filter className="w-4 h-4" />
                 <span>Filter</span>
+                {selectedFilter !== 'all' && (
+                  <span className="w-2 h-2 bg-amber-600 rounded-full"></span>
+                )}
                 <ChevronDown
                   className={`w-4 h-4 transform transition-transform ${
                     showFilters ? "rotate-180" : ""
@@ -240,7 +418,7 @@ const Shop = () => {
 
               <select
                 value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
+                onChange={handleSortChange}
                 className="px-4 py-2 border border-stone-200 focus:border-amber-600 focus:outline-none bg-white"
               >
                 {sortOptions.map((option) => (
@@ -266,14 +444,18 @@ const Shop = () => {
                   {filters.map((filter) => (
                     <button
                       key={filter.id}
-                      onClick={() => setSelectedFilter(filter.id)}
+                      onClick={() => handleFilterChange(filter.id)}
                       className={`px-4 py-2 text-sm transition-all duration-300 ${
                         selectedFilter === filter.id
                           ? "bg-stone-800 text-white"
                           : "bg-white border border-stone-200 hover:border-stone-300 text-stone-700"
                       }`}
                     >
-                      {filter.name} ({filter.count})
+                      {filter.name} ({
+                        filter.id === 'all' 
+                          ? artworks.length 
+                          : artworks.filter(a => a.category === filter.id).length
+                      })
                     </button>
                   ))}
                 </div>
@@ -293,150 +475,182 @@ const Shop = () => {
             className="mb-8 flex items-center justify-between"
           >
             <p className="text-stone-600">
-              Showing {filteredArtworks.length} of {artworks.length} artworks
+              Showing {sortedArtworks.length} of {artworks.length} artworks
+              {(selectedFilter !== 'all' || searchQuery) && (
+                <span className="text-amber-600 ml-1">
+                  {selectedFilter !== 'all' && ` in ${filters.find(f => f.id === selectedFilter)?.name}`}
+                  {searchQuery && ` matching "${searchQuery}"`}
+                </span>
+              )}
             </p>
           </motion.div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredArtworks.map((artwork, index) => (
-              <motion.div
-                key={artwork.id}
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: index * 0.1 }}
-                className="group cursor-pointer bg-white rounded-lg overflow-hidden shadow-sm hover:shadow-lg transition-shadow duration-300"
-                data-image-id={artwork.id}
-              >
-                <div className="relative w-full h-64 overflow-hidden bg-stone-100">
-                  <img
-                    src={artwork.image}
-                    alt={artwork.title}
-                    className={`w-full h-full object-cover transform group-hover:scale-105 transition-all duration-[2000ms] ease-in-out ${
-                      visibleImages.has(artwork.id)
-                        ? "grayscale-0"
-                        : "grayscale"
-                    }`}
-                  />
+          {sortedArtworks.length === 0 ? (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="text-center py-16"
+            >
+              <div className="mb-4">
+                <Search className="w-16 h-16 text-stone-300 mx-auto mb-4" />
+                <h3 className="text-xl font-serif text-stone-800 mb-2">No artworks found</h3>
+                <p className="text-stone-600 mb-6">
+                  Try adjusting your search terms or filters to find what you're looking for.
+                </p>
+                {hasActiveFilters && (
+                  <button
+                    onClick={clearAllFilters}
+                    className="px-6 py-2 bg-amber-600 text-white hover:bg-amber-700 transition-colors"
+                  >
+                    Clear all filters
+                  </button>
+                )}
+              </div>
+            </motion.div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {sortedArtworks.map((artwork, index) => (
+                <motion.div
+                  key={artwork.id}
+                  initial={{ opacity: 0, y: 30 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.6, delay: index * 0.1 }}
+                  className="group cursor-pointer bg-white rounded-lg overflow-hidden shadow-sm hover:shadow-lg transition-shadow duration-300"
+                  data-image-id={artwork.id}
+                >
+                  <div className="relative w-full h-64 overflow-hidden bg-stone-100">
+                    <img
+                      src={artwork.image}
+                      alt={artwork.title}
+                      className={`w-full h-full object-cover transform group-hover:scale-105 transition-all duration-[2000ms] ease-in-out ${
+                        visibleImages.has(artwork.id)
+                          ? "grayscale-0"
+                          : "grayscale"
+                      }`}
+                    />
 
-                  {artwork.featured && (
-                    <div className="absolute top-2 left-2 bg-amber-600 text-white px-2 py-1 text-xs tracking-wider">
-                      FEATURED
-                    </div>
-                  )}
+                    {artwork.featured && (
+                      <div className="absolute top-2 left-2 bg-amber-600 text-white px-2 py-1 text-xs tracking-wider">
+                        FEATURED
+                      </div>
+                    )}
 
-                  {artwork.originalPrice && (
-                    <div className="absolute top-2 right-2 bg-red-600 text-white px-2 py-1 text-xs tracking-wider">
-                      SALE
-                    </div>
-                  )}
+                    {artwork.originalPrice && (
+                      <div className="absolute top-2 right-2 bg-red-600 text-white px-2 py-1 text-xs tracking-wider">
+                        SALE
+                      </div>
+                    )}
 
-                  <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-opacity duration-500" />
+                    <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-opacity duration-500" />
 
-                  <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-                    <div className="flex space-x-2">
-                      <motion.button
-                        whileHover={{ scale: 1.1 }}
-                        whileTap={{ scale: 0.9 }}
-                        onClick={() => toggleFavorite(artwork.id)}
-                        className="p-2 bg-white rounded-full shadow-lg hover:shadow-xl transition-shadow"
-                      >
-                        <Heart
-                          className={`w-3 h-3 ${
-                            favorites.has(artwork.id)
-                              ? "text-red-500 fill-current"
-                              : "text-stone-600"
-                          }`}
-                        />
-                      </motion.button>
+                    <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+                      <div className="flex space-x-2">
+                        <motion.button
+                          whileHover={{ scale: 1.1 }}
+                          whileTap={{ scale: 0.9 }}
+                          onClick={() => toggleFavorite(artwork.id)}
+                          className="p-2 bg-white rounded-full shadow-lg hover:shadow-xl transition-shadow"
+                        >
+                          <Heart
+                            className={`w-3 h-3 ${
+                              favorites.has(artwork.id)
+                                ? "text-red-500 fill-current"
+                                : "text-stone-600"
+                            }`}
+                          />
+                        </motion.button>
 
-                      <motion.button
-                        whileHover={{ scale: 1.1 }}
-                        whileTap={{ scale: 0.9 }}
-                        className="p-2 bg-white rounded-full shadow-lg hover:shadow-xl transition-shadow"
-                      >
-                        <Eye className="w-3 h-3 text-stone-600" />
-                      </motion.button>
+                        <motion.button
+                          whileHover={{ scale: 1.1 }}
+                          whileTap={{ scale: 0.9 }}
+                          className="p-2 bg-white rounded-full shadow-lg hover:shadow-xl transition-shadow"
+                        >
+                          <Eye className="w-3 h-3 text-stone-600" />
+                        </motion.button>
 
-                      <motion.button
-                        whileHover={{ scale: 1.1 }}
-                        whileTap={{ scale: 0.9 }}
-                        className="p-2 bg-stone-800 rounded-full shadow-lg hover:shadow-xl transition-shadow"
-                      >
-                        <ShoppingBag className="w-3 h-3 text-white" />
-                      </motion.button>
+                        <motion.button
+                          whileHover={{ scale: 1.1 }}
+                          whileTap={{ scale: 0.9 }}
+                          className="p-2 bg-stone-800 rounded-full shadow-lg hover:shadow-xl transition-shadow"
+                        >
+                          <ShoppingBag className="w-3 h-3 text-white" />
+                        </motion.button>
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                <div className="p-3 space-y-2">
-                  <div className="flex items-center space-x-1 text-xs">
-                    <div className="flex items-center space-x-1">
-                      {[...Array(5)].map((_, i) => (
-                        <Star
-                          key={i}
-                          className={`w-2.5 h-2.5 ${
-                            i < Math.floor(artwork.rating)
-                              ? "text-amber-400 fill-current"
-                              : "text-stone-300"
-                          }`}
-                        />
-                      ))}
-                    </div>
-                    <span className="text-stone-500 text-xs">
-                      ({artwork.reviews})
-                    </span>
-                  </div>
-
-                  <div>
-                    <h3 className="font-serif text-sm text-stone-800 mb-1 group-hover:text-amber-700 transition-colors line-clamp-1">
-                      {artwork.title}
-                    </h3>
-                    <p className="text-stone-600 text-xs mb-1 line-clamp-1">
-                      {artwork.artist}
-                    </p>
-                    <p className="text-xs text-stone-500 mb-2 line-clamp-1">
-                      {artwork.medium}
-                    </p>
-                  </div>
-
-                  <div className="flex items-center justify-between">
-                    <div className="flex flex-col">
-                      <span className="text-sm font-medium text-stone-800">
-                        ${artwork.price.toLocaleString()}
+                  <div className="p-3 space-y-2">
+                    <div className="flex items-center space-x-1 text-xs">
+                      <div className="flex items-center space-x-1">
+                        {[...Array(5)].map((_, i) => (
+                          <Star
+                            key={i}
+                            className={`w-2.5 h-2.5 ${
+                              i < Math.floor(artwork.rating)
+                                ? "text-amber-400 fill-current"
+                                : "text-stone-300"
+                            }`}
+                          />
+                        ))}
+                      </div>
+                      <span className="text-stone-500 text-xs">
+                        ({artwork.reviews})
                       </span>
-                      {artwork.originalPrice && (
-                        <span className="text-xs text-stone-500 line-through">
-                          ${artwork.originalPrice.toLocaleString()}
-                        </span>
-                      )}
                     </div>
 
-                    <motion.button
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
-                      className="text-xs text-amber-700 hover:text-amber-800 border-b border-amber-700 hover:border-amber-800 pb-1 transition-colors"
-                    >
-                      View
-                    </motion.button>
+                    <div>
+                      <h3 className="font-serif text-sm text-stone-800 mb-1 group-hover:text-amber-700 transition-colors line-clamp-1">
+                        {artwork.title}
+                      </h3>
+                      <p className="text-stone-600 text-xs mb-1 line-clamp-1">
+                        {artwork.artist}
+                      </p>
+                      <p className="text-xs text-stone-500 mb-2 line-clamp-1">
+                        {artwork.medium}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center justify-between">
+                      <div className="flex flex-col">
+                        <span className="text-sm font-medium text-stone-800">
+                          ${artwork.price.toLocaleString()}
+                        </span>
+                        {artwork.originalPrice && (
+                          <span className="text-xs text-stone-500 line-through">
+                            ${artwork.originalPrice.toLocaleString()}
+                          </span>
+                        )}
+                      </div>
+
+                      <motion.button
+                        whileHover={{ scale: 1.05 }}
+                        whileTap={{ scale: 0.95 }}
+                        className="text-xs text-amber-700 hover:text-amber-800 border-b border-amber-700 hover:border-amber-800 pb-1 transition-colors"
+                      >
+                        View
+                      </motion.button>
+                    </div>
                   </div>
-                </div>
-              </motion.div>
-            ))}
-          </div>
+                </motion.div>
+              ))}
+            </div>
+          )}
 
           {/* Load More */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.8 }}
-            className="text-center mt-16"
-          >
-            <button className="group px-8 py-4 border border-stone-300 text-stone-700 hover:bg-stone-800 hover:text-white hover:border-stone-800 transition-all duration-500">
-              <span className="font-light tracking-wider">
-                Load More Artworks
-              </span>
-            </button>
-          </motion.div>
+          {sortedArtworks.length > 0 && sortedArtworks.length >= 6 && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.8 }}
+              className="text-center mt-16"
+            >
+              <button className="group px-8 py-4 border border-stone-300 text-stone-700 hover:bg-stone-800 hover:text-white hover:border-stone-800 transition-all duration-500">
+                <span className="font-light tracking-wider">
+                  Load More Artworks
+                </span>
+              </button>
+            </motion.div>
+          )}
         </div>
       </section>
     </main>
