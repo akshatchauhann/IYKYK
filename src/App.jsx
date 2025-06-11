@@ -2,13 +2,15 @@ import React from "react";
 import { Routes, Route } from "react-router-dom";
 import Navbar from "./components/common/Navbar";
 import CustomCursor from "./components/animations/CustomCursor";
+import ScrollToTop from "./components/common/ScrollToTop"; // Add this import
 import Home from "./pages/Home";
 import Footer from "./components/common/Footer";
 import Shop from "./pages/Shoppage";
-import Collection from "./components/sections/Collection";
-import Contact from "./components/sections/Contact";
+import Collection from "./pages/CollectionPage";
+import Contact from "./pages/ContactPage";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
+import About from "./pages/AboutPage";
 
 // Admin Components
 import AdminSignup from "./pages/Admin/AdminSignup";
@@ -19,6 +21,7 @@ import AdminDashboard from "./pages/Admin/AdminDashboard";
 const AdminLayout = ({ children }) => (
   <div className="relative">
     <CustomCursor />
+    <ScrollToTop /> {/* Add ScrollToTop here */}
     {children}
   </div>
 );
@@ -27,6 +30,7 @@ const AdminLayout = ({ children }) => (
 const MainLayout = ({ children }) => (
   <div className="relative">
     <CustomCursor />
+    <ScrollToTop /> {/* Add ScrollToTop here */}
     <Navbar />
     {children}
     <Footer />
@@ -85,6 +89,7 @@ const App = () => {
               <Route path="/contact" element={<Contact />} />
               <Route path="/login" element={<Login />} />
               <Route path="/signup" element={<Signup />} />
+              <Route path="/about" element={<About />} />
 
               {/* Category routes for shop filtering */}
               <Route path="/shop/category/:category" element={<Shop />} />

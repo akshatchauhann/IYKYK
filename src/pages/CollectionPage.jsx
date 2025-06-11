@@ -1,12 +1,10 @@
 import React, { useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Play, Pause, Volume2, ArrowLeft, ArrowRight, Eye, Clock, MapPin, Award } from "lucide-react";
+import { ArrowLeft, ArrowRight, Eye, Clock, MapPin, Award } from "lucide-react";
 
 const Collection = () => {
   const [selectedCollection, setSelectedCollection] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  const audioRef = useRef(null);
 
   const collections = [
     {
@@ -31,8 +29,7 @@ const Collection = () => {
         "Preparatory sketch for Sistine Chapel by Michelangelo's student",
         "Portrait of a Florentine merchant, 1485",
         "Architectural studies from Brunelleschi's circle"
-      ],
-      audio: "/audio/renaissance-guide.mp3"
+      ]
     },
     {
       id: 2,
@@ -55,8 +52,7 @@ const Collection = () => {
         "First accurate map of the Black Sea, 1588",
         "Manuscript chart of Venetian lagoon, 1534",
         "Spice route documentation with original annotations"
-      ],
-      audio: "/audio/venetian-guide.mp3"
+      ]
     },
     {
       id: 3,
@@ -80,8 +76,7 @@ const Collection = () => {
         "Sarah Bernhardt theatrical poster by Mucha",
         "Folies Bergère advertisement by Chéret",
         "Complete set of exposition universelle posters"
-      ],
-      audio: "/audio/art-nouveau-guide.mp3"
+      ]
     }
   ];
 
@@ -99,51 +94,39 @@ const Collection = () => {
     );
   };
 
-  const toggleAudio = () => {
-    if (audioRef.current) {
-      if (isPlaying) {
-        audioRef.current.pause();
-      } else {
-        audioRef.current.play();
-      }
-      setIsPlaying(!isPlaying);
-    }
-  };
-
   return (
     <main className="min-h-screen bg-stone-50">
-      {/* Hero Section */}
-      <section className="relative py-32 bg-gradient-to-br from-stone-900 via-stone-800 to-amber-900 overflow-hidden">
-        <div className="absolute inset-0 opacity-20">
-          <div className="absolute inset-0 bg-[url('/images/texture-paper.jpg')] bg-cover bg-center mix-blend-multiply" />
-        </div>
-        
-        <div className="container mx-auto px-4 max-w-7xl relative z-10">
+      {/* Hero Section - Updated to match Shop page style */}
+      <section className="relative py-24 bg-gradient-to-br from-stone-100 via-amber-50/30 to-stone-200">
+        <div className="container mx-auto px-4 max-w-7xl">
           <motion.div
-            initial={{ opacity: 0, y: 40 }}
+            initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1.2 }}
-            className="text-center max-w-4xl mx-auto"
+            transition={{ duration: 1 }}
+            className="text-center max-w-3xl mx-auto"
           >
             <motion.div
               initial={{ width: 0 }}
-              animate={{ width: "150px" }}
-              transition={{ duration: 1, delay: 0.3 }}
-              className="h-px bg-gradient-to-r from-amber-400 via-amber-300 to-transparent mx-auto mb-8"
+              animate={{ width: "120px" }}
+              transition={{ duration: 0.8, delay: 0.3 }}
+              className="h-px bg-amber-600 mx-auto mb-8"
             />
-            
-            <h1 className="font-cormorant text-6xl md:text-8xl font-light mb-8 text-white tracking-wide leading-tight">
-              Curated
-              <br />
-              <span className="text-amber-300 italic">Collections</span>
+
+            <h1 className="font-serif text-5xl md:text-7xl font-light mb-6 text-stone-800 tracking-wide">
+              Collections
             </h1>
-            
-            <p className="text-xl md:text-2xl text-stone-300 font-light leading-relaxed mb-12 max-w-3xl mx-auto">
-              Immerse yourself in carefully curated journeys through art history's most defining moments
+
+            <p className="text-xl text-stone-600 font-light leading-relaxed mb-8">
+              Curated journeys through art history's most defining moments
             </p>
             
             {/* Collection Navigation */}
-            <div className="flex flex-wrap justify-center gap-4">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.5 }}
+              className="flex flex-wrap justify-center gap-4 mt-12"
+            >
               {collections.map((collection, index) => (
                 <motion.button
                   key={collection.id}
@@ -156,14 +139,14 @@ const Collection = () => {
                   }}
                   className={`px-6 py-3 text-sm tracking-wider uppercase transition-all duration-500 ${
                     selectedCollection === index
-                      ? 'bg-amber-600 text-white shadow-lg'
-                      : 'bg-white/10 text-white hover:bg-white/20 backdrop-blur-sm'
+                      ? 'bg-stone-800 text-white shadow-lg'
+                      : 'bg-white text-stone-700 hover:bg-stone-100 border border-stone-200'
                   }`}
                 >
                   {collection.title}
                 </motion.button>
               ))}
-            </div>
+            </motion.div>
           </motion.div>
         </div>
       </section>
@@ -186,7 +169,7 @@ const Collection = () => {
                   <AnimatePresence mode="wait">
                     <motion.img
                       key={currentImageIndex}
-                      src={currentCollection.images[currentImageIndex]}
+                      src="/images/bg-image-1.jpg"
                       alt={currentCollection.title}
                       initial={{ opacity: 0, scale: 1.1 }}
                       animate={{ opacity: 1, scale: 1 }}
@@ -224,24 +207,6 @@ const Collection = () => {
                     ))}
                   </div>
                 </div>
-                
-                {/* Audio Guide */}
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, delay: 0.5 }}
-                  className="mt-6 flex items-center justify-center space-x-4"
-                >
-                  <button
-                    onClick={toggleAudio}
-                    className="flex items-center space-x-3 px-6 py-3 bg-stone-800 text-white hover:bg-stone-700 transition-colors"
-                  >
-                    {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
-                    <span className="text-sm tracking-wider">AUDIO GUIDE</span>
-                    <Volume2 className="w-4 h-4" />
-                  </button>
-                  <audio ref={audioRef} src={currentCollection.audio} />
-                </motion.div>
               </div>
 
               {/* Collection Details */}
@@ -258,7 +223,7 @@ const Collection = () => {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.8, delay: 0.4 }}
-                    className="font-cormorant text-4xl md:text-5xl font-light mb-4 text-stone-800 leading-tight"
+                    className="font-serif text-4xl md:text-5xl font-light mb-4 text-stone-800 leading-tight"
                   >
                     {currentCollection.title}
                   </motion.h2>
@@ -359,7 +324,7 @@ const Collection = () => {
               className="h-px bg-amber-600 mx-auto mb-8"
             />
             
-            <h3 className="font-cormorant text-3xl md:text-4xl font-light mb-6 text-stone-800">
+            <h3 className="font-serif text-3xl md:text-4xl font-light mb-6 text-stone-800">
               Collection Highlights
             </h3>
             
@@ -400,7 +365,7 @@ const Collection = () => {
             transition={{ duration: 0.8 }}
             className="text-center"
           >
-            <h3 className="font-cormorant text-3xl font-light mb-8 text-stone-800">
+            <h3 className="font-serif text-3xl font-light mb-8 text-stone-800">
               About This Collection
             </h3>
             
@@ -435,7 +400,7 @@ const Collection = () => {
             transition={{ duration: 0.8 }}
             className="text-center mb-16"
           >
-            <h3 className="font-cormorant text-3xl md:text-4xl font-light mb-6 text-stone-800">
+            <h3 className="font-serif text-3xl md:text-4xl font-light mb-6 text-stone-800">
               Other Collections
             </h3>
             
@@ -476,7 +441,7 @@ const Collection = () => {
                 </div>
                 
                 <div className="text-center space-y-2">
-                  <h4 className="font-cormorant text-xl text-stone-800 group-hover:text-amber-700 transition-colors">
+                  <h4 className="font-serif text-xl text-stone-800 group-hover:text-amber-700 transition-colors">
                     {collection.title}
                   </h4>
                   <p className="text-stone-600 text-sm">{collection.subtitle}</p>
@@ -499,7 +464,7 @@ const Collection = () => {
             viewport={{ once: true }}
             transition={{ duration: 0.8 }}
           >
-            <h2 className="font-cormorant text-4xl md:text-5xl font-light text-white mb-8 leading-tight">
+            <h2 className="font-serif text-4xl md:text-5xl font-light text-white mb-8 leading-tight">
               Immerse Yourself in
               <br />
               <em className="text-amber-400">Artistic Heritage</em>
