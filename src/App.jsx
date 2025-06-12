@@ -2,7 +2,7 @@ import React from "react";
 import { Routes, Route } from "react-router-dom";
 import Navbar from "./components/common/Navbar";
 import CustomCursor from "./components/animations/CustomCursor";
-import ScrollToTop from "./components/common/ScrollToTop"; // Add this import
+import ScrollToTop from "./components/common/ScrollToTop";
 import Home from "./pages/Home";
 import Footer from "./components/common/Footer";
 import Shop from "./pages/Shoppage";
@@ -15,6 +15,10 @@ import UserProfile from "./pages/UserProfilePage";
 import Cart from "./pages/CartPage";
 import Orders from "./pages/OrderPage";
 import ProductDetail from "./pages/ProductDetailPage";
+import Addresses from "./pages/AddressesPage";
+import Wishlist from "./pages/WishlistPage";
+import Notifications from "./pages/NotificationsPage";
+import Checkout from "./pages/CheckoutPage";
 
 // Admin Components
 import AdminSignup from "./pages/Admin/AdminSignup";
@@ -25,7 +29,7 @@ import AdminDashboard from "./pages/Admin/AdminDashboard";
 const AdminLayout = ({ children }) => (
   <div className="relative">
     <CustomCursor />
-    <ScrollToTop /> {/* Add ScrollToTop here */}
+    <ScrollToTop />
     {children}
   </div>
 );
@@ -34,7 +38,7 @@ const AdminLayout = ({ children }) => (
 const MainLayout = ({ children }) => (
   <div className="relative">
     <CustomCursor />
-    <ScrollToTop /> {/* Add ScrollToTop here */}
+    <ScrollToTop />
     <Navbar />
     {children}
     <Footer />
@@ -98,7 +102,10 @@ const App = () => {
               <Route path="/cart" element={<Cart />} />
               <Route path="/orders" element={<Orders />} />
               <Route path="/productdetail" element={<ProductDetail />} />
-
+              <Route path="/addresses" element={<Addresses />} />
+              <Route path="/wishlist" element={<Wishlist />} />
+              <Route path="/notifications" element={<Notifications />} /> 
+              <Route path="/checkout" element={<Checkout />} /> 
 
               {/* Category routes for shop filtering */}
               <Route path="/shop/category/:category" element={<Shop />} />

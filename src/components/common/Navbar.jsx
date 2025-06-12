@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
+import NotificationDropdown from "./Notificationdropdowncomponent";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -10,6 +11,7 @@ const Navbar = () => {
   const [searchActive, setSearchActive] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [categoryDropdownOpen, setCategoryDropdownOpen] = useState(false);
+  const [notificationDropdownOpen, setNotificationDropdownOpen] = useState(false);
   const [mobileCategoryDropdownOpen, setMobileCategoryDropdownOpen] = useState(false);
   const [expandedCategory, setExpandedCategory] = useState(null);
   const [mobileExpandedCategory, setMobileExpandedCategory] = useState(null);
@@ -802,58 +804,27 @@ const Navbar = () => {
           {isLoggedIn ? (
             <>
               {/* Notifications Button */}
+             <div className="relative">
               <button
-                onClick={() => navigate('/notifications')}
+                onClick={() => setNotificationDropdownOpen(!notificationDropdownOpen)}
                 className="relative flex items-center justify-center text-stone-700 hover:text-amber-700 transition-colors"
                 aria-label="Notifications"
               >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="w-6 h-6"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={1.5}
-                    d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
-                  />
-                </svg>
-                {notificationCount > 0 && (
-                  <span className="absolute -top-2 -right-2 bg-amber-600 text-white text-xs font-medium rounded-full w-5 h-5 flex items-center justify-center">
-                    {notificationCount > 9 ? '9+' : notificationCount}
-                  </span>
-                )}
+                <svg>...</svg>
+                {notificationCount > 0 && <span className="badge">...</span>}
               </button>
-
-              {/* Wishlist Button */}
-              <button
-                onClick={() => navigate('/wishlist')}
-                className="relative flex items-center justify-center text-stone-700 hover:text-amber-700 transition-colors"
-                aria-label="Wishlist"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="w-6 h-6"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={1.5}
-                    d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
-                  />
-                </svg>
-                {wishlistCount > 0 && (
-                  <span className="absolute -top-2 -right-2 bg-amber-600 text-white text-xs font-medium rounded-full w-5 h-5 flex items-center justify-center">
-                    {wishlistCount > 9 ? '9+' : wishlistCount}
-                  </span>
-                )}
-              </button>
+              
+              <NotificationDropdown 
+                isOpen={notificationDropdownOpen}
+                onClose={() => setNotificationDropdownOpen(false)}
+                notificationCount={notificationCount}
+                setNotificationCount={setNotificationCount}
+                onNavigate={(path) => {
+                  navigate(path);
+                  setNotificationDropdownOpen(false);
+                }}
+              />
+            </div>
 
               {/* Cart Button */}
               <button
