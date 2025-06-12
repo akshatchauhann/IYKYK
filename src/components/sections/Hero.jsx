@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { ArrowRight, Info } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const HeroSection = () => {
   return (
@@ -21,7 +22,6 @@ const HeroSection = () => {
 
       {/* Content Container */}
       <div className="relative z-20 min-h-screen w-full flex flex-col lg:flex-row items-center justify-center lg:justify-between px-4 sm:px-6 md:px-8 lg:px-16 py-16 sm:py-20 lg:py-0">
-        
         {/* LEFT CONTENT */}
         <div className="w-full lg:w-1/2 space-y-4 sm:space-y-6 md:space-y-8 text-center lg:text-left mb-8 md:mb-12 lg:mb-0 max-w-2xl lg:max-w-none mx-auto lg:mx-0">
           <motion.p
@@ -39,7 +39,8 @@ const HeroSection = () => {
             transition={{ duration: 1 }}
             className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold leading-tight tracking-tight"
           >
-            When soul meets<br />
+            When soul meets
+            <br />
             <span className="text-white bg-gradient-to-r from-white to-amber-100 bg-clip-text">
               stories that inspire.
             </span>
@@ -62,28 +63,32 @@ const HeroSection = () => {
             className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 sm:gap-4 md:gap-6 mt-6 sm:mt-8"
           >
             {/* Primary Button */}
-            <button className="group relative bg-white text-black px-4 sm:px-6 md:px-8 py-2.5 sm:py-3 md:py-4 text-xs sm:text-sm font-medium tracking-wide uppercase transition-all duration-300 hover:bg-amber-50 hover:shadow-xl hover:scale-105 hover:-translate-y-1 overflow-hidden w-full sm:w-auto max-w-xs sm:max-w-none">
-              <div className="absolute inset-0 bg-gradient-to-r from-amber-400/20 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-500"></div>
-              <span className="relative flex items-center justify-center gap-2">
-                Explore Collections
-                <ArrowRight
-                  size={16}
-                  className="transition-transform duration-300 group-hover:translate-x-1 group-hover:rotate-45"
-                />
-              </span>
-            </button>
+            <Link to="/shop">
+              <button className="group relative bg-white text-black px-4 sm:px-6 md:px-8 py-2.5 sm:py-3 md:py-4 text-xs sm:text-sm font-medium tracking-wide uppercase transition-all duration-300 hover:bg-amber-50 hover:shadow-xl hover:scale-105 hover:-translate-y-1 overflow-hidden w-full sm:w-auto max-w-xs sm:max-w-none">
+                <div className="absolute inset-0 bg-gradient-to-r from-amber-400/20 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-500"></div>
+                <span className="relative flex items-center justify-center gap-2">
+                  Explore Collections
+                  <ArrowRight
+                    size={16}
+                    className="transition-transform duration-300 group-hover:translate-x-1 group-hover:rotate-45"
+                  />
+                </span>
+              </button>
+            </Link>
 
             {/* Secondary Button */}
-            <button className="group relative border border-white/30 text-white px-4 sm:px-6 md:px-8 py-2.5 sm:py-3 md:py-4 text-xs sm:text-sm font-medium tracking-wide uppercase backdrop-blur-sm transition-all duration-300 hover:border-white/60 hover:bg-white/10 hover:shadow-xl hover:scale-105 hover:-translate-y-1 overflow-hidden w-full sm:w-auto max-w-xs sm:max-w-none">
-              <div className="absolute inset-0 bg-white/5 scale-0 group-hover:scale-100 transition-transform duration-300"></div>
-              <span className="relative flex items-center justify-center gap-2">
-                Our Heritage
-                <Info
-                  size={16}
-                  className="transition-transform duration-300 group-hover:rotate-180"
-                />
-              </span>
-            </button>
+            <Link to="/about">
+              <button className="group relative border border-white/30 text-white px-4 sm:px-6 md:px-8 py-2.5 sm:py-3 md:py-4 text-xs sm:text-sm font-medium tracking-wide uppercase backdrop-blur-sm transition-all duration-300 hover:border-white/60 hover:bg-white/10 hover:shadow-xl hover:scale-105 hover:-translate-y-1 overflow-hidden w-full sm:w-auto max-w-xs sm:max-w-none">
+                <div className="absolute inset-0 bg-white/5 scale-0 group-hover:scale-100 transition-transform duration-300"></div>
+                <span className="relative flex items-center justify-center gap-2">
+                  Our Heritage
+                  <Info
+                    size={16}
+                    className="transition-transform duration-300 group-hover:rotate-180"
+                  />
+                </span>
+              </button>
+            </Link>
           </motion.div>
         </div>
 
