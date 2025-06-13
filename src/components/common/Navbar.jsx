@@ -2,18 +2,14 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import NotificationDropdown from "./Notificationdropdowncomponent";
-import { useAuth } from "../../context/authContext";
 
 const Navbar = () => {
-  const { isLoggedIn, logout } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [searchActive, setSearchActive] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [categoryDropdownOpen, setCategoryDropdownOpen] = useState(false);
-  const [notificationDropdownOpen, setNotificationDropdownOpen] =
-    useState(false);
   const [mobileCategoryDropdownOpen, setMobileCategoryDropdownOpen] =
     useState(false);
   const [expandedCategory, setExpandedCategory] = useState(null);
@@ -317,27 +313,10 @@ const Navbar = () => {
   }, [location]);
 
   useEffect(() => {
-    // Load search history from localStorage
-    const savedHistory = localStorage.getItem("searchHistory");
-    if (savedHistory) {
-      try {
-        setSearchHistory(JSON.parse(savedHistory));
-      } catch (error) {
-        console.error("Error parsing search history:", error);
-        setSearchHistory([]);
-      }
-    }
-
-    const savedRecent = localStorage.getItem("recentSearches");
-    if (savedRecent) {
-      try {
-        setRecentSearches(JSON.parse(savedRecent));
-      } catch (error) {
-        console.error("Error parsing recent searches:", error);
-        setRecentSearches([]);
-      }
-    }
-  }, []);
+    // Check for token in sessionStorage (or use in-memory state)
+    const token = sessionStorage.getItem("token");
+    setIsLoggedIn(!!token);
+  }, [location]);
 
   useEffect(() => {
     if (searchActive && searchInputRef.current) {
@@ -345,7 +324,7 @@ const Navbar = () => {
     }
   }, [searchActive]);
 
-  // Save search to history
+  // Save search to history (using in-memory storage)
   const saveSearchToHistory = (query) => {
     if (!query || !query.trim()) return;
 
@@ -360,7 +339,6 @@ const Navbar = () => {
       ...searchHistory.filter((item) => item.query !== query.trim()),
     ].slice(0, 10);
     setSearchHistory(updatedHistory);
-    localStorage.setItem("searchHistory", JSON.stringify(updatedHistory));
 
     // Update recent searches (simpler format)
     const updatedRecent = [
@@ -368,7 +346,6 @@ const Navbar = () => {
       ...recentSearches.filter((item) => item !== query.trim()),
     ].slice(0, 8);
     setRecentSearches(updatedRecent);
-    localStorage.setItem("recentSearches", JSON.stringify(updatedRecent));
   };
 
   const handleSearchToggle = () => {
@@ -422,8 +399,6 @@ const Navbar = () => {
   const clearSearchHistory = () => {
     setSearchHistory([]);
     setRecentSearches([]);
-    localStorage.removeItem("searchHistory");
-    localStorage.removeItem("recentSearches");
   };
 
   // Smart autocomplete function - finds matches from the beginning of words
@@ -504,7 +479,8 @@ const Navbar = () => {
   };
 
   const handleLogout = () => {
-    logout();
+    sessionStorage.removeItem("token");
+    setIsLoggedIn(false);
     setUserDropdownOpen(false);
     navigate("/");
   };
@@ -625,7 +601,6 @@ const Navbar = () => {
           {[
             { name: "Home", path: "/" },
             { name: "Shop", path: "/shop" },
-            { name: "Collections", path: "/collection" },
           ].map((item) => (
             <Link
               key={item.name}
@@ -1041,29 +1016,58 @@ const Navbar = () => {
           {isLoggedIn ? (
             <>
               {/* Notifications Button */}
-              <div className="relative">
-                <button
-                  onClick={() =>
-                    setNotificationDropdownOpen(!notificationDropdownOpen)
-                  }
-                  className="relative flex items-center justify-center text-stone-700 hover:text-amber-700 transition-colors"
-                  aria-label="Notifications"
+              <button
+                onClick={() => navigate("/notifications")}
+                className="relative flex items-center justify-center text-stone-700 hover:text-amber-700 transition-colors"
+                aria-label="Notifications"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="w-6 h-6"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
                 >
-                  <svg>...</svg>
-                  {notificationCount > 0 && <span className="badge">...</span>}
-                </button>
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={1.5}
+                    d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
+                  />
+                </svg>
+                {notificationCount > 0 && (
+                  <span className="absolute -top-2 -right-2 bg-amber-600 text-white text-xs font-medium rounded-full w-5 h-5 flex items-center justify-center">
+                    {notificationCount > 9 ? "9+" : notificationCount}
+                  </span>
+                )}
+              </button>
 
-                <NotificationDropdown
-                  isOpen={notificationDropdownOpen}
-                  onClose={() => setNotificationDropdownOpen(false)}
-                  notificationCount={notificationCount}
-                  setNotificationCount={setNotificationCount}
-                  onNavigate={(path) => {
-                    navigate(path);
-                    setNotificationDropdownOpen(false);
-                  }}
-                />
-              </div>
+              {/* Wishlist Button */}
+              <button
+                onClick={() => navigate("/wishlist")}
+                className="relative flex items-center justify-center text-stone-700 hover:text-amber-700 transition-colors"
+                aria-label="Wishlist"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="w-6 h-6"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={1.5}
+                    d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+                  />
+                </svg>
+                {wishlistCount > 0 && (
+                  <span className="absolute -top-2 -right-2 bg-amber-600 text-white text-xs font-medium rounded-full w-5 h-5 flex items-center justify-center">
+                    {wishlistCount > 9 ? "9+" : wishlistCount}
+                  </span>
+                )}
+              </button>
 
               {/* Cart Button */}
               <button
@@ -1386,7 +1390,6 @@ const Navbar = () => {
                 {[
                   { name: "Home", path: "/" },
                   { name: "Shop", path: "/shop" },
-                  { name: "Collections", path: "/collection" },
                   { name: "About", path: "/about" },
                   { name: "Contact", path: "/contact" },
                 ].map((item) => (
