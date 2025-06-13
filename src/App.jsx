@@ -19,6 +19,7 @@ import Addresses from "./pages/AddressesPage";
 import Wishlist from "./pages/WishlistPage";
 import Notifications from "./pages/NotificationsPage";
 import Checkout from "./pages/CheckoutPage";
+import PaymentsPage from "./pages/PaymetPage";
 
 // Admin Components
 import AdminSignup from "./pages/Admin/AdminSignup";
@@ -105,7 +106,9 @@ const App = () => {
               <Route path="/addresses" element={<Addresses />} />
               <Route path="/wishlist" element={<Wishlist />} />
               <Route path="/notifications" element={<Notifications />} /> 
-              <Route path="/checkout" element={<Checkout />} /> 
+              <Route path="/checkout" element={<Checkout />} />
+              <Route path="/payments" element={<PaymentsPage />} />
+               
 
               {/* Category routes for shop filtering */}
               <Route path="/shop/category/:category" element={<Shop />} />
