@@ -1044,7 +1044,7 @@ const Navbar = () => {
 
               {/* Wishlist Button */}
               <button
-                onClick={() => navigate("/wishlist")}
+                onClick={() => navigate("/Wishlist")}
                 className="relative flex items-center justify-center text-stone-700 hover:text-amber-700 transition-colors"
                 aria-label="Wishlist"
               >

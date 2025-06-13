@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { MapPin, Phone, Mail, Clock, Send, User, MessageSquare, Calendar, Award, Globe, Shield } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const Contact = () => {
   const [formData, setFormData] = useState({
@@ -122,59 +123,32 @@ const Contact = () => {
   return (
     <main className="min-h-screen bg-stone-50">
       {/* Hero Section */}
-      <section className="relative py-32 bg-gradient-to-br from-stone-900 via-stone-800 to-amber-900 overflow-hidden">
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute inset-0 bg-[url('/images/contact-pattern.jpg')] bg-cover bg-center" />
-        </div>
-        
-        <div className="container mx-auto px-4 max-w-7xl relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1.2 }}
-            className="text-center max-w-4xl mx-auto"
-          >
-            <motion.div
-              initial={{ width: 0 }}
-              animate={{ width: "120px" }}
-              transition={{ duration: 1, delay: 0.3 }}
-              className="h-px bg-gradient-to-r from-amber-400 via-amber-300 to-transparent mx-auto mb-8"
-            />
-            
-            <h1 className="font-cormorant text-6xl md:text-8xl font-light mb-8 text-white tracking-wide leading-tight">
-              Connect
-              <br />
-              <span className="text-amber-300 italic">With Us</span>
-            </h1>
-            
-            <p className="text-xl md:text-2xl text-stone-300 font-light leading-relaxed mb-12 max-w-3xl mx-auto">
-              Begin your journey into the world of fine art with personalized guidance from our expert curators
-            </p>
-            
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.8 }}
-              className="flex flex-wrap justify-center gap-8 text-sm text-stone-300"
-            >
-              <div className="flex items-center space-x-2">
-                <Award className="w-4 h-4 text-amber-400" />
-                <span>Expert Curators</span>
-              </div>
-              <div className="w-px h-4 bg-stone-600" />
-              <div className="flex items-center space-x-2">
-                <Globe className="w-4 h-4 text-amber-400" />
-                <span>Global Reach</span>
-              </div>
-              <div className="w-px h-4 bg-stone-600" />
-              <div className="flex items-center space-x-2">
-                <Shield className="w-4 h-4 text-amber-400" />
-                <span>Trusted Authenticity</span>
-              </div>
-            </motion.div>
-          </motion.div>
-        </div>
-      </section>
+            <section className="relative py-24 bg-gradient-to-br from-stone-100 via-amber-50/30 to-stone-200">
+              <div className="container mx-auto px-4 max-w-7xl">
+                <motion.div
+                  initial={{ opacity: 0, y: 30 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 1 }}
+                  className="text-center max-w-3xl mx-auto"
+                >
+                  <motion.div
+                    initial={{ width: 0 }}
+                    animate={{ width: "120px" }}
+                    transition={{ duration: 0.8, delay: 0.3 }}
+                    className="h-px bg-amber-600 mx-auto mb-8"
+                  />
+      
+                  <h1 className="font-serif text-5xl md:text-7xl font-light mb-6 text-stone-800 tracking-wide">
+                    Contact Us
+                  </h1>
+      
+                  <p className="text-xl text-stone-600 font-light leading-relaxed mb-8">
+                    Begin your journey into the world of fine art with personalized guidance from our expert curators
+                  </p>
+                </motion.div>
+                </div>
+                </section>
+      
 
       {/* Contact Form & Info */}
       <section className="py-20">
@@ -425,209 +399,6 @@ const Contact = () => {
         </div>
       </section>
 
-      {/* Services Section */}
-      <section className="py-20 bg-white">
-        <div className="container mx-auto px-4 max-w-7xl">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8 }}
-            className="text-center mb-16"
-          >
-            <motion.div
-              initial={{ width: 0 }}
-              whileInView={{ width: "100px" }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.8, delay: 0.3 }}
-              className="h-px bg-amber-600 mx-auto mb-8"
-            />
-            
-            <h2 className="font-cormorant text-4xl md:text-5xl font-light mb-6 text-stone-800">
-              Our <em className="text-amber-700">Services</em>
-            </h2>
-            
-            <p className="text-lg text-stone-600 font-light max-w-3xl mx-auto leading-relaxed">
-              From acquisition guidance to authentication, we provide comprehensive support for collectors and art enthusiasts worldwide
-            </p>
-          </motion.div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {services.map((service, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6, delay: index * 0.1 }}
-                className="text-center group"
-              >
-                <motion.div
-                  whileHover={{ scale: 1.1, rotate: 5 }}
-                  transition={{ duration: 0.3 }}
-                  className="w-16 h-16 bg-amber-600 text-white rounded-full flex items-center justify-center mx-auto mb-6"
-                >
-                  <service.icon className="w-8 h-8" />
-                </motion.div>
-                
-                <h3 className="font-cormorant text-xl text-stone-800 mb-4 group-hover:text-amber-700 transition-colors">
-                  {service.title}
-                </h3>
-                
-                <p className="text-stone-600 leading-relaxed text-sm">
-                  {service.description}
-                </p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Team Section */}
-      <section className="py-20 bg-stone-50">
-        <div className="container mx-auto px-4 max-w-7xl">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8 }}
-            className="text-center mb-16"
-          >
-            <motion.div
-              initial={{ width: 0 }}
-              whileInView={{ width: "80px" }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.8, delay: 0.3 }}
-              className="h-px bg-amber-600 mx-auto mb-8"
-            />
-            
-            <h2 className="font-cormorant text-4xl md:text-5xl font-light mb-6 text-stone-800">
-              Meet Our <em className="text-amber-700">Curators</em>
-            </h2>
-            
-            <p className="text-lg text-stone-600 font-light max-w-3xl mx-auto leading-relaxed">
-              Our distinguished team brings decades of expertise in art history, authentication, and curatorial excellence
-            </p>
-          </motion.div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {team.map((member, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6, delay: index * 0.1 }}
-                className="text-center group"
-              >
-                <div className="relative overflow-hidden aspect-[4/5] mb-6 max-w-sm mx-auto">
-                  <img
-                    src={member.image}
-                    alt={member.name}
-                    className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700"
-                  />
-                  
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                  
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.6, delay: index * 0.1 + 0.3 }}
-                    className="absolute bottom-4 left-4 right-4 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-                  >
-                    <a
-                      href={`mailto:${member.email}`}
-                      className="inline-flex items-center space-x-2 text-sm border-b border-white pb-1 hover:border-amber-400 hover:text-amber-400 transition-colors"
-                    >
-                      <Mail className="w-4 h-4" />
-                      <span>Contact</span>
-                    </a>
-                  </motion.div>
-                </div>
-                
-                <div className="space-y-2">
-                  <h3 className="font-cormorant text-xl text-stone-800 group-hover:text-amber-700 transition-colors">
-                    {member.name}
-                  </h3>
-                  
-                  <p className="text-amber-700 font-medium text-sm uppercase tracking-wider">
-                    {member.role}
-                  </p>
-                  
-                  <p className="text-stone-600 text-sm leading-relaxed">
-                    {member.specialization}
-                  </p>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* FAQ Section */}
-      <section className="py-20 bg-white">
-        <div className="container mx-auto px-4 max-w-4xl">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8 }}
-            className="text-center mb-16"
-          >
-            <h2 className="font-cormorant text-4xl font-light mb-6 text-stone-800">
-              Frequently Asked Questions
-            </h2>
-            
-            <p className="text-lg text-stone-600 font-light leading-relaxed">
-              Common inquiries from our collectors and art enthusiasts
-            </p>
-          </motion.div>
-
-          <div className="space-y-6">
-            {[
-              {
-                question: "How do you authenticate artworks?",
-                answer: "Our authentication process involves comprehensive provenance research, scientific analysis, and expert evaluation by certified appraisers. Each piece comes with detailed documentation and certificates of authenticity."
-              },
-              {
-                question: "Do you offer international shipping?",
-                answer: "Yes, we provide secure, climate-controlled shipping worldwide. Our specialized art logistics partners ensure your pieces arrive safely, with full insurance coverage and white-glove delivery service."
-              },
-              {
-                question: "Can I schedule a private viewing?",
-                answer: "Absolutely. We offer private viewings by appointment, allowing you to experience our collections in an intimate setting with personal curator guidance. Contact us to arrange your visit."
-              },
-              {
-                question: "Do you accept consignments?",
-                answer: "We selectively accept consignments of museum-quality pieces that align with our curatorial vision. Our experts will evaluate your artwork and discuss potential collaboration opportunities."
-              },
-              {
-                question: "What payment methods do you accept?",
-                answer: "We accept various payment methods including wire transfers, certified checks, and cryptocurrency for qualified purchases. Extended payment plans are available for significant acquisitions."
-              }
-            ].map((faq, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6, delay: index * 0.1 }}
-                className="border-b border-stone-200 pb-6"
-              >
-                <h3 className="font-cormorant text-xl text-stone-800 mb-3">
-                  {faq.question}
-                </h3>
-                
-                <p className="text-stone-600 leading-relaxed">
-                  {faq.answer}
-                </p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* CTA Section */}
       <section className="py-20 bg-stone-800">
         <div className="container mx-auto px-4 max-w-4xl text-center">
@@ -656,14 +427,8 @@ const Contact = () => {
             </p>
             
             <div className="flex flex-col sm:flex-row justify-center gap-6">
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="px-8 py-4 bg-amber-600 text-white hover:bg-amber-700 transition-colors"
-              >
-                <span className="font-light tracking-wider uppercase">Schedule Consultation</span>
-              </motion.button>
               
+              <Link to="/shop">
               <motion.button
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
@@ -671,6 +436,7 @@ const Contact = () => {
               >
                 <span className="font-light tracking-wider uppercase">Browse Collections</span>
               </motion.button>
+              </Link>
             </div>
           </motion.div>
         </div>

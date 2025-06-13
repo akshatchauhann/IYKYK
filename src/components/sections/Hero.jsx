@@ -63,7 +63,7 @@ const HeroSection = () => {
             className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 sm:gap-4 md:gap-6 mt-6 sm:mt-8"
           >
             {/* Primary Button */}
-            <Link to="/shop">
+            <Link to="/collection">
               <button className="group relative bg-white text-black px-4 sm:px-6 md:px-8 py-2.5 sm:py-3 md:py-4 text-xs sm:text-sm font-medium tracking-wide uppercase transition-all duration-300 hover:bg-amber-50 hover:shadow-xl hover:scale-105 hover:-translate-y-1 overflow-hidden w-full sm:w-auto max-w-xs sm:max-w-none">
                 <div className="absolute inset-0 bg-gradient-to-r from-amber-400/20 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-500"></div>
                 <span className="relative flex items-center justify-center gap-2">
