@@ -1,6 +1,6 @@
 import React from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { categories } from "./data"; // adjust path as needed
+import { categories } from "./SearchData"; // adjust path as needed
 
 const CategoryDropdown = ({
   mode = "desktop",
