@@ -33,6 +33,10 @@ module.exports = function (io) {
         socket.user.name || "User"
       }! Real-time notifications enabled.`,
     });
+    console.log(
+      "🔔 Sent welcome notification to",
+      socket.user.name || socket.user._id
+    );
 
     // Server listens for send-notification events (e.g. from admin panel)
     socket.on("send-notification", ({ toUserId, message }) => {
