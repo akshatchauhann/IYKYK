@@ -11,6 +11,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import UserProfileDropdown from "./userProfileDropdown";
 import CategoryDropdown from "./categoryDropdown";
 import SearchComponent from "./SearchComponent";
+import { useAuth } from "../../context/authContext";
 
 // Constants
 const NAVIGATION_ITEMS = [
@@ -197,7 +198,7 @@ const Navbar = () => {
     userDropdownOpen: false,
   });
 
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const { isLoggedIn, logout } = useAuth();
 
   // Mock counts - in real app, these would come from context/props
   const counts = useMemo(
@@ -301,12 +302,10 @@ const Navbar = () => {
   );
 
   const handleLogout = useCallback(() => {
-    sessionStorage.removeItem("token");
-    localStorage.removeItem("user");
-    setIsLoggedIn(false);
+    logout(); // from AuthContext
     updateState({ userDropdownOpen: false });
     navigate("/");
-  }, [navigate, updateState]);
+  }, [logout, navigate, updateState]);
 
   const handleClickOutside = useCallback(
     (e) => {
@@ -367,11 +366,6 @@ const Navbar = () => {
   useEffect(() => {
     resetAllStates();
   }, [location, resetAllStates]);
-
-  useEffect(() => {
-    const token = sessionStorage.getItem("token");
-    setIsLoggedIn(!!token);
-  }, [location]);
 
   useEffect(() => {
     document.addEventListener("mousedown", handleClickOutside);

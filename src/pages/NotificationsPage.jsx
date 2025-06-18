@@ -14,13 +14,8 @@ import {
   Trash2,
 } from "lucide-react";
 
-const token = sessionStorage.getItem("token");
-console.log(token);
-const socket = io(
-  "http://localhost:5005",
-  { auth: token },
-  { withCredentials: true }
-);
+// === Socket and token setup ===
+let socket;
 
 const mapIconDetails = (type) => {
   switch (type) {
@@ -46,17 +41,18 @@ const Notifications = () => {
   const [notifications, setNotifications] = useState([]);
 
   useEffect(() => {
-    // Listen for real-time custom notifications
-    socket.on("notification", (newNotification) => {
-      const { icon, color, bgColor } = mapIconDetails(newNotification.type);
-      setNotifications((prev) => [
-        { ...newNotification, icon, color, bgColor },
-        ...prev,
-      ]);
+    const token = sessionStorage.getItem("token");
+    if (!token) return;
+
+    socket = io("http://localhost:5005", {
+      auth: { token },
+      withCredentials: true,
     });
 
-    // Listen for welcome or server-pushed messages
+    // Handle welcome or push notifications
     socket.on("receive-notification", (notification) => {
+      console.log("🔔 Notification received:", notification);
+
       const now = new Date();
       const time = now.toLocaleTimeString([], {
         hour: "2-digit",
@@ -65,7 +61,7 @@ const Notifications = () => {
       const date = now.toLocaleDateString();
 
       const styled = {
-        id: Date.now(), // or use a UUID
+        id: Date.now(),
         title: "Welcome Back!",
         message: notification.message,
         type: "general",
@@ -78,7 +74,16 @@ const Notifications = () => {
       setNotifications((prev) => [styled, ...prev]);
     });
 
-    // Get existing notifications on load
+    // Handle custom notification events
+    socket.on("notification", (newNotification) => {
+      const { icon, color, bgColor } = mapIconDetails(newNotification.type);
+      setNotifications((prev) => [
+        { ...newNotification, icon, color, bgColor },
+        ...prev,
+      ]);
+    });
+
+    // Load existing notifications
     socket.emit("get-initial-notifications");
     socket.on("initial-notifications", (data) => {
       const styled = data.map((n) => {
@@ -88,14 +93,13 @@ const Notifications = () => {
       setNotifications(styled);
     });
 
-    // Cleanup
+    // Cleanup listeners on unmount
     return () => {
-      socket.off("notification");
-      socket.off("receive-notification");
-      socket.off("initial-notifications");
+      socket.disconnect();
     };
   }, []);
 
+  // === Notification filters ===
   const filteredNotifications = notifications.filter((n) => {
     const matchFilter =
       filter === "all" ||
@@ -110,15 +114,13 @@ const Notifications = () => {
 
   const unreadCount = notifications.filter((n) => !n.read).length;
 
-  const markAsRead = (id) => {
+  const markAsRead = (id) =>
     setNotifications((prev) =>
       prev.map((n) => (n.id === id ? { ...n, read: true } : n))
     );
-  };
 
-  const markAllAsRead = () => {
+  const markAllAsRead = () =>
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
-  };
 
   const deleteNotification = (id) => {
     setNotifications((prev) => prev.filter((n) => n.id !== id));
@@ -155,6 +157,7 @@ const Notifications = () => {
 
   return (
     <main className="min-h-screen bg-stone-50 pt-20">
+      {/* Header */}
       <section className="py-12 bg-gradient-to-br from-stone-100 via-amber-50/30 to-stone-200">
         <div className="max-w-6xl mx-auto px-4 text-center">
           <motion.h1
@@ -183,6 +186,7 @@ const Notifications = () => {
         </div>
       </section>
 
+      {/* Controls */}
       <section className="py-8 bg-white border-b">
         <div className="max-w-6xl mx-auto px-4 flex flex-wrap gap-4 justify-between items-center">
           <div className="flex flex-wrap gap-3">
@@ -209,6 +213,7 @@ const Notifications = () => {
               </select>
             </div>
           </div>
+
           <div className="flex gap-3">
             {selectedNotifications.size > 0 && (
               <>
@@ -238,6 +243,7 @@ const Notifications = () => {
         </div>
       </section>
 
+      {/* Notification List */}
       <section className="py-10 max-w-4xl mx-auto px-4">
         {filteredNotifications.length > 0 ? (
           <div className="space-y-4">
