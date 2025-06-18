@@ -1,5 +1,11 @@
 // components/Navbar.jsx
-import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import React, {
+  useState,
+  useEffect,
+  useRef,
+  useCallback,
+  useMemo,
+} from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import UserProfileDropdown from "./userProfileDropdown";
@@ -9,12 +15,12 @@ import SearchComponent from "./SearchComponent";
 // Constants
 const NAVIGATION_ITEMS = [
   { name: "Home", path: "/" },
-  { name: "Shop", path: "/shop" }
+  { name: "Shop", path: "/shop" },
 ];
 
 const SECONDARY_NAV_ITEMS = [
   { name: "About", path: "/about" },
-  { name: "Contact", path: "/contact" }
+  { name: "Contact", path: "/contact" },
 ];
 
 const MOBILE_NAV_ITEMS = ["Home", "Shop", "About", "Contact"];
@@ -134,7 +140,7 @@ const LogoutIcon = () => (
 // Badge component for counts
 const CountBadge = ({ count }) => {
   if (count <= 0) return null;
-  
+
   return (
     <span className="absolute -top-2 -right-2 bg-amber-600 text-white text-xs font-medium rounded-full w-5 h-5 flex items-center justify-center">
       {count > 9 ? "9+" : count}
@@ -143,7 +149,13 @@ const CountBadge = ({ count }) => {
 };
 
 // Action button component
-const ActionButton = ({ onClick, icon: Icon, count, ariaLabel, className = "" }) => (
+const ActionButton = ({
+  onClick,
+  icon: Icon,
+  count,
+  ariaLabel,
+  className = "",
+}) => (
   <button
     onClick={onClick}
     className={`relative flex items-center justify-center text-stone-700 hover:text-amber-700 transition-colors ${className}`}
@@ -186,13 +198,16 @@ const Navbar = () => {
   });
 
   const [isLoggedIn, setIsLoggedIn] = useState(false);
-  
+
   // Mock counts - in real app, these would come from context/props
-  const counts = useMemo(() => ({
-    cart: 3,
-    notification: 2,
-    wishlist: 5,
-  }), []);
+  const counts = useMemo(
+    () => ({
+      cart: 3,
+      notification: 2,
+      wishlist: 5,
+    }),
+    []
+  );
 
   const location = useLocation();
   const navigate = useNavigate();
@@ -200,21 +215,23 @@ const Navbar = () => {
   const userDropdownRef = useRef(null);
 
   // Memoized header classes
-  const headerClasses = useMemo(() => 
-    `fixed top-0 left-0 w-full z-50 transition-all duration-700 ease-out ${
-      state.scrolled
-        ? "bg-white/95 backdrop-blur-md shadow-lg border-b border-stone-200/60"
-        : "bg-white/70 backdrop-blur-sm"
-    }`, [state.scrolled]
+  const headerClasses = useMemo(
+    () =>
+      `fixed top-0 left-0 w-full z-50 transition-all duration-700 ease-out ${
+        state.scrolled
+          ? "bg-white/95 backdrop-blur-md shadow-lg border-b border-stone-200/60"
+          : "bg-white/70 backdrop-blur-sm"
+      }`,
+    [state.scrolled]
   );
 
   // Event handlers
   const handleScroll = useCallback(() => {
-    setState(prev => ({ ...prev, scrolled: window.scrollY > 50 }));
+    setState((prev) => ({ ...prev, scrolled: window.scrollY > 50 }));
   }, []);
 
   const resetAllStates = useCallback(() => {
-    setState(prev => ({
+    setState((prev) => ({
       ...prev,
       isOpen: false,
       categoryDropdownOpen: false,
@@ -223,47 +240,65 @@ const Navbar = () => {
       mobileExpandedCategory: null,
       userDropdownOpen: false,
     }));
-    
+
     // Reset search state
     window.resetSearchState?.();
   }, []);
 
   const updateState = useCallback((updates) => {
-    setState(prev => ({ ...prev, ...updates }));
+    setState((prev) => ({ ...prev, ...updates }));
   }, []);
 
-  const handleCategoryClick = useCallback((categorySlug) => {
-    navigate(`/shop?category=${categorySlug}`);
-    updateState({
-      categoryDropdownOpen: false,
-      mobileCategoryDropdownOpen: false,
-      expandedCategory: null,
-      mobileExpandedCategory: null,
-    });
-  }, [navigate, updateState]);
+  const handleCategoryClick = useCallback(
+    (categorySlug) => {
+      navigate(`/shop?category=${categorySlug}`);
+      updateState({
+        categoryDropdownOpen: false,
+        mobileCategoryDropdownOpen: false,
+        expandedCategory: null,
+        mobileExpandedCategory: null,
+      });
+    },
+    [navigate, updateState]
+  );
 
-  const handleSubcategoryClick = useCallback((categorySlug, subcategory) => {
-    navigate(`/shop?category=${categorySlug}&subcategory=${subcategory.toLowerCase().replace(" ", "-")}`);
-    updateState({
-      categoryDropdownOpen: false,
-      mobileCategoryDropdownOpen: false,
-      expandedCategory: null,
-      mobileExpandedCategory: null,
-    });
-  }, [navigate, updateState]);
+  const handleSubcategoryClick = useCallback(
+    (categorySlug, subcategory) => {
+      navigate(
+        `/shop?category=${categorySlug}&subcategory=${subcategory
+          .toLowerCase()
+          .replace(" ", "-")}`
+      );
+      updateState({
+        categoryDropdownOpen: false,
+        mobileCategoryDropdownOpen: false,
+        expandedCategory: null,
+        mobileExpandedCategory: null,
+      });
+    },
+    [navigate, updateState]
+  );
 
-  const handleCategoryExpand = useCallback((categorySlug, e) => {
-    e.stopPropagation();
-    updateState({
-      expandedCategory: state.expandedCategory === categorySlug ? null : categorySlug
-    });
-  }, [state.expandedCategory, updateState]);
+  const handleCategoryExpand = useCallback(
+    (categorySlug, e) => {
+      e.stopPropagation();
+      updateState({
+        expandedCategory:
+          state.expandedCategory === categorySlug ? null : categorySlug,
+      });
+    },
+    [state.expandedCategory, updateState]
+  );
 
-  const handleMobileCategoryExpand = useCallback((categorySlug) => {
-    updateState({
-      mobileExpandedCategory: state.mobileExpandedCategory === categorySlug ? null : categorySlug
-    });
-  }, [state.mobileExpandedCategory, updateState]);
+  const handleMobileCategoryExpand = useCallback(
+    (categorySlug) => {
+      updateState({
+        mobileExpandedCategory:
+          state.mobileExpandedCategory === categorySlug ? null : categorySlug,
+      });
+    },
+    [state.mobileExpandedCategory, updateState]
+  );
 
   const handleLogout = useCallback(() => {
     sessionStorage.removeItem("token");
@@ -273,46 +308,55 @@ const Navbar = () => {
     navigate("/");
   }, [navigate, updateState]);
 
-  const handleClickOutside = useCallback((e) => {
-    if (
-      state.categoryDropdownOpen &&
-      categoryDropdownRef.current &&
-      !categoryDropdownRef.current.contains(e.target)
-    ) {
-      updateState({ categoryDropdownOpen: false, expandedCategory: null });
-    }
+  const handleClickOutside = useCallback(
+    (e) => {
+      if (
+        state.categoryDropdownOpen &&
+        categoryDropdownRef.current &&
+        !categoryDropdownRef.current.contains(e.target)
+      ) {
+        updateState({ categoryDropdownOpen: false, expandedCategory: null });
+      }
 
-    if (
-      state.userDropdownOpen &&
-      userDropdownRef.current &&
-      !userDropdownRef.current.contains(e.target)
-    ) {
-      updateState({ userDropdownOpen: false });
-    }
-  }, [state.categoryDropdownOpen, state.userDropdownOpen, updateState]);
+      if (
+        state.userDropdownOpen &&
+        userDropdownRef.current &&
+        !userDropdownRef.current.contains(e.target)
+      ) {
+        updateState({ userDropdownOpen: false });
+      }
+    },
+    [state.categoryDropdownOpen, state.userDropdownOpen, updateState]
+  );
 
-  const handleKeyDown = useCallback((e) => {
-    if (e.key === "Escape") {
-      updateState({
-        categoryDropdownOpen: false,
-        mobileCategoryDropdownOpen: false,
-        expandedCategory: null,
-        mobileExpandedCategory: null,
-        userDropdownOpen: false,
-      });
-    }
-  }, [updateState]);
+  const handleKeyDown = useCallback(
+    (e) => {
+      if (e.key === "Escape") {
+        updateState({
+          categoryDropdownOpen: false,
+          mobileCategoryDropdownOpen: false,
+          expandedCategory: null,
+          mobileExpandedCategory: null,
+          userDropdownOpen: false,
+        });
+      }
+    },
+    [updateState]
+  );
 
   const toggleMobileMenu = useCallback(() => {
     updateState({ isOpen: !state.isOpen });
   }, [state.isOpen, updateState]);
 
   // Navigation handlers
-  const navigationHandlers = useMemo(() => ({
-    notifications: () => navigate("/notifications"),
-    wishlist: () => navigate("/wishlist"),
-    cart: () => navigate("/cart"),
-  }), [navigate]);
+  const navigationHandlers = useMemo(
+    () => ({
+      notifications: () => navigate("/notifications"),
+      wishlist: () => navigate("/wishlist"),
+      cart: () => navigate("/cart"),
+    }),
+    [navigate]
+  );
 
   // Effects
   useEffect(() => {
@@ -393,14 +437,20 @@ const Navbar = () => {
         {/* Desktop Navigation */}
         <nav className="hidden md:flex items-center space-x-8">
           {NAVIGATION_ITEMS.map((item) => (
-            <NavLink key={item.name} item={item} currentPath={location.pathname} />
+            <NavLink
+              key={item.name}
+              item={item}
+              currentPath={location.pathname}
+            />
           ))}
 
           <CategoryDropdown
             mode="desktop"
             categoryDropdownRef={categoryDropdownRef}
             categoryDropdownOpen={state.categoryDropdownOpen}
-            setCategoryDropdownOpen={(open) => updateState({ categoryDropdownOpen: open })}
+            setCategoryDropdownOpen={(open) =>
+              updateState({ categoryDropdownOpen: open })
+            }
             expandedCategory={state.expandedCategory}
             handleCategoryClick={handleCategoryClick}
             handleCategoryExpand={handleCategoryExpand}
@@ -408,16 +458,21 @@ const Navbar = () => {
           />
 
           {SECONDARY_NAV_ITEMS.map((item) => (
-            <NavLink key={item.name} item={item} currentPath={location.pathname} />
+            <NavLink
+              key={item.name}
+              item={item}
+              currentPath={location.pathname}
+            />
           ))}
         </nav>
 
         {/* Right Actions */}
         <div className="flex items-center space-x-4">
-          {/* Desktop Search - Always show on desktop */}
-          <SearchComponent mode="desktop" isLoggedIn={isLoggedIn} />
+          <div className="hidden md:block">
+            <SearchComponent mode="desktop" />
+          </div>
           {isLoggedIn ? renderUserActions() : renderGuestActions()}
-          
+
           {/* Mobile Menu Toggle */}
           <button
             className="md:hidden flex items-center justify-center focus:outline-none text-stone-700"
@@ -441,8 +496,7 @@ const Navbar = () => {
             className="md:hidden bg-white/95 backdrop-blur-md shadow-lg border-t border-stone-200/50"
           >
             <div className="container mx-auto px-4 py-4">
-              {/* Mobile Search - Only show when not logged in */}
-              <SearchComponent mode="mobile" isLoggedIn={isLoggedIn} />
+              <SearchComponent mode="mobile" />
 
               <nav className="flex flex-col space-y-4">
                 {MOBILE_NAV_ITEMS.map((name) => (
@@ -458,7 +512,9 @@ const Navbar = () => {
                 <CategoryDropdown
                   mode="mobile"
                   mobileCategoryDropdownOpen={state.mobileCategoryDropdownOpen}
-                  setMobileCategoryDropdownOpen={(open) => updateState({ mobileCategoryDropdownOpen: open })}
+                  setMobileCategoryDropdownOpen={(open) =>
+                    updateState({ mobileCategoryDropdownOpen: open })
+                  }
                   mobileExpandedCategory={state.mobileExpandedCategory}
                   handleCategoryClick={handleCategoryClick}
                   handleMobileCategoryExpand={handleMobileCategoryExpand}
@@ -468,51 +524,13 @@ const Navbar = () => {
                 {/* Mobile Action Buttons */}
                 <div className="border-t pt-4">
                   {isLoggedIn ? (
-                    <>
-                      {/* Mobile logged-in user actions */}
-                      <div className="flex flex-col space-y-3 mb-4">
-                        <button
-                          onClick={navigationHandlers.notifications}
-                          className="w-full text-left text-sm py-2 font-light tracking-[0.1em] text-stone-600 hover:text-amber-700 transition-all duration-400 ease-out flex items-center justify-between font-sans"
-                        >
-                          <div className="flex items-center">
-                            <NotificationIcon />
-                            <span className="ml-3">Notifications</span>
-                          </div>
-                          <CountBadge count={counts.notification} />
-                        </button>
-                        
-                        <button
-                          onClick={navigationHandlers.wishlist}
-                          className="w-full text-left text-sm py-2 font-light tracking-[0.1em] text-stone-600 hover:text-amber-700 transition-all duration-400 ease-out flex items-center justify-between font-sans"
-                        >
-                          <div className="flex items-center">
-                            <WishlistIcon />
-                            <span className="ml-3">Wishlist</span>
-                          </div>
-                          <CountBadge count={counts.wishlist} />
-                        </button>
-                        
-                        <button
-                          onClick={navigationHandlers.cart}
-                          className="w-full text-left text-sm py-2 font-light tracking-[0.1em] text-stone-600 hover:text-amber-700 transition-all duration-400 ease-out flex items-center justify-between font-sans"
-                        >
-                          <div className="flex items-center">
-                            <CartIcon />
-                            <span className="ml-3">Cart</span>
-                          </div>
-                          <CountBadge count={counts.cart} />
-                        </button>
-                      </div>
-                      
-                      <button
-                        onClick={handleLogout}
-                        className="w-full text-left text-sm py-2 font-light tracking-[0.1em] text-stone-600 hover:text-amber-700 transition-all duration-400 ease-out flex items-center font-sans border-t pt-3"
-                      >
-                        <LogoutIcon />
-                        Sign Out
-                      </button>
-                    </>
+                    <button
+                      onClick={handleLogout}
+                      className="w-full text-left text-sm py-2 font-light tracking-[0.1em] text-stone-600 hover:text-amber-700 transition-all duration-400 ease-out flex items-center font-sans"
+                    >
+                      <LogoutIcon />
+                      Sign Out
+                    </button>
                   ) : (
                     <Link
                       to="/login"
