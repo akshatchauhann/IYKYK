@@ -1,15 +1,13 @@
 const express = require("express");
 const router = express.Router();
-const userController = require("../controller/userController");
-const authMiddleware = require("../middleware/authMiddleware"); // JWT-based auth
+const {
+  sendOtp,
+  verifyOtpAndRegister,
+  login,
+} = require("../controller/userController");
 
-// Public routes
-router.post("/register", userController.register);
-router.post("/login", userController.login);
-
-// Protected routes
-router.get("/me", authMiddleware, userController.getProfile);
-router.put("/me", authMiddleware, userController.updateProfile);
-router.put("/me/addresses", authMiddleware, userController.updateAddresses);
+router.post("/register/send-otp", sendOtp); // Step 1
+router.post("/register/verify", verifyOtpAndRegister); // Step 2
+router.post("/login", login); // Step 3
 
 module.exports = router;

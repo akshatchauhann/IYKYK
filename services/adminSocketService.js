@@ -1,27 +1,33 @@
 const jwt = require("jsonwebtoken");
-const Admin = require("../models/adminModel");
-
-const connectedAdmins = new Map();
+const {
+  setAdminSocketId,
+  getAdminSocketId,
+  removeAdminSocketId,
+  getAllAdminSocketIds,
+} = require("./connectedAdmins");
 
 module.exports = function (io) {
-  const adminNamespace = io.of("/admin"); // use separate namespace
+  const adminNamespace = io.of("/admin");
 
+  // Middleware: Authenticate admin socket connection
   adminNamespace.use(async (socket, next) => {
     try {
       const token = socket.handshake.auth.token;
       if (!token) return next(new Error("Admin auth required"));
 
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
-      socket.admin = decoded;
+      socket.admin = decoded; // Attach decoded admin info to socket
       return next();
     } catch (err) {
       return next(new Error("Invalid token"));
     }
   });
 
+  // Admin connected
   adminNamespace.on("connection", (socket) => {
     const adminId = socket.admin._id;
-    connectedAdmins.set(adminId, socket.id);
+
+    setAdminSocketId(adminId, socket.id);
 
     console.log(`🛡️ Admin ${adminId} connected on socket ${socket.id}`);
 
@@ -29,19 +35,22 @@ module.exports = function (io) {
       message: `Hello Admin! You are now receiving real-time updates.`,
     });
 
+    // Optional: Handle admin-triggered notifications
     socket.on("send-notification", ({ toUserId, message }) => {
-      // Optional: send notification to users
+      // You can integrate with userNamespace or a global IO instance
+      console.log(`Admin wants to notify user ${toUserId}: ${message}`);
     });
 
+    // Admin disconnected
     socket.on("disconnect", () => {
-      connectedAdmins.delete(adminId);
-      console.log(`Admin ${adminId} disconnected`);
+      removeAdminSocketId(adminId);
+      console.log(`🔌 Admin ${adminId} disconnected`);
     });
   });
 
-  // Utility function to notify all connected admins
+  // Utility: Notify all connected admins
   const notifyAdmins = (data) => {
-    for (const socketId of connectedAdmins.values()) {
+    for (const socketId of getAllAdminSocketIds()) {
       adminNamespace.to(socketId).emit("receive-notification", data);
     }
   };

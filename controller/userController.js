@@ -1,32 +1,90 @@
 const User = require("../models/userModel");
 const jwt = require("jsonwebtoken");
+const { sendOtpEmail } = require("../services/notificationService");
 
-const generateToken = (userId) => {
-  return jwt.sign({ userId }, process.env.JWT_SECRET, { expiresIn: "1d" });
+// 🧠 In-memory OTP store (replace with Redis or Mongo for production)
+const otpStore = new Map();
+
+// 🔐 JWT Token Generator
+const generateToken = (user) => {
+  return jwt.sign(
+    { _id: user._id, email: user.email },
+    process.env.JWT_SECRET,
+    {
+      expiresIn: "7d",
+    }
+  );
 };
 
-exports.register = async (req, res) => {
+// 📩 Step 1: Send OTP to email
+exports.sendOtp = async (req, res) => {
   try {
-    const { name, email, password, phone, addresses } = req.body;
+    const { email } = req.body;
+    if (!email) return res.status(400).json({ message: "Email is required" });
 
-    const existing = await User.findOne({ email });
-    if (existing)
-      return res.status(400).json({ message: "Email already registered" });
+    const existingUser = await User.findOne({ email });
+    if (existingUser) {
+      return res
+        .status(400)
+        .json({ message: "User already exists. Please login." });
+    }
 
-    const newUser = new User({ name, email, password, phone, addresses });
-    await newUser.save();
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    otpStore.set(email, { otp, expiresAt: Date.now() + 10 * 60 * 1000 }); // 10 minutes
 
-    const token = generateToken(newUser._id);
+    const result = await sendOtpEmail(email, otp);
+    if (!result.success) {
+      return res
+        .status(500)
+        .json({ message: "Failed to send OTP", error: result.error });
+    }
 
+    res.json({ message: "OTP sent to email" });
+  } catch (err) {
+    res.status(500).json({ message: "Failed to send OTP", error: err.message });
+  }
+};
+
+// ✅ Step 2: Verify OTP + Create user (Registration)
+exports.verifyOtpAndRegister = async (req, res) => {
+  try {
+    const { email, otp, name, password } = req.body;
+
+    const stored = otpStore.get(email);
+    if (!stored || stored.otp !== otp || stored.expiresAt < Date.now()) {
+      return res.status(400).json({ message: "Invalid or expired OTP" });
+    }
+
+    const existingUser = await User.findOne({ email });
+    if (existingUser) {
+      return res
+        .status(400)
+        .json({ message: "User already exists. Please login." });
+    }
+
+    const user = new User({ email, name, password, addresses: [] });
+    await user.save();
+
+    otpStore.delete(email); // 🧹 clear used OTP
+
+    const token = generateToken(user);
+    const io = req.app.get("io"); // Access Socket.io instance
+    const socketId = require("../services/connectedUsers").getSocketId(
+      user._id
+    ); // custom helper
+    if (socketId) {
+      io.to(socketId).emit("receive-notification", {
+        message: `Hi ${user.name}, your registration is successful 🎉`,
+      });
+    }
     res.status(201).json({
       message: "User registered successfully",
       token,
       user: {
-        id: newUser._id,
-        name: newUser.name,
-        email: newUser.email,
-        phone: newUser.phone,
-        role: newUser.role,
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
       },
     });
   } catch (err) {
@@ -36,17 +94,18 @@ exports.register = async (req, res) => {
   }
 };
 
+// 🔐 Step 3: Login via email/password
 exports.login = async (req, res) => {
   try {
     const { email, password } = req.body;
-
     const user = await User.findOne({ email });
-    if (!user || !(await user.comparePassword(password))) {
-      return res.status(401).json({ message: "Invalid email or password" });
-    }
+    if (!user) return res.status(404).json({ message: "User not found" });
 
-    const token = generateToken(user._id);
+    const isMatch = await user.comparePassword(password);
+    if (!isMatch)
+      return res.status(400).json({ message: "Invalid credentials" });
 
+    const token = generateToken(user);
     res.json({
       message: "Login successful",
       token,
@@ -54,60 +113,10 @@ exports.login = async (req, res) => {
         id: user._id,
         name: user.name,
         email: user.email,
-        phone: user.phone,
         role: user.role,
       },
     });
   } catch (err) {
-    res.status(500).json({ message: "Login error", error: err.message });
-  }
-};
-
-exports.getProfile = async (req, res) => {
-  try {
-    const user = await User.findById(req.userId).select("-password");
-    if (!user) return res.status(404).json({ message: "User not found" });
-
-    res.json(user);
-  } catch (err) {
-    res
-      .status(500)
-      .json({ message: "Failed to load profile", error: err.message });
-  }
-};
-
-exports.updateProfile = async (req, res) => {
-  try {
-    const updates = req.body;
-    delete updates.password; // Don't allow password update here
-
-    const user = await User.findByIdAndUpdate(req.userId, updates, {
-      new: true,
-    }).select("-password");
-    if (!user) return res.status(404).json({ message: "User not found" });
-
-    res.json({ message: "Profile updated", user });
-  } catch (err) {
-    res
-      .status(500)
-      .json({ message: "Profile update failed", error: err.message });
-  }
-};
-
-exports.updateAddresses = async (req, res) => {
-  try {
-    const { addresses } = req.body;
-
-    const user = await User.findById(req.userId);
-    if (!user) return res.status(404).json({ message: "User not found" });
-
-    user.addresses = addresses;
-    await user.save();
-
-    res.json({ message: "Addresses updated", addresses: user.addresses });
-  } catch (err) {
-    res
-      .status(500)
-      .json({ message: "Address update failed", error: err.message });
+    res.status(500).json({ message: "Login failed", error: err.message });
   }
 };

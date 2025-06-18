@@ -1,18 +1,64 @@
-const transporter = require("../config/mailConfig");
+const nodemailer = require("nodemailer");
+const { google } = require("googleapis");
 
-const FROM_NAME = "Your Company Name";
-const FROM_EMAIL = process.env.EMAIL_USER;
+const OAuth2 = google.auth.OAuth2;
 
-// General-purpose sendMail function
-const sendEmail = async ({ to, subject, html }) => {
-  const mailOptions = {
-    from: `"${FROM_NAME}" <${FROM_EMAIL}>`,
-    to,
-    subject,
-    html,
-  };
+// 🔧 Environment-based credentials
+const {
+  EMAIL_CLIENT_ID,
+  EMAIL_CLIENT_SECRET,
+  EMAIL_REFRESH_TOKEN,
+  EMAIL_USER,
+} = process.env;
 
+const oauth2Client = new OAuth2(
+  EMAIL_CLIENT_ID,
+  EMAIL_CLIENT_SECRET,
+  "https://developers.google.com/oauthplayground" // Redirect URL used during token creation
+);
+
+// Set refresh token for OAuth2
+oauth2Client.setCredentials({
+  refresh_token: EMAIL_REFRESH_TOKEN,
+});
+
+const FROM_NAME = "Kalaswati";
+const FROM_EMAIL = EMAIL_USER;
+
+// 📬 Create and return a transporter with a valid access token
+const createTransporter = async () => {
   try {
+    const accessTokenResponse = await oauth2Client.getAccessToken();
+
+    return nodemailer.createTransport({
+      service: "gmail",
+      auth: {
+        type: "OAuth2",
+        user: EMAIL_USER,
+        clientId: EMAIL_CLIENT_ID,
+        clientSecret: EMAIL_CLIENT_SECRET,
+        refreshToken: EMAIL_REFRESH_TOKEN,
+        accessToken: accessTokenResponse.token,
+      },
+    });
+  } catch (err) {
+    console.error("Failed to create transporter:", err.message);
+    throw new Error("Unable to authenticate with mail server");
+  }
+};
+
+// 📩 Generic reusable mail function
+const sendEmail = async ({ to, subject, html }) => {
+  try {
+    const transporter = await createTransporter();
+
+    const mailOptions = {
+      from: `"${FROM_NAME}" <${FROM_EMAIL}>`,
+      to,
+      subject,
+      html,
+    };
+
     const info = await transporter.sendMail(mailOptions);
     console.log("📧 Email sent:", info.response);
     return { success: true };
@@ -22,50 +68,70 @@ const sendEmail = async ({ to, subject, html }) => {
   }
 };
 
-// 📨 Send order confirmation
+// 🧾 Order confirmation email
 const sendOrderConfirmation = async (to, order) => {
   const html = `
-    <h2>Thanks for your order, ${order.userName || "customer"}!</h2>
-    <p>Your order <strong>#${order._id}</strong> has been received.</p>
-    <p>Total: ₹${order.total}</p>
-    <p>Status: ${order.status}</p>
-    <p>We will notify you once it's shipped.</p>
+    <h2>Thank you for your order, ${order.userName || "customer"}!</h2>
+    <p>Your order <strong>#${
+      order._id
+    }</strong> has been received and is being processed.</p>
+    <ul>
+      <li><strong>Total:</strong> ₹${order.total}</li>
+      <li><strong>Status:</strong> ${order.status}</li>
+    </ul>
+    <p>We'll notify you once your order is shipped. Thank you for shopping with us!</p>
   `;
 
   return await sendEmail({
     to,
-    subject: "Order Confirmation – Your Order with Us",
+    subject: "🧾 Order Confirmation – Your Order with Us",
     html,
   });
 };
 
-// 📨 Send contact form reply
+// 📬 Contact form acknowledgment
 const sendContactReply = async (to, name) => {
   const html = `
-    <p>Dear ${name},</p>
-    <p>Thanks for contacting us. We’ve received your message and our team will get back to you shortly.</p>
-    <p>— Support Team</p>
+    <p>Hi ${name},</p>
+    <p>Thank you for reaching out to us. We’ve received your message and will respond as soon as possible.</p>
+    <p>Warm regards,<br><strong>Your Company Support Team</strong></p>
   `;
 
   return await sendEmail({
     to,
-    subject: "Thanks for contacting us!",
+    subject: "🤝 Thanks for contacting us!",
     html,
   });
 };
 
-// 📨 Send password reset email
+// 🔐 Password reset email
 const sendPasswordReset = async (to, resetLink) => {
   const html = `
-    <h3>Password Reset</h3>
-    <p>Click the following link to reset your password:</p>
-    <a href="${resetLink}">${resetLink}</a>
-    <p>If you didn't request this, you can ignore this email.</p>
+    <h3>Reset Your Password</h3>
+    <p>Click the link below to reset your password:</p>
+    <p><a href="${resetLink}" target="_blank">${resetLink}</a></p>
+    <p>This link will expire in 10 minutes. If you didn’t request a reset, you can safely ignore this email.</p>
   `;
 
   return await sendEmail({
     to,
-    subject: "Reset your password",
+    subject: "🔐 Password Reset Request",
+    html,
+  });
+};
+
+// 📩 OTP email
+const sendOtpEmail = async (to, otp) => {
+  const html = `
+    <h2>Your Verification Code</h2>
+    <p>Use the following OTP to verify your email address:</p>
+    <h3>${otp}</h3>
+    <p>This OTP is valid for 10 minutes. Do not share it with anyone.</p>
+  `;
+
+  return await sendEmail({
+    to,
+    subject: "🔑 Verify Your Email – OTP Code",
     html,
   });
 };
@@ -75,4 +141,5 @@ module.exports = {
   sendOrderConfirmation,
   sendContactReply,
   sendPasswordReset,
+  sendOtpEmail,
 };

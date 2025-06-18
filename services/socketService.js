@@ -1,16 +1,19 @@
 const jwt = require("jsonwebtoken");
-const User = require("../models/userModel");
-
-const connectedUsers = new Map();
+const {
+  setSocketId,
+  getSocketId,
+  removeSocketId,
+} = require("./connectedUsers");
 
 module.exports = function (io) {
+  // Middleware for authenticating socket connection using JWT
   io.use(async (socket, next) => {
     try {
       const token = socket.handshake.auth.token;
       if (!token) return next(new Error("Authentication required"));
 
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
-      socket.user = decoded; // Attach decoded user info (e.g., _id, role)
+      socket.user = decoded; // Attach user data to socket
       return next();
     } catch (err) {
       return next(new Error("Invalid token"));
@@ -19,27 +22,31 @@ module.exports = function (io) {
 
   io.on("connection", (socket) => {
     const userId = socket.user._id;
-    connectedUsers.set(userId, socket.id);
 
-    console.log(` User ${userId} connected via socket ${socket.id}`);
+    setSocketId(userId, socket.id);
 
-    // Example: Send welcome message
+    console.log(`✅ User ${userId} connected via socket ${socket.id}`);
+
+    // Optional welcome notification
     socket.emit("receive-notification", {
       message: `Welcome ${
         socket.user.name || "User"
       }! Real-time notifications enabled.`,
     });
 
-    // Listen for notifications from admin
+    // Server listens for send-notification events (e.g. from admin panel)
     socket.on("send-notification", ({ toUserId, message }) => {
-      const targetSocket = connectedUsers.get(toUserId);
-      if (targetSocket) {
-        io.to(targetSocket).emit("receive-notification", { message });
+      const targetSocketId = getSocketId(toUserId);
+      if (targetSocketId) {
+        io.to(targetSocketId).emit("receive-notification", { message });
+      } else {
+        console.log(`⚠️ User ${toUserId} not connected`);
       }
     });
 
+    // Handle disconnection
     socket.on("disconnect", () => {
-      connectedUsers.delete(userId);
+      removeSocketId(userId);
       console.log(`🔌 User ${userId} disconnected`);
     });
   });
