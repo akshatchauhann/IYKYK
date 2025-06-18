@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { MapPin, Phone, Mail, Clock, Send, User, MessageSquare, Calendar, Award, Globe, Shield } from "lucide-react";
 import { Link } from "react-router-dom";
-
+import Waves from "../components/animations/wave_bgeffect";
 const Contact = () => {
   const [formData, setFormData] = useState({
     name: "",
@@ -124,6 +124,22 @@ const Contact = () => {
     <main className="min-h-screen bg-stone-50">
       {/* Hero Section */}
             <section className="relative py-24 bg-gradient-to-br from-stone-100 via-amber-50/30 to-stone-200">
+            {/* Waves Background */}
+                    <Waves
+                      lineColor="rgba(120, 53, 15, 0.1)" // Subtle amber color to match theme
+                      backgroundColor="transparent"
+                      waveSpeedX={0.008} // Slower for more elegant movement
+                      waveSpeedY={0.003}
+                      waveAmpX={20} // Reduced amplitude for subtlety
+                      waveAmpY={12}
+                      xGap={15} // Slightly wider gaps
+                      yGap={40}
+                      friction={0.95}
+                      tension={0.003}
+                      maxCursorMove={80}
+                      className="absolute inset-0 z-0"
+                    />
+
               <div className="container mx-auto px-4 max-w-7xl">
                 <motion.div
                   initial={{ opacity: 0, y: 30 }}

@@ -10,7 +10,14 @@ import {
   ChevronDown,
   X,
   Star,
+  Loader2,
 } from "lucide-react";
+
+// Import your Waves component (adjust the path according to your file structure)
+import Waves from '../components/animations/wave_bgeffect'; // or wherever your Waves component is located
+
+// Import the common cart service and hook
+import { useCart } from '../components/common/Addtocart'; // Adjust path as needed
 
 const Shop = () => {
   const [selectedFilter, setSelectedFilter] = useState("all");
@@ -20,9 +27,18 @@ const Shop = () => {
   const [viewMode, setViewMode] = useState("grid");
   const [favorites, setFavorites] = useState(new Set());
   const [visibleImages, setVisibleImages] = useState(new Set());
+  const [loadingItems, setLoadingItems] = useState(new Set());
+  const [notifications, setNotifications] = useState([]);
 
   const location = useLocation();
   const navigate = useNavigate();
+
+  // Use the common cart hook
+  const {
+    addToCart: addSingleToCart,
+    loading: cartLoading,
+    error: cartError
+  } = useCart();
 
   const filters = [
     { id: "all", name: "All Collections", count: 48 },
@@ -140,6 +156,45 @@ const Shop = () => {
       tags: ["parisian", "café", "impressionist", "culture", "oil painting"]
     },
   ];
+
+  // Notification system
+  const showNotification = (message, type = 'success') => {
+    const id = Date.now();
+    setNotifications(prev => [...prev, { id, message, type }]);
+    setTimeout(() => {
+      setNotifications(prev => prev.filter(n => n.id !== id));
+    }, 3000);
+  };
+
+  // Add to cart handler using common cart service
+  const handleAddToCart = async (artwork) => {
+    setLoadingItems(prev => new Set(prev).add(artwork.id));
+    
+    try {
+      await addSingleToCart(artwork.id, 1, {
+        title: artwork.title,
+        artist: artwork.artist,
+        price: artwork.price,
+        image: artwork.image,
+        medium: artwork.medium,
+        dimensions: artwork.dimensions
+      });
+      
+      showNotification(`${artwork.title} added to cart successfully!`, 'success');
+    } catch (error) {
+      console.error('Error adding to cart:', error);
+      showNotification(
+        error.message || 'Failed to add item to cart. Please try again.',
+        'error'
+      );
+    } finally {
+      setLoadingItems(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(artwork.id);
+        return newSet;
+      });
+    }
+  };
 
   // Parse URL parameters on component mount and when location changes
   useEffect(() => {
@@ -299,9 +354,40 @@ const Shop = () => {
 
   return (
     <main className="min-h-screen bg-stone-50">
-      {/* Hero Section */}
-      <section className="relative py-24 bg-gradient-to-br from-stone-100 via-amber-50/30 to-stone-200">
-        <div className="container mx-auto px-4 max-w-7xl">
+      {/* Notifications */}
+      <div className="fixed top-4 right-4 z-50 space-y-2">
+        {notifications.map((notification) => (
+          <div
+            key={notification.id}
+            className={`px-6 py-3 rounded-lg shadow-lg text-white animate-slide-in ${
+              notification.type === 'success' ? 'bg-green-500' : 'bg-red-500'
+            }`}
+          >
+            {notification.message}
+          </div>
+        ))}
+      </div>
+
+      {/* Hero Section with Waves Background */}
+      <section className="relative py-24 bg-gradient-to-br from-stone-100 via-amber-50/30 to-stone-200 overflow-hidden">
+        {/* Waves Background */}
+        <Waves
+          lineColor="rgba(120, 53, 15, 0.1)" // Subtle amber color to match theme
+          backgroundColor="transparent"
+          waveSpeedX={0.008} // Slower for more elegant movement
+          waveSpeedY={0.003}
+          waveAmpX={20} // Reduced amplitude for subtlety
+          waveAmpY={12}
+          xGap={15} // Slightly wider gaps
+          yGap={40}
+          friction={0.95}
+          tension={0.003}
+          maxCursorMove={80}
+          className="absolute inset-0 z-0"
+        />
+        
+        {/* Content overlay */}
+        <div className="container mx-auto px-4 max-w-7xl relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
@@ -331,7 +417,7 @@ const Shop = () => {
                 className="flex flex-wrap items-center justify-center gap-2 mt-4"
               >
                 {selectedFilter !== 'all' && (
-                  <span className="inline-flex items-center px-3 py-1 bg-amber-100 text-amber-800 text-sm rounded-full">
+                  <span className="inline-flex items-center px-3 py-1 bg-amber-100/80 backdrop-blur-sm text-amber-800 text-sm rounded-full">
                     Category: {filters.find(f => f.id === selectedFilter)?.name}
                     <button
                       onClick={() => handleFilterChange('all')}
@@ -342,7 +428,7 @@ const Shop = () => {
                   </span>
                 )}
                 {searchQuery.trim() && (
-                  <span className="inline-flex items-center px-3 py-1 bg-amber-100 text-amber-800 text-sm rounded-full">
+                  <span className="inline-flex items-center px-3 py-1 bg-amber-100/80 backdrop-blur-sm text-amber-800 text-sm rounded-full">
                     Search: "{searchQuery}"
                     <button
                       onClick={() => {
@@ -571,9 +657,15 @@ const Shop = () => {
                         <motion.button
                           whileHover={{ scale: 1.1 }}
                           whileTap={{ scale: 0.9 }}
-                          className="p-2 bg-stone-800 rounded-full shadow-lg hover:shadow-xl transition-shadow"
+                          onClick={() => handleAddToCart(artwork)}
+                          disabled={loadingItems.has(artwork.id)}
+                          className="p-2 bg-stone-800 rounded-full shadow-lg hover:shadow-xl transition-shadow disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                          <ShoppingBag className="w-3 h-3 text-white" />
+                          {loadingItems.has(artwork.id) ? (
+                            <Loader2 className="w-3 h-3 text-white animate-spin" />
+                          ) : (
+                            <ShoppingBag className="w-3 h-3 text-white" />
+                          )}
                         </motion.button>
                       </div>
                     </div>
@@ -653,6 +745,30 @@ const Shop = () => {
           )}
         </div>
       </section>
+
+      <style jsx>{`
+        @keyframes slide-in {
+          from {
+            transform: translateX(100%);
+            opacity: 0;
+          }
+          to {
+            transform: translateX(0);
+            opacity: 1;
+          }
+        }
+        
+        .animate-slide-in {
+          animation: slide-in 0.3s ease-out;
+        }
+        
+        .line-clamp-1 {
+          overflow: hidden;
+          display: -webkit-box;
+          -webkit-line-clamp: 1;
+          -webkit-box-orient: vertical;
+        }
+      `}</style>
     </main>
   );
 };

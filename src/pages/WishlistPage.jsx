@@ -15,41 +15,37 @@ import {
   Loader2,
 } from "lucide-react";
 
+// Import the common cart service and hook
+import { useCart } from '../components/common/Addtocart'; // Adjust path as needed
+
 // API Configuration
 const API_BASE_URL = 'http://localhost:5000/api';
 
-// API Service
-const apiService = {
-  // Add item to cart
-  addToCart: async (productId, quantity = 1) => {
-    try {
-      const token = localStorage.getItem('authToken');
-      const response = await fetch(`${API_BASE_URL}/cart/add`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
-        },
-        body: JSON.stringify({ productId, quantity }),
-      });
-      
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-      
-      return await response.json();
-    } catch (error) {
-      console.error('Error adding to cart:', error);
-      throw error;
-    }
-  },
+// Helper function to get auth token
+const getAuthToken = () => {
+  return localStorage.getItem('authToken');
+};
 
+// Helper function to handle API responses
+const handleApiResponse = async (response) => {
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
+  }
+  return await response.json();
+};
 
-
+// Wishlist Service (separate from cart)
+const wishlistService = {
   // Remove item from wishlist
   removeFromWishlist: async (productId) => {
     try {
-      const token = localStorage.getItem('authToken');
+      const token = getAuthToken();
+      
+      if (!token) {
+        throw new Error('Authentication required. Please log in.');
+      }
+
       const response = await fetch(`${API_BASE_URL}/wishlist/remove/${productId}`, {
         method: 'DELETE',
         headers: {
@@ -57,11 +53,7 @@ const apiService = {
         },
       });
       
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-      
-      return await response.json();
+      return await handleApiResponse(response);
     } catch (error) {
       console.error('Error removing from wishlist:', error);
       throw error;
@@ -71,47 +63,24 @@ const apiService = {
   // Get wishlist items
   getWishlist: async () => {
     try {
-      const token = localStorage.getItem('authToken');
+      const token = getAuthToken();
+      
+      if (!token) {
+        throw new Error('Authentication required. Please log in.');
+      }
+
       const response = await fetch(`${API_BASE_URL}/wishlist`, {
         headers: {
           'Authorization': `Bearer ${token}`,
         },
       });
       
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-      
-      return await response.json();
+      return await handleApiResponse(response);
     } catch (error) {
       console.error('Error fetching wishlist:', error);
       throw error;
     }
   },
-
-  // Bulk add to cart
-  bulkAddToCart: async (items) => {
-    try {
-      const token = localStorage.getItem('authToken');
-      const response = await fetch(`${API_BASE_URL}/cart/bulk-add`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
-        },
-        body: JSON.stringify({ items }),
-      });
-      
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-      
-      return await response.json();
-    } catch (error) {
-      console.error('Error bulk adding to cart:', error);
-      throw error;
-    }
-  }
 };
 
 const Wishlist = () => {
@@ -208,6 +177,14 @@ const Wishlist = () => {
   const [loadingItems, setLoadingItems] = useState(new Set());
   const [notifications, setNotifications] = useState([]);
 
+  // Use the common cart hook instead of custom implementation
+  const {
+    addToCart: addSingleToCart,
+    bulkAddToCart,
+    loading: cartLoading,
+    error: cartError
+  } = useCart();
+
   const categories = useMemo(() => [
     { id: "all", name: "All Items", count: wishlistItems.length },
     { id: "paintings", name: "Paintings", count: wishlistItems.filter(item => item.category === "Paintings").length },
@@ -261,21 +238,19 @@ const Wishlist = () => {
     }, 3000);
   }, []);
 
-  // Add single item to cart with API integration
-  const addToCart = useCallback(async (item) => {
+  // Add single item to cart using the common cart service
+  const handleAddToCart = useCallback(async (item) => {
     setLoadingItems(prev => new Set(prev).add(item.id));
     
     try {
-      const response = await apiService.addToCart(item.id, 1);
+      await addSingleToCart(item.id, 1, {
+        title: item.title,
+        artist: item.artist,
+        price: item.price,
+        image: item.image
+      });
       
-      if (response.success) {
-        showNotification(`${item.title} added to cart successfully!`, 'success');
-        
-        // Optional: Update local cart state if you have one
-        // setCartItems(prev => [...prev, { ...item, quantity: 1 }]);
-      } else {
-        throw new Error(response.message || 'Failed to add item to cart');
-      }
+      showNotification(`${item.title} added to cart successfully!`, 'success');
     } catch (error) {
       console.error('Error adding to cart:', error);
       showNotification(
@@ -289,14 +264,14 @@ const Wishlist = () => {
         return newSet;
       });
     }
-  }, [showNotification]);
+  }, [addSingleToCart, showNotification]);
 
-  // Remove item from wishlist with API integration
+  // Remove item from wishlist
   const removeFromWishlist = useCallback(async (id) => {
     const item = wishlistItems.find(item => item.id === id);
     
     try {
-      const response = await apiService.removeFromWishlist(id);
+      const response = await wishlistService.removeFromWishlist(id);
       
       if (response.success) {
         setWishlistItems(prev => prev.filter(item => item.id !== id));
@@ -330,8 +305,7 @@ const Wishlist = () => {
     const itemsToRemove = Array.from(selectedItems);
     
     try {
-      // Remove items one by one or implement bulk remove API
-      const promises = itemsToRemove.map(id => apiService.removeFromWishlist(id));
+      const promises = itemsToRemove.map(id => wishlistService.removeFromWishlist(id));
       const responses = await Promise.allSettled(promises);
       
       const successfulRemovals = responses
@@ -354,7 +328,7 @@ const Wishlist = () => {
     }
   }, [selectedItems, showNotification]);
 
-  // Add selected items to cart with API integration
+  // Add selected items to cart using the common cart service
   const addSelectedToCart = useCallback(async () => {
     const itemsToAdd = wishlistItems.filter(item => selectedItems.has(item.id));
     
@@ -363,20 +337,19 @@ const Wishlist = () => {
     setLoadingItems(prev => new Set([...prev, ...selectedItems]));
     
     try {
-      // Prepare items for bulk add
       const cartItems = itemsToAdd.map(item => ({
         productId: item.id,
-        quantity: 1
+        quantity: 1,
+        title: item.title,
+        artist: item.artist,
+        price: item.price,
+        image: item.image
       }));
       
-      const response = await apiService.bulkAddToCart(cartItems);
+      await bulkAddToCart(cartItems);
       
-      if (response.success) {
-        setSelectedItems(new Set());
-        showNotification(`${itemsToAdd.length} items added to cart successfully!`, 'success');
-      } else {
-        throw new Error(response.message || 'Failed to add items to cart');
-      }
+      setSelectedItems(new Set());
+      showNotification(`${itemsToAdd.length} items added to cart successfully!`, 'success');
     } catch (error) {
       console.error('Error adding selected items to cart:', error);
       showNotification(
@@ -386,7 +359,7 @@ const Wishlist = () => {
     } finally {
       setLoadingItems(new Set());
     }
-  }, [wishlistItems, selectedItems, showNotification]);
+  }, [wishlistItems, selectedItems, bulkAddToCart, showNotification]);
 
   const shareWishlist = useCallback((platform) => {
     const url = window.location.href;
@@ -428,7 +401,7 @@ const Wishlist = () => {
         <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-all duration-300 flex items-center justify-center opacity-0 group-hover:opacity-100">
           <div className="flex space-x-3">
             <button
-              onClick={() => addToCart(item)}
+              onClick={() => handleAddToCart(item)}
               disabled={loadingItems.has(item.id)}
               className="p-3 bg-white/90 backdrop-blur-sm rounded-full hover:bg-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
@@ -512,7 +485,7 @@ const Wishlist = () => {
 
         <div className="flex space-x-2">
           <button
-            onClick={() => addToCart(item)}
+            onClick={() => handleAddToCart(item)}
             disabled={loadingItems.has(item.id)}
             className="flex-1 px-4 py-2 bg-stone-900 text-white hover:bg-stone-800 transition-colors text-sm rounded disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center space-x-2"
           >
@@ -598,7 +571,7 @@ const Wishlist = () => {
               
               <div className="flex space-x-3">
                 <button
-                  onClick={() => addToCart(item)}
+                  onClick={() => handleAddToCart(item)}
                   disabled={loadingItems.has(item.id)}
                   className="flex items-center space-x-2 px-4 py-2 bg-stone-900 text-white hover:bg-stone-800 transition-colors text-sm rounded disabled:opacity-50 disabled:cursor-not-allowed"
                 >

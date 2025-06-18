@@ -1,10 +1,11 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: ["./src/**/*.{js,jsx,ts,tsx}"],
+  darkMode: ["class"],
   theme: {
     extend: {
       fontFamily: {
-        body: ["Montserrat", "sans-serif"], // or whatever you prefer
+        body: ["Montserrat", "sans-serif"],
         sans: ["ui-sans-serif", "system-ui"],
         serif: ["ui-serif", "Georgia"],
         mono: ["ui-monospace", "SFMono-Regular"],
@@ -28,6 +29,15 @@ module.exports = {
           700: "#b45309",
           800: "#92400e",
           900: "#78350f",
+        },
+      },
+      animation: {
+        'wave-pulse': 'wave-pulse 4s ease-in-out infinite',
+      },
+      keyframes: {
+        'wave-pulse': {
+          '0%, 100%': { opacity: 0.4 },
+          '50%': { opacity: 0.7 },
         },
       },
     },
