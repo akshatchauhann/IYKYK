@@ -414,8 +414,7 @@ const Navbar = () => {
 
         {/* Right Actions */}
         <div className="flex items-center space-x-4">
-          {/* Desktop Search - Always show on desktop */}
-          <SearchComponent mode="desktop" isLoggedIn={isLoggedIn} />
+          <SearchComponent mode="desktop" />
           {isLoggedIn ? renderUserActions() : renderGuestActions()}
           
           {/* Mobile Menu Toggle */}
@@ -441,8 +440,7 @@ const Navbar = () => {
             className="md:hidden bg-white/95 backdrop-blur-md shadow-lg border-t border-stone-200/50"
           >
             <div className="container mx-auto px-4 py-4">
-              {/* Mobile Search - Only show when not logged in */}
-              <SearchComponent mode="mobile" isLoggedIn={isLoggedIn} />
+              <SearchComponent mode="mobile" />
 
               <nav className="flex flex-col space-y-4">
                 {MOBILE_NAV_ITEMS.map((name) => (
@@ -468,51 +466,13 @@ const Navbar = () => {
                 {/* Mobile Action Buttons */}
                 <div className="border-t pt-4">
                   {isLoggedIn ? (
-                    <>
-                      {/* Mobile logged-in user actions */}
-                      <div className="flex flex-col space-y-3 mb-4">
-                        <button
-                          onClick={navigationHandlers.notifications}
-                          className="w-full text-left text-sm py-2 font-light tracking-[0.1em] text-stone-600 hover:text-amber-700 transition-all duration-400 ease-out flex items-center justify-between font-sans"
-                        >
-                          <div className="flex items-center">
-                            <NotificationIcon />
-                            <span className="ml-3">Notifications</span>
-                          </div>
-                          <CountBadge count={counts.notification} />
-                        </button>
-                        
-                        <button
-                          onClick={navigationHandlers.wishlist}
-                          className="w-full text-left text-sm py-2 font-light tracking-[0.1em] text-stone-600 hover:text-amber-700 transition-all duration-400 ease-out flex items-center justify-between font-sans"
-                        >
-                          <div className="flex items-center">
-                            <WishlistIcon />
-                            <span className="ml-3">Wishlist</span>
-                          </div>
-                          <CountBadge count={counts.wishlist} />
-                        </button>
-                        
-                        <button
-                          onClick={navigationHandlers.cart}
-                          className="w-full text-left text-sm py-2 font-light tracking-[0.1em] text-stone-600 hover:text-amber-700 transition-all duration-400 ease-out flex items-center justify-between font-sans"
-                        >
-                          <div className="flex items-center">
-                            <CartIcon />
-                            <span className="ml-3">Cart</span>
-                          </div>
-                          <CountBadge count={counts.cart} />
-                        </button>
-                      </div>
-                      
-                      <button
-                        onClick={handleLogout}
-                        className="w-full text-left text-sm py-2 font-light tracking-[0.1em] text-stone-600 hover:text-amber-700 transition-all duration-400 ease-out flex items-center font-sans border-t pt-3"
-                      >
-                        <LogoutIcon />
-                        Sign Out
-                      </button>
-                    </>
+                    <button
+                      onClick={handleLogout}
+                      className="w-full text-left text-sm py-2 font-light tracking-[0.1em] text-stone-600 hover:text-amber-700 transition-all duration-400 ease-out flex items-center font-sans"
+                    >
+                      <LogoutIcon />
+                      Sign Out
+                    </button>
                   ) : (
                     <Link
                       to="/login"
