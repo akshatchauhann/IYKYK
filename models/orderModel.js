@@ -1,4 +1,3 @@
-// models/orderModel.js
 const mongoose = require("mongoose");
 
 const orderSchema = new mongoose.Schema({
@@ -6,11 +5,11 @@ const orderSchema = new mongoose.Schema({
   items: [
     {
       product: { type: mongoose.Schema.Types.ObjectId, ref: "Product" },
-      quantity: Number,
+      quantity: { type: Number, required: true },
     },
   ],
   shippingAddress: {
-    type: Object, // Optionally use addressSchema
+    type: Object, // Can be replaced with embedded address schema
     required: true,
   },
   status: {
@@ -18,12 +17,22 @@ const orderSchema = new mongoose.Schema({
     enum: ["pending", "processing", "shipped", "delivered", "cancelled"],
     default: "pending",
   },
-  total: Number,
+  total: { type: Number, required: true },
+
+  paymentMethod: {
+    type: String,
+    enum: ["razorpay", "upi", "cod"],
+    required: true,
+  },
   paymentStatus: {
     type: String,
     enum: ["paid", "pending", "failed"],
     default: "pending",
   },
+  razorpayOrderId: { type: String, default: null }, // From Razorpay (optional)
+  razorpayPaymentId: { type: String, default: null }, // From Razorpay (optional)
+  paymentSignature: { type: String, default: null }, // For verification
+
   createdAt: { type: Date, default: Date.now },
 });
 
