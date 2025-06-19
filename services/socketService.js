@@ -21,7 +21,7 @@ module.exports = function (io) {
   });
 
   io.on("connection", (socket) => {
-    const userId = socket.user._id;
+    const userId = socket.user.id;
 
     setSocketId(userId, socket.id);
 
@@ -35,7 +35,7 @@ module.exports = function (io) {
     });
     console.log(
       "🔔 Sent welcome notification to",
-      socket.user.name || socket.user._id
+      socket.user.name || socket.user.id
     );
 
     // Server listens for send-notification events (e.g. from admin panel)

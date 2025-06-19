@@ -7,13 +7,9 @@ const otpStore = new Map();
 
 // 🔐 JWT Token Generator
 const generateToken = (user) => {
-  return jwt.sign(
-    { _id: user._id, email: user.email },
-    process.env.JWT_SECRET,
-    {
-      expiresIn: "7d",
-    }
-  );
+  return jwt.sign({ id: user._id, email: user.email }, process.env.JWT_SECRET, {
+    expiresIn: "7d",
+  });
 };
 
 // 📩 Step 1: Send OTP to email
@@ -110,7 +106,7 @@ exports.login = async (req, res) => {
       message: "Login successful",
       token,
       user: {
-        id: user._id,
+        id: user.id,
         name: user.name,
         email: user.email,
         role: user.role,

@@ -37,6 +37,7 @@ app.use(rateLimit({ windowMs: 15 * 60 * 1000, max: 100 }));
 // Routes
 app.use("/users", require("./routes/userRoutes"));
 app.use("/admin", require("./routes/admin/adminRoutes"));
+app.use("/addresses", require("./routes/addressRoutes"));
 // app.use("/products", require("./routes/productRoutes"));
 // app.use("/orders", require("./routes/orderRoutes"));
 

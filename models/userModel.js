@@ -1,16 +1,6 @@
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 
-const addressSchema = new mongoose.Schema({
-  label: { type: String },
-  street: String,
-  city: String,
-  state: String,
-  postalCode: String,
-  country: String,
-  isDefault: { type: Boolean, default: false },
-});
-
 const userSchema = new mongoose.Schema({
   name: { type: String, required: true },
   email: {
@@ -22,7 +12,6 @@ const userSchema = new mongoose.Schema({
   password: { type: String, required: true },
   phone: String,
   role: { type: String, enum: ["user", "admin", "support"], default: "user" },
-  addresses: [addressSchema],
   createdAt: { type: Date, default: Date.now },
 });
 
