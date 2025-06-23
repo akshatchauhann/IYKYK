@@ -105,11 +105,10 @@ const App = () => {
               <Route path="/productdetail" element={<ProductDetail />} />
               <Route path="/addresses" element={<Addresses />} />
               <Route path="/wishlist" element={<Wishlist />} />
-              <Route path="/notifications" element={<Notifications />} /> 
+              <Route path="/notifications" element={<Notifications />} />
               <Route path="/checkout" element={<Checkout />} />
               <Route path="/payments" element={<PaymentsPage />} />
               <Route path="/settings" element={<Settings />} />
-               
 
               {/* Category routes for shop filtering */}
               <Route path="/shop/category/:category" element={<Shop />} />

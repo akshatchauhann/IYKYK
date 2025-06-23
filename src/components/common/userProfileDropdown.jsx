@@ -57,7 +57,7 @@ const UserProfileDropdown = ({
 
             <div className="py-1">
               <Link
-                to="/profile"
+                to="/userprofile"
                 onClick={() => setUserDropdownOpen(false)}
                 className="flex items-center px-4 py-2 text-sm text-stone-700 hover:bg-amber-50/50 hover:text-amber-800 transition-colors"
               >

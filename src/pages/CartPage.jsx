@@ -23,101 +23,52 @@ import {
 import { Link } from "react-router-dom";
 
 const Cart = () => {
-  const [cartItems, setCartItems] = useState([
-    {
-      id: 1,
-      title: "Renaissance Garden",
-      artist: "Maria Castellano",
-      price: 2850,
-      originalPrice: 3200,
-      image: "/images/art-1.jpg",
-      quantity: 1,
-      dimensions: '24" x 32"',
-      medium: "Oil on Canvas",
-      year: "2023",
-      category: "Paintings",
-      inStock: true,
-      estimatedDelivery: "5-7 business days",
-      description: "A breathtaking oil painting capturing the essence of Italian Renaissance gardens.",
-    },
-    {
-      id: 2,
-      title: "Venetian Cartography, 1642",
-      artist: "Historical Collection",
-      price: 4200,
-      image: "/images/art-2.jpg",
-      quantity: 1,
-      dimensions: '18" x 24"',
-      medium: "Hand-colored Engraving",
-      year: "1642",
-      category: "Antique Maps",
-      inStock: true,
-      estimatedDelivery: "3-5 business days",
-      description: "Rare Venetian maritime map showcasing Mediterranean trade routes.",
-    },
-    {
-      id: 3,
-      title: "Art Nouveau Exposition",
-      artist: "Jules Chéret",
-      price: 1850,
-      image: "/images/art-3.jpg",
-      quantity: 2,
-      dimensions: '20" x 30"',
-      medium: "Lithograph",
-      year: "1900",
-      category: "Vintage Posters",
-      inStock: true,
-      estimatedDelivery: "7-10 business days",
-      description: "Original lithographic poster from the 1900 Paris Exposition.",
-    },
-  ]);
-
   const [promoCode, setPromoCode] = useState("");
   const [appliedPromo, setAppliedPromo] = useState(null);
   const [showPromoInput, setShowPromoInput] = useState(false);
   const [savedItems, setSavedItems] = useState(new Set());
   const [showItemDetails, setShowItemDetails] = useState(null);
 
-  // Promo codes
-  const promoCodes = {
-    "ARTLOVER10": { discount: 0.1, type: "percentage", description: "10% off your order" },
-    "WELCOME15": { discount: 0.15, type: "percentage", description: "15% off for new customers" },
-    "FREESHIP": { discount: 50, type: "fixed", description: "Free shipping on orders over $100" },
-  };
-
-  const subtotal = cartItems.reduce((total, item) => total + (item.price * item.quantity), 0);
+  const subtotal = cartItems.reduce(
+    (total, item) => total + item.price * item.quantity,
+    0
+  );
   const savings = cartItems.reduce((total, item) => {
     if (item.originalPrice) {
-      return total + ((item.originalPrice - item.price) * item.quantity);
+      return total + (item.originalPrice - item.price) * item.quantity;
     }
     return total;
   }, 0);
 
-  const promoDiscount = appliedPromo 
-    ? appliedPromo.type === "percentage" 
-      ? subtotal * appliedPromo.discount 
+  const promoDiscount = appliedPromo
+    ? appliedPromo.type === "percentage"
+      ? subtotal * appliedPromo.discount
       : appliedPromo.discount
     : 0;
 
-  const shipping = subtotal > 1000 || (appliedPromo && appliedPromo.description.includes("Free shipping")) ? 0 : 50;
+  const shipping =
+    subtotal > 1000 ||
+    (appliedPromo && appliedPromo.description.includes("Free shipping"))
+      ? 0
+      : 50;
   const tax = (subtotal - promoDiscount) * 0.08; // 8% tax
   const total = subtotal - promoDiscount + shipping + tax;
 
   const updateQuantity = (id, newQuantity) => {
     if (newQuantity < 1) return;
-    setCartItems(prev => 
-      prev.map(item => 
+    setCartItems((prev) =>
+      prev.map((item) =>
         item.id === id ? { ...item, quantity: newQuantity } : item
       )
     );
   };
 
   const removeItem = (id) => {
-    setCartItems(prev => prev.filter(item => item.id !== id));
+    setCartItems((prev) => prev.filter((item) => item.id !== id));
   };
 
   const saveForLater = (item) => {
-    setSavedItems(prev => new Set([...prev, item.id]));
+    setSavedItems((prev) => new Set([...prev, item.id]));
     removeItem(item.id);
   };
 
@@ -177,15 +128,20 @@ const Cart = () => {
           >
             <div className="max-w-md mx-auto">
               <ShoppingBag className="w-24 h-24 text-stone-300 mx-auto mb-8" />
-              <h2 className="font-serif text-3xl text-stone-800 mb-4">Your cart is empty</h2>
+              <h2 className="font-serif text-3xl text-stone-800 mb-4">
+                Your cart is empty
+              </h2>
               <p className="text-stone-600 mb-8 leading-relaxed">
-                Discover our curated collection of masterpieces and add them to your cart.
+                Discover our curated collection of masterpieces and add them to
+                your cart.
               </p>
               <Link
                 to="/shop"
                 className="inline-flex items-center space-x-3 px-8 py-4 bg-amber-600 text-white hover:bg-amber-700 transition-all duration-500 group"
               >
-                <span className="font-light tracking-wider">Explore Collection</span>
+                <span className="font-light tracking-wider">
+                  Explore Collection
+                </span>
                 <ArrowLeft className="w-5 h-5 rotate-180 group-hover:translate-x-1 transition-transform" />
               </Link>
             </div>
@@ -202,7 +158,8 @@ const Cart = () => {
                 className="flex items-center justify-between"
               >
                 <h2 className="font-serif text-2xl text-stone-800">
-                  Shopping Cart ({cartItems.length} {cartItems.length === 1 ? 'item' : 'items'})
+                  Shopping Cart ({cartItems.length}{" "}
+                  {cartItems.length === 1 ? "item" : "items"})
                 </h2>
                 <Link
                   to="/shop"
@@ -248,10 +205,18 @@ const Cart = () => {
                         {/* Item Details */}
                         <div className="flex-1 space-y-4">
                           <div>
-                            <h3 className="font-serif text-xl text-stone-800 mb-2">{item.title}</h3>
-                            <p className="text-stone-600 mb-1">by {item.artist}</p>
-                            <p className="text-sm text-stone-500">{item.medium} • {item.year}</p>
-                            <p className="text-sm text-stone-500">{item.dimensions}</p>
+                            <h3 className="font-serif text-xl text-stone-800 mb-2">
+                              {item.title}
+                            </h3>
+                            <p className="text-stone-600 mb-1">
+                              by {item.artist}
+                            </p>
+                            <p className="text-sm text-stone-500">
+                              {item.medium} • {item.year}
+                            </p>
+                            <p className="text-sm text-stone-500">
+                              {item.dimensions}
+                            </p>
                           </div>
 
                           <div className="flex items-center space-x-2">
@@ -277,7 +242,9 @@ const Cart = () => {
 
                           <div className="flex items-center text-sm text-stone-500">
                             <Truck className="w-4 h-4 mr-2" />
-                            <span>Estimated delivery: {item.estimatedDelivery}</span>
+                            <span>
+                              Estimated delivery: {item.estimatedDelivery}
+                            </span>
                           </div>
                         </div>
 
@@ -296,7 +263,8 @@ const Cart = () => {
                             </div>
                             {item.quantity > 1 && (
                               <p className="text-sm text-stone-600 mt-1">
-                                ${(item.price * item.quantity).toLocaleString()} total
+                                ${(item.price * item.quantity).toLocaleString()}{" "}
+                                total
                               </p>
                             )}
                           </div>
@@ -305,15 +273,21 @@ const Cart = () => {
                           <div className="flex items-center justify-between md:justify-end">
                             <div className="flex items-center space-x-3 border border-stone-200 rounded-lg p-1">
                               <button
-                                onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                                onClick={() =>
+                                  updateQuantity(item.id, item.quantity - 1)
+                                }
                                 className="w-8 h-8 flex items-center justify-center hover:bg-stone-100 rounded transition-colors"
                                 disabled={item.quantity <= 1}
                               >
                                 <Minus className="w-4 h-4" />
                               </button>
-                              <span className="w-8 text-center font-medium">{item.quantity}</span>
+                              <span className="w-8 text-center font-medium">
+                                {item.quantity}
+                              </span>
                               <button
-                                onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                                onClick={() =>
+                                  updateQuantity(item.id, item.quantity + 1)
+                                }
                                 className="w-8 h-8 flex items-center justify-center hover:bg-stone-100 rounded transition-colors"
                               >
                                 <Plus className="w-4 h-4" />
@@ -358,28 +332,40 @@ const Cart = () => {
                       <Shield className="w-8 h-8 text-amber-600" />
                     </div>
                     <div>
-                      <h3 className="font-medium text-stone-800 mb-1">Authenticity Guaranteed</h3>
-                      <p className="text-sm text-stone-600">Certificate of authenticity included</p>
+                      <h3 className="font-medium text-stone-800 mb-1">
+                        Authenticity Guaranteed
+                      </h3>
+                      <p className="text-sm text-stone-600">
+                        Certificate of authenticity included
+                      </p>
                     </div>
                   </div>
-                  
+
                   <div className="flex flex-col items-center space-y-3">
                     <div className="p-4 bg-blue-100 rounded-full">
                       <Truck className="w-8 h-8 text-blue-600" />
                     </div>
                     <div>
-                      <h3 className="font-medium text-stone-800 mb-1">Secure Shipping</h3>
-                      <p className="text-sm text-stone-600">Professional packaging & insurance</p>
+                      <h3 className="font-medium text-stone-800 mb-1">
+                        Secure Shipping
+                      </h3>
+                      <p className="text-sm text-stone-600">
+                        Professional packaging & insurance
+                      </p>
                     </div>
                   </div>
-                  
+
                   <div className="flex flex-col items-center space-y-3">
                     <div className="p-4 bg-green-100 rounded-full">
                       <Gift className="w-8 h-8 text-green-600" />
                     </div>
                     <div>
-                      <h3 className="font-medium text-stone-800 mb-1">30-Day Returns</h3>
-                      <p className="text-sm text-stone-600">Easy returns & exchanges</p>
+                      <h3 className="font-medium text-stone-800 mb-1">
+                        30-Day Returns
+                      </h3>
+                      <p className="text-sm text-stone-600">
+                        Easy returns & exchanges
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -397,7 +383,9 @@ const Cart = () => {
                 <div className="bg-white rounded-lg border border-stone-100 shadow-sm overflow-hidden">
                   {/* Header */}
                   <div className="p-6 border-b border-stone-100 bg-gradient-to-r from-stone-50 to-amber-50/30">
-                    <h3 className="font-serif text-xl text-stone-800">Order Summary</h3>
+                    <h3 className="font-serif text-xl text-stone-800">
+                      Order Summary
+                    </h3>
                   </div>
 
                   <div className="p-6 space-y-6">
@@ -445,7 +433,9 @@ const Cart = () => {
                         <div className="flex items-center justify-between p-3 bg-green-50 border border-green-200 rounded-lg">
                           <div className="flex items-center space-x-2">
                             <CheckCircle className="w-4 h-4 text-green-600" />
-                            <span className="text-sm text-green-800">{appliedPromo.description}</span>
+                            <span className="text-sm text-green-800">
+                              {appliedPromo.description}
+                            </span>
                           </div>
                           <button
                             onClick={removePromoCode}
@@ -460,8 +450,12 @@ const Cart = () => {
                     {/* Price Breakdown */}
                     <div className="space-y-3 text-sm">
                       <div className="flex items-center justify-between">
-                        <span className="text-stone-600">Subtotal ({cartItems.length} items)</span>
-                        <span className="text-stone-800">${subtotal.toLocaleString()}</span>
+                        <span className="text-stone-600">
+                          Subtotal ({cartItems.length} items)
+                        </span>
+                        <span className="text-stone-800">
+                          ${subtotal.toLocaleString()}
+                        </span>
                       </div>
 
                       {savings > 0 && (
@@ -482,7 +476,10 @@ const Cart = () => {
                         <div className="flex items-center space-x-1">
                           <span className="text-stone-600">Shipping</span>
                           {subtotal > 1000 && (
-                            <Info className="w-3 h-3 text-stone-400" title="Free shipping on orders over $1000" />
+                            <Info
+                              className="w-3 h-3 text-stone-400"
+                              title="Free shipping on orders over $1000"
+                            />
                           )}
                         </div>
                         <span className="text-stone-800">
@@ -492,13 +489,19 @@ const Cart = () => {
 
                       <div className="flex items-center justify-between">
                         <span className="text-stone-600">Tax</span>
-                        <span className="text-stone-800">${tax.toFixed(2)}</span>
+                        <span className="text-stone-800">
+                          ${tax.toFixed(2)}
+                        </span>
                       </div>
 
                       <div className="pt-3 border-t border-stone-200">
                         <div className="flex items-center justify-between">
-                          <span className="font-serif text-lg text-stone-800">Total</span>
-                          <span className="font-serif text-2xl text-stone-800">${total.toFixed(2)}</span>
+                          <span className="font-serif text-lg text-stone-800">
+                            Total
+                          </span>
+                          <span className="font-serif text-2xl text-stone-800">
+                            ${total.toFixed(2)}
+                          </span>
                         </div>
                       </div>
                     </div>
@@ -506,7 +509,9 @@ const Cart = () => {
                     {/* Checkout Button */}
                     <button className="w-full bg-amber-600 text-white py-4 rounded-lg hover:bg-amber-700 transition-all duration-500 flex items-center justify-center space-x-3 group">
                       <Lock className="w-5 h-5" />
-                      <span className="font-light tracking-wider">Secure Checkout</span>
+                      <span className="font-light tracking-wider">
+                        Secure Checkout
+                      </span>
                     </button>
 
                     {/* Payment Methods */}
@@ -524,9 +529,12 @@ const Cart = () => {
                     <div className="flex items-start space-x-3 p-4 bg-stone-50 rounded-lg">
                       <Shield className="w-5 h-5 text-stone-600 mt-0.5" />
                       <div>
-                        <p className="text-sm text-stone-700 font-medium mb-1">Secure Transaction</p>
+                        <p className="text-sm text-stone-700 font-medium mb-1">
+                          Secure Transaction
+                        </p>
                         <p className="text-xs text-stone-600 leading-relaxed">
-                          Your payment information is encrypted and secure. We never store your credit card details.
+                          Your payment information is encrypted and secure. We
+                          never store your credit card details.
                         </p>
                       </div>
                     </div>
@@ -556,14 +564,18 @@ const Cart = () => {
               onClick={(e) => e.stopPropagation()}
             >
               {(() => {
-                const item = cartItems.find(item => item.id === showItemDetails);
+                const item = cartItems.find(
+                  (item) => item.id === showItemDetails
+                );
                 if (!item) return null;
-                
+
                 return (
                   <div>
                     <div className="p-6 border-b border-stone-100">
                       <div className="flex items-center justify-between">
-                        <h3 className="font-serif text-2xl text-stone-800">{item.title}</h3>
+                        <h3 className="font-serif text-2xl text-stone-800">
+                          {item.title}
+                        </h3>
                         <button
                           onClick={() => setShowItemDetails(null)}
                           className="p-2 hover:bg-stone-100 rounded-lg transition-colors"
@@ -572,7 +584,7 @@ const Cart = () => {
                         </button>
                       </div>
                     </div>
-                    
+
                     <div className="p-6">
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                         <div>
@@ -582,36 +594,54 @@ const Cart = () => {
                             className="w-full h-96 object-cover rounded-lg"
                           />
                         </div>
-                        
+
                         <div className="space-y-6">
                           <div>
-                            <h4 className="font-serif text-xl text-stone-800 mb-2">{item.title}</h4>
-                            <p className="text-stone-600 mb-4">by {item.artist}</p>
-                            <p className="text-stone-600 leading-relaxed">{item.description}</p>
+                            <h4 className="font-serif text-xl text-stone-800 mb-2">
+                              {item.title}
+                            </h4>
+                            <p className="text-stone-600 mb-4">
+                              by {item.artist}
+                            </p>
+                            <p className="text-stone-600 leading-relaxed">
+                              {item.description}
+                            </p>
                           </div>
-                          
+
                           <div className="space-y-3">
                             <div className="flex justify-between">
                               <span className="text-stone-600">Medium:</span>
-                              <span className="text-stone-800">{item.medium}</span>
+                              <span className="text-stone-800">
+                                {item.medium}
+                              </span>
                             </div>
                             <div className="flex justify-between">
-                              <span className="text-stone-600">Dimensions:</span>
-                              <span className="text-stone-800">{item.dimensions}</span>
+                              <span className="text-stone-600">
+                                Dimensions:
+                              </span>
+                              <span className="text-stone-800">
+                                {item.dimensions}
+                              </span>
                             </div>
                             <div className="flex justify-between">
                               <span className="text-stone-600">Year:</span>
-                              <span className="text-stone-800">{item.year}</span>
+                              <span className="text-stone-800">
+                                {item.year}
+                              </span>
                             </div>
                             <div className="flex justify-between">
                               <span className="text-stone-600">Category:</span>
-                              <span className="text-stone-800">{item.category}</span>
+                              <span className="text-stone-800">
+                                {item.category}
+                              </span>
                             </div>
                           </div>
-                          
+
                           <div className="pt-6 border-t border-stone-200">
                             <div className="flex items-center justify-between">
-                              <span className="font-serif text-xl text-stone-800">Price:</span>
+                              <span className="font-serif text-xl text-stone-800">
+                                Price:
+                              </span>
                               <div className="text-right">
                                 <span className="font-serif text-2xl text-stone-800">
                                   ${item.price.toLocaleString()}

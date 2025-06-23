@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { useAuth } from "../context/authContext";
 
 const Login = () => {
-  const navigate = useNavigate(); // 👈 useNavigate hook
+  const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -19,22 +19,26 @@ const Login = () => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
         },
         body: JSON.stringify({ email, password }),
       });
 
       const data = await res.json();
       if (!res.ok) throw new Error(data.message);
-      login(data.token);
-      // 👇 Save token to localStorage or sessionStorage
-      sessionStorage.setItem("token", data.token); // or sessionStorage.setItem(...)
 
-      // Optionally store user info
+      // Store token & user info
+      login(data.token);
+      sessionStorage.setItem("token", data.token);
       localStorage.setItem("user", JSON.stringify(data.user));
 
       console.log("Login successful:", data);
-      // navigate("/dashboard"); or store token
+
+      // 🚀 Navigate based on role
+      if (data.user.role === "admin") {
+        navigate("/admin/dashboard");
+      } else {
+        navigate("/");
+      }
     } catch (err) {
       setError(err.message || "Login failed");
     }
@@ -90,7 +94,6 @@ const Login = () => {
           </div>
           <button
             type="submit"
-            onClick={() => navigate("/")}
             className="w-full bg-white text-black hover:bg-black hover:text-white font-semibold py-2 rounded-lg transition duration-300 shadow-md"
           >
             Log In
@@ -100,7 +103,7 @@ const Login = () => {
         <p className="text-center text-white/80 text-sm mt-4">
           Not a user?{" "}
           <button
-            onClick={() => navigate("/signup")} // 👈 Navigate to /signup route
+            onClick={() => navigate("/signup")}
             className="text-white underline hover:text-gray-300 transition"
           >
             Register here
