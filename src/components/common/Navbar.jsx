@@ -1,20 +1,27 @@
 // components/Navbar.jsx
-import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import React, {
+  useState,
+  useEffect,
+  useRef,
+  useCallback,
+  useMemo,
+} from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import UserProfileDropdown from "./userProfileDropdown";
 import CategoryDropdown from "./categoryDropdown";
 import SearchComponent from "./SearchComponent";
+import { useAuth } from "../../context/authContext";
 
 // Constants
 const NAVIGATION_ITEMS = [
   { name: "Home", path: "/" },
-  { name: "Shop", path: "/shop" }
+  { name: "Shop", path: "/shop" },
 ];
 
 const SECONDARY_NAV_ITEMS = [
   { name: "About", path: "/about" },
-  { name: "Contact", path: "/contact" }
+  { name: "Contact", path: "/contact" },
 ];
 
 const MOBILE_NAV_ITEMS = ["Home", "Shop", "About", "Contact"];
@@ -134,7 +141,7 @@ const LogoutIcon = () => (
 // Badge component for counts
 const CountBadge = ({ count }) => {
   if (count <= 0) return null;
-  
+
   return (
     <span className="absolute -top-2 -right-2 bg-amber-600 text-white text-xs font-medium rounded-full w-5 h-5 flex items-center justify-center">
       {count > 9 ? "9+" : count}
@@ -143,7 +150,13 @@ const CountBadge = ({ count }) => {
 };
 
 // Action button component
-const ActionButton = ({ onClick, icon: Icon, count, ariaLabel, className = "" }) => (
+const ActionButton = ({
+  onClick,
+  icon: Icon,
+  count,
+  ariaLabel,
+  className = "",
+}) => (
   <button
     onClick={onClick}
     className={`relative flex items-center justify-center text-stone-700 hover:text-amber-700 transition-colors ${className}`}
@@ -185,14 +198,17 @@ const Navbar = () => {
     userDropdownOpen: false,
   });
 
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  
+  const { isLoggedIn, logout } = useAuth();
+
   // Mock counts - in real app, these would come from context/props
-  const counts = useMemo(() => ({
-    cart: 3,
-    notification: 2,
-    wishlist: 5,
-  }), []);
+  const counts = useMemo(
+    () => ({
+      cart: 3,
+      notification: 2,
+      wishlist: 5,
+    }),
+    []
+  );
 
   const location = useLocation();
   const navigate = useNavigate();
@@ -200,21 +216,23 @@ const Navbar = () => {
   const userDropdownRef = useRef(null);
 
   // Memoized header classes
-  const headerClasses = useMemo(() => 
-    `fixed top-0 left-0 w-full z-50 transition-all duration-700 ease-out ${
-      state.scrolled
-        ? "bg-white/95 backdrop-blur-md shadow-lg border-b border-stone-200/60"
-        : "bg-white/70 backdrop-blur-sm"
-    }`, [state.scrolled]
+  const headerClasses = useMemo(
+    () =>
+      `fixed top-0 left-0 w-full z-50 transition-all duration-700 ease-out ${
+        state.scrolled
+          ? "bg-white/95 backdrop-blur-md shadow-lg border-b border-stone-200/60"
+          : "bg-white/70 backdrop-blur-sm"
+      }`,
+    [state.scrolled]
   );
 
   // Event handlers
   const handleScroll = useCallback(() => {
-    setState(prev => ({ ...prev, scrolled: window.scrollY > 50 }));
+    setState((prev) => ({ ...prev, scrolled: window.scrollY > 50 }));
   }, []);
 
   const resetAllStates = useCallback(() => {
-    setState(prev => ({
+    setState((prev) => ({
       ...prev,
       isOpen: false,
       categoryDropdownOpen: false,
@@ -223,96 +241,121 @@ const Navbar = () => {
       mobileExpandedCategory: null,
       userDropdownOpen: false,
     }));
-    
+
     // Reset search state
     window.resetSearchState?.();
   }, []);
 
   const updateState = useCallback((updates) => {
-    setState(prev => ({ ...prev, ...updates }));
+    setState((prev) => ({ ...prev, ...updates }));
   }, []);
 
-  const handleCategoryClick = useCallback((categorySlug) => {
-    navigate(`/shop?category=${categorySlug}`);
-    updateState({
-      categoryDropdownOpen: false,
-      mobileCategoryDropdownOpen: false,
-      expandedCategory: null,
-      mobileExpandedCategory: null,
-    });
-  }, [navigate, updateState]);
-
-  const handleSubcategoryClick = useCallback((categorySlug, subcategory) => {
-    navigate(`/shop?category=${categorySlug}&subcategory=${subcategory.toLowerCase().replace(" ", "-")}`);
-    updateState({
-      categoryDropdownOpen: false,
-      mobileCategoryDropdownOpen: false,
-      expandedCategory: null,
-      mobileExpandedCategory: null,
-    });
-  }, [navigate, updateState]);
-
-  const handleCategoryExpand = useCallback((categorySlug, e) => {
-    e.stopPropagation();
-    updateState({
-      expandedCategory: state.expandedCategory === categorySlug ? null : categorySlug
-    });
-  }, [state.expandedCategory, updateState]);
-
-  const handleMobileCategoryExpand = useCallback((categorySlug) => {
-    updateState({
-      mobileExpandedCategory: state.mobileExpandedCategory === categorySlug ? null : categorySlug
-    });
-  }, [state.mobileExpandedCategory, updateState]);
-
-  const handleLogout = useCallback(() => {
-    sessionStorage.removeItem("token");
-    localStorage.removeItem("user");
-    setIsLoggedIn(false);
-    updateState({ userDropdownOpen: false });
-    navigate("/");
-  }, [navigate, updateState]);
-
-  const handleClickOutside = useCallback((e) => {
-    if (
-      state.categoryDropdownOpen &&
-      categoryDropdownRef.current &&
-      !categoryDropdownRef.current.contains(e.target)
-    ) {
-      updateState({ categoryDropdownOpen: false, expandedCategory: null });
-    }
-
-    if (
-      state.userDropdownOpen &&
-      userDropdownRef.current &&
-      !userDropdownRef.current.contains(e.target)
-    ) {
-      updateState({ userDropdownOpen: false });
-    }
-  }, [state.categoryDropdownOpen, state.userDropdownOpen, updateState]);
-
-  const handleKeyDown = useCallback((e) => {
-    if (e.key === "Escape") {
+  const handleCategoryClick = useCallback(
+    (categorySlug) => {
+      navigate(`/shop?category=${categorySlug}`);
       updateState({
         categoryDropdownOpen: false,
         mobileCategoryDropdownOpen: false,
         expandedCategory: null,
         mobileExpandedCategory: null,
-        userDropdownOpen: false,
       });
-    }
-  }, [updateState]);
+    },
+    [navigate, updateState]
+  );
+
+  const handleSubcategoryClick = useCallback(
+    (categorySlug, subcategory) => {
+      navigate(
+        `/shop?category=${categorySlug}&subcategory=${subcategory
+          .toLowerCase()
+          .replace(" ", "-")}`
+      );
+      updateState({
+        categoryDropdownOpen: false,
+        mobileCategoryDropdownOpen: false,
+        expandedCategory: null,
+        mobileExpandedCategory: null,
+      });
+    },
+    [navigate, updateState]
+  );
+
+  const handleCategoryExpand = useCallback(
+    (categorySlug, e) => {
+      e.stopPropagation();
+      updateState({
+        expandedCategory:
+          state.expandedCategory === categorySlug ? null : categorySlug,
+      });
+    },
+    [state.expandedCategory, updateState]
+  );
+
+  const handleMobileCategoryExpand = useCallback(
+    (categorySlug) => {
+      updateState({
+        mobileExpandedCategory:
+          state.mobileExpandedCategory === categorySlug ? null : categorySlug,
+      });
+    },
+    [state.mobileExpandedCategory, updateState]
+  );
+
+  const handleLogout = useCallback(() => {
+    logout(); // from AuthContext
+    updateState({ userDropdownOpen: false });
+    navigate("/");
+  }, [logout, navigate, updateState]);
+
+  const handleClickOutside = useCallback(
+    (e) => {
+      if (
+        state.categoryDropdownOpen &&
+        categoryDropdownRef.current &&
+        !categoryDropdownRef.current.contains(e.target)
+      ) {
+        updateState({ categoryDropdownOpen: false, expandedCategory: null });
+      }
+
+      if (
+        state.userDropdownOpen &&
+        userDropdownRef.current &&
+        !userDropdownRef.current.contains(e.target)
+      ) {
+        updateState({ userDropdownOpen: false });
+      }
+    },
+    [state.categoryDropdownOpen, state.userDropdownOpen, updateState]
+  );
+
+  const handleKeyDown = useCallback(
+    (e) => {
+      if (e.key === "Escape") {
+        updateState({
+          categoryDropdownOpen: false,
+          mobileCategoryDropdownOpen: false,
+          expandedCategory: null,
+          mobileExpandedCategory: null,
+          userDropdownOpen: false,
+        });
+      }
+    },
+    [updateState]
+  );
 
   const toggleMobileMenu = useCallback(() => {
     updateState({ isOpen: !state.isOpen });
   }, [state.isOpen, updateState]);
 
   // Navigation handlers
-  const navigationHandlers = useMemo(() => ({
-    notifications: () => navigate("/notifications"),
-    wishlist: () => navigate("/wishlist"),
-    cart: () => navigate("/cart"),
-  }), [navigate]);
+  const navigationHandlers = useMemo(
+    () => ({
+      notifications: () => navigate("/notifications"),
+      wishlist: () => navigate("/wishlist"),
+      cart: () => navigate("/cart"),
+    }),
+    [navigate]
+  );
 
   // Effects
   useEffect(() => {
@@ -323,11 +366,6 @@ const Navbar = () => {
   useEffect(() => {
     resetAllStates();
   }, [location, resetAllStates]);
-
-  useEffect(() => {
-    const token = sessionStorage.getItem("token");
-    setIsLoggedIn(!!token);
-  }, [location]);
 
   useEffect(() => {
     document.addEventListener("mousedown", handleClickOutside);
@@ -393,14 +431,20 @@ const Navbar = () => {
         {/* Desktop Navigation */}
         <nav className="hidden md:flex items-center space-x-8">
           {NAVIGATION_ITEMS.map((item) => (
-            <NavLink key={item.name} item={item} currentPath={location.pathname} />
+            <NavLink
+              key={item.name}
+              item={item}
+              currentPath={location.pathname}
+            />
           ))}
 
           <CategoryDropdown
             mode="desktop"
             categoryDropdownRef={categoryDropdownRef}
             categoryDropdownOpen={state.categoryDropdownOpen}
-            setCategoryDropdownOpen={(open) => updateState({ categoryDropdownOpen: open })}
+            setCategoryDropdownOpen={(open) =>
+              updateState({ categoryDropdownOpen: open })
+            }
             expandedCategory={state.expandedCategory}
             handleCategoryClick={handleCategoryClick}
             handleCategoryExpand={handleCategoryExpand}
@@ -408,15 +452,21 @@ const Navbar = () => {
           />
 
           {SECONDARY_NAV_ITEMS.map((item) => (
-            <NavLink key={item.name} item={item} currentPath={location.pathname} />
+            <NavLink
+              key={item.name}
+              item={item}
+              currentPath={location.pathname}
+            />
           ))}
         </nav>
 
         {/* Right Actions */}
         <div className="flex items-center space-x-4">
-          <SearchComponent mode="desktop" />
+          <div className="hidden md:block">
+            <SearchComponent mode="desktop" />
+          </div>
           {isLoggedIn ? renderUserActions() : renderGuestActions()}
-          
+
           {/* Mobile Menu Toggle */}
           <button
             className="md:hidden flex items-center justify-center focus:outline-none text-stone-700"
@@ -456,7 +506,9 @@ const Navbar = () => {
                 <CategoryDropdown
                   mode="mobile"
                   mobileCategoryDropdownOpen={state.mobileCategoryDropdownOpen}
-                  setMobileCategoryDropdownOpen={(open) => updateState({ mobileCategoryDropdownOpen: open })}
+                  setMobileCategoryDropdownOpen={(open) =>
+                    updateState({ mobileCategoryDropdownOpen: open })
+                  }
                   mobileExpandedCategory={state.mobileExpandedCategory}
                   handleCategoryClick={handleCategoryClick}
                   handleMobileCategoryExpand={handleMobileCategoryExpand}

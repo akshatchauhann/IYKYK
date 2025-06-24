@@ -55,14 +55,14 @@ export default function LoginForm() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
         },
         body: JSON.stringify({ email, password }),
       });
 
       const data = await res.json();
       if (!res.ok) throw new Error(data.message);
-      
+
+      // Store token & user info
       login(data.token);
       sessionStorage.setItem("token", data.token);
       localStorage.setItem("user", JSON.stringify(data.user));
