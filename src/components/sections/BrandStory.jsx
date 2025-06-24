@@ -3,6 +3,66 @@ import React, { useEffect, useRef, useState, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 
+const HandWrittenTitle = ({
+    title = "Hand Written",
+}) => {
+    const draw = {
+        hidden: { pathLength: 0, opacity: 0 },
+        visible: {
+            pathLength: 1,
+            opacity: 1,
+            transition: {
+                pathLength: { duration: 2.5, ease: [0.43, 0.13, 0.23, 0.96] },
+                opacity: { duration: 0.5 },
+            },
+        },
+    };
+    
+    return (
+        <div className="relative w-full max-w-48 mx-auto py-2">
+            <div className="absolute inset-0">
+                <motion.svg
+                    width="100%"
+                    height="70"
+                    viewBox="0 0 1200 420"
+                    initial="hidden"
+                    whileInView="visible"
+                    viewport={{ once: false, amount: 0.3 }}
+                    className="w-full h-full"
+                >
+                    <title>Swipe Instructions</title>
+                    <motion.path
+                        d="M 900 70 
+                           C 1150 200, 1000 320, 600 350
+                           C 250 350, 100 320, 100 200
+                           C 100 80, 300 50, 600 50
+                           C 800 50, 900 120, 900 120"
+                        fill="none"
+                        strokeWidth="8"
+                        stroke="currentColor"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        variants={draw}
+                        className="text-amber-600 opacity-60"
+                    />
+                </motion.svg>
+            </div>
+            <div className="relative text-center z-10 flex flex-col items-center justify-center h-16 -ml-4">
+                <motion.div
+                    className="text-xs md:text-sm text-stone-700 tracking-wide grape-nuts-regular"
+                    initial={{ opacity: 0, y: 15 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: false, amount: 0.3 }}
+                    transition={{ delay: 0.5, duration: 0.8 }}
+                >
+                    <div>Swipe</div>
+                    <div>Left or Right</div>
+                </motion.div>
+            </div>
+        </div>
+    );
+};
+
 const ImageSwiper = ({
   images,
   cardWidth = 256,  // 16rem = 256px
@@ -185,7 +245,7 @@ const ImageSwiper = ({
     >
       {cardOrder.map((originalIndex, displayIndex) => (
         <article
-          key={`${imageList[originalIndex]}-${originalIndex}`}
+          key={`image-${originalIndex}-${displayIndex}`}
           className="image-card absolute cursor-grab active:cursor-grabbing
                      place-self-center border border-slate-400 rounded-xl
                      shadow-md overflow-hidden will-change-transform"
@@ -225,6 +285,11 @@ const BrandStory = () => {
             transition={{ duration: 1 }}
           >
             <div className="relative">
+              {/* Added HandWritten Title above ImageSwiper */}
+              <HandWrittenTitle 
+                title="Swipe Left or Right"
+              />
+              
               <motion.div
                 initial={{ scale: 0.9, opacity: 0 }}
                 whileInView={{ scale: 1, opacity: 1 }}

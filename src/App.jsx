@@ -1,7 +1,8 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, useLocation } from "react-router-dom";
 import Navbar from "./components/common/Navbar";
 import CustomCursor from "./components/animations/CustomCursor";
 import ScrollToTop from "./components/common/ScrollToTop";
+import FloatingCircularText from "./components/common/FloatingCircularText";
 import Home from "./pages/Home";
 import Footer from "./components/common/Footer";
 import Shop from "./pages/Shoppage";
@@ -26,6 +27,24 @@ import AdminSignup from "./pages/Admin/AdminSignup";
 import AdminLogin from "./pages/Admin/AdminLogin";
 import AdminDashboard from "./pages/Admin/AdminDashboard";
 
+// Component to conditionally show floating text
+const ConditionalFloatingText = () => {
+  const location = useLocation();
+  
+  // Define routes where you want to hide the floating text
+  const hideFloatingTextRoutes = [
+    // Add any specific routes where you don't want floating text
+    // '/contact', '/about', etc.
+  ];
+  
+  // Hide floating text on admin routes and specified routes
+  const shouldHideFloatingText = 
+    location.pathname.startsWith('/admin') || 
+    hideFloatingTextRoutes.includes(location.pathname);
+  
+  return shouldHideFloatingText ? null : <FloatingCircularText />;
+};
+
 // Admin Route Wrapper - only shows content without main navbar/footer
 const AdminLayout = ({ children }) => (
   <div className="relative">
@@ -40,6 +59,7 @@ const MainLayout = ({ children }) => (
   <div className="relative">
     <CustomCursor />
     <ScrollToTop />
+    <ConditionalFloatingText />
     <Navbar />
     {children}
     <Footer />

@@ -2,14 +2,44 @@ import { useEffect, useState } from "react";
 
 const CustomCursor = () => {
   const [position, setPosition] = useState({ x: 0, y: 0 });
+  const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
-    const move = (e) => {
-      setPosition({ x: e.clientX, y: e.clientY });
+    // Check if device is mobile/touch device
+    const checkIsMobile = () => {
+      return (
+        'ontouchstart' in window ||
+        navigator.maxTouchPoints > 0 ||
+        window.innerWidth < 768
+      );
     };
-    window.addEventListener("mousemove", move);
-    return () => window.removeEventListener("mousemove", move);
+
+    setIsMobile(checkIsMobile());
+
+    // Listen for window resize to handle orientation changes
+    const handleResize = () => {
+      setIsMobile(checkIsMobile());
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
   }, []);
+
+  useEffect(() => {
+    // Only add mousemove listener if not mobile
+    if (!isMobile) {
+      const move = (e) => {
+        setPosition({ x: e.clientX, y: e.clientY });
+      };
+      window.addEventListener("mousemove", move);
+      return () => window.removeEventListener("mousemove", move);
+    }
+  }, [isMobile]);
+
+  // Don't render cursor on mobile devices
+  if (isMobile) {
+    return null;
+  }
 
   return (
     <div

@@ -12,6 +12,8 @@ module.exports = {
         cormorant: ["Cormorant Garamond", "serif"],
         montserrat: ["Montserrat", "sans-serif"],
         playfair: ['"Playfair Display"', "serif"],
+        
+        
       },
       colors: {
         cream: "#fdfbf9",

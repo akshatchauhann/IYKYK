@@ -155,7 +155,7 @@ const About = () => {
             >
               <div className="aspect-[4/5] overflow-hidden">
                 <motion.img
-                  src="/images/about-hero.jpg"
+                  src="/images/About_img.jpg"
                   alt="Kalaswati Gallery"
                   className="w-full h-full object-cover"
                   initial={{ filter: "grayscale(100%)" }}

@@ -74,7 +74,7 @@ const Footer = () => {
 
   return (
     <motion.footer 
-      className="bg-gray-100 text-gray-700 pt-16 pb-8 relative overflow-hidden"
+      className="bg-gray-100 text-gray-700 pt-16 pb-8 relative overflow-hidden z-50"
       initial="hidden"
       whileInView="visible"
       viewport={{ once: false, amount: 0.2 }}
