@@ -1,37 +1,100 @@
-const Admin = require("../../models/adminModel");
+const User = require("../../models/userModel");
+const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const otpStore = require("../../utils/otpStore");
 
-// Generate JWT
-const generateToken = (id) =>
-  jwt.sign({ id }, process.env.JWT_SECRET, {
-    expiresIn: "30d",
-  });
+// Allowed admin roles
+const allowedRoles = ["admin", "superadmin"];
 
-// @desc Login admin
-const loginAdmin = async (req, res) => {
-  const { email, password } = req.body;
+/**
+ * Register Admin - with OTP and role
+ */
+exports.registerAdmin = async (req, res) => {
+  try {
+    const { email, otp, name, password, role } = req.body;
 
-  const admin = await Admin.findOne({ email });
-  if (!admin || !(await admin.matchPassword(password))) {
-    return res.status(401).json({ message: "Invalid credentials" });
+    // Check if role is valid for admin
+    if (!allowedRoles.includes(role)) {
+      return res.status(400).json({ message: "Invalid admin role" });
+    }
+
+    // OTP verification
+    const stored = otpStore.get(email);
+    if (!stored || stored.otp !== otp) {
+      return res.status(403).json({ message: "Invalid or expired OTP" });
+    }
+
+    // Check if admin already exists
+    const existingUser = await User.findOne({ email });
+    if (existingUser) {
+      return res.status(409).json({ message: "Admin already registered" });
+    }
+
+    // Create new admin user
+    const hashedPassword = await bcrypt.hash(password, 10);
+    const newAdmin = new User({
+      name,
+      email,
+      password: hashedPassword,
+      role,
+    });
+
+    await newAdmin.save();
+
+    // Create JWT
+    const token = jwt.sign(
+      { userId: newAdmin._id, role: newAdmin.role },
+      process.env.JWT_SECRET,
+      { expiresIn: "7d" }
+    );
+
+    return res.status(201).json({
+      message: "Admin registered successfully",
+      user: { name: newAdmin.name, email: newAdmin.email, role: newAdmin.role },
+      token,
+    });
+  } catch (err) {
+    console.error("Admin registration error:", err);
+    res.status(500).json({ message: "Server error during registration" });
   }
-
-  res.json({
-    _id: admin._id,
-    name: admin.name,
-    email: admin.email,
-    token: generateToken(admin._id),
-  });
 };
 
-// @desc Get admin profile
-const getAdminProfile = async (req, res) => {
-  const admin = await Admin.findById(req.admin._id).select("-password");
-  if (!admin) return res.status(404).json({ message: "Admin not found" });
-  res.json(admin);
-};
+/**
+ * Login Admin
+ */
+exports.loginAdmin = async (req, res) => {
+  try {
+    const { email, password, role } = req.body;
 
-module.exports = {
-  loginAdmin,
-  getAdminProfile,
+    const user = await User.findOne({ email });
+    if (!user || !allowedRoles.includes(user.role)) {
+      return res.status(401).json({ message: "Invalid admin credentials" });
+    }
+
+    if (user.role !== role) {
+      return res
+        .status(403)
+        .json({ message: `Role mismatch. Found: ${user.role}` });
+    }
+
+    const isMatch = await bcrypt.compare(password, user.password);
+    if (!isMatch) {
+      return res.status(401).json({ message: "Invalid password" });
+    }
+
+    const token = jwt.sign(
+      { userId: user._id, role: user.role },
+      process.env.JWT_SECRET,
+      { expiresIn: "7d" }
+    );
+
+    res.json({
+      message: "Admin login successful",
+      user: { name: user.name, email: user.email, role: user.role },
+      token,
+    });
+  } catch (err) {
+    console.error("Admin login error:", err);
+    res.status(500).json({ message: "Server error during login" });
+  }
 };

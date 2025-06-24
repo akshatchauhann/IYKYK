@@ -7,7 +7,6 @@ const {
   updateProduct,
   createProduct,
   createProductReview,
-  getTopProducts,
 } = require("../controller/productController");
 const { authMiddleware } = require("../middleware/authMiddleware");
 const { adminMiddleware } = require("../middleware/adminMiddleware");

@@ -1,9 +1,7 @@
 const User = require("../models/userModel");
 const jwt = require("jsonwebtoken");
 const { sendOtpEmail } = require("../services/notificationService");
-
-// 🧠 In-memory OTP store (replace with Redis or Mongo for production)
-const otpStore = new Map();
+const otpStore = require("../utils/otpStore"); // ✅ Importing the reusable store
 
 // 🔐 JWT Token Generator
 const generateToken = (user) => {
@@ -26,7 +24,7 @@ exports.sendOtp = async (req, res) => {
     }
 
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
-    otpStore.set(email, { otp, expiresAt: Date.now() + 10 * 60 * 1000 }); // 10 minutes
+    otpStore.set(email, otp); // ✅ use otpStore utility
 
     const result = await sendOtpEmail(email, otp);
     if (!result.success) {
@@ -46,8 +44,8 @@ exports.verifyOtpAndRegister = async (req, res) => {
   try {
     const { email, otp, name, password } = req.body;
 
-    const stored = otpStore.get(email);
-    if (!stored || stored.otp !== otp || stored.expiresAt < Date.now()) {
+    const isValid = otpStore.isValid(email, otp); // ✅ use utility function
+    if (!isValid) {
       return res.status(400).json({ message: "Invalid or expired OTP" });
     }
 
@@ -61,18 +59,20 @@ exports.verifyOtpAndRegister = async (req, res) => {
     const user = new User({ email, name, password, addresses: [] });
     await user.save();
 
-    otpStore.delete(email); // 🧹 clear used OTP
+    otpStore.remove(email); // ✅ clean up
 
     const token = generateToken(user);
+
     const io = req.app.get("io"); // Access Socket.io instance
     const socketId = require("../services/connectedUsers").getSocketId(
       user._id
-    ); // custom helper
+    );
     if (socketId) {
       io.to(socketId).emit("receive-notification", {
         message: `Hi ${user.name}, your registration is successful 🎉`,
       });
     }
+
     res.status(201).json({
       message: "User registered successfully",
       token,

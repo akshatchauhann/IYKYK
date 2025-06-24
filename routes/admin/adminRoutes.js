@@ -1,15 +1,11 @@
 const express = require("express");
+const router = express.Router();
 const {
+  registerAdmin,
   loginAdmin,
-  getAdminProfile,
 } = require("../../controller/admin/adminController");
 
-const { protectAdmin } = require("../../middleware/adminMiddleware");
-
-const router = express.Router();
-
+router.post("/register", registerAdmin);
 router.post("/login", loginAdmin);
-
-router.get("/profile", protectAdmin, getAdminProfile);
 
 module.exports = router;
