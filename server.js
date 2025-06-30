@@ -2,56 +2,79 @@ require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 const morgan = require("morgan");
+const cookieParser = require("cookie-parser");
 const http = require("http");
 const rateLimit = require("express-rate-limit");
+
 const connectDB = require("./connection/mongodb");
 const initSocket = require("./services/socketService");
 const adminSocketService = require("./services/adminSocketService");
 
+// 🚀 Connect to DB
 connectDB();
+
+// 🔥 App initialization
 const app = express();
 
+// 🔐 Rate Limiting
 app.use(
-  cors({
-    origin: process.env.CLIENT_URL || "*",
-    methods: ["GET", "POST", "PUT", "DELETE"],
-    credentials: true,
+  rateLimit({
+    windowMs: 15 * 60 * 1000, // 15 mins
+    max: 100, // limit each IP to 100 requests per windowMs
+    standardHeaders: true,
+    legacyHeaders: false,
   })
 );
 
+// 🌐 CORS setup
+app.use(
+  cors({
+    origin: process.env.CLIENT_URL || "http://localhost:3000",
+    methods: ["GET", "POST", "PUT", "DELETE"],
+    credentials: true, // 🔥 Allow cookies to be sent
+  })
+);
+
+// 🍪 Cookie parser (required for reading JWT from cookies)
+app.use(cookieParser());
+
+// 🧠 Other Middlewares
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(morgan("dev"));
+
+// 🔌 Create HTTP server & Socket.IO
 const server = http.createServer(app);
+
 const io = require("socket.io")(server, {
   cors: {
-    origin: process.env.CLIENT_URL || "*",
+    origin: process.env.CLIENT_URL || "http://localhost:3000",
     methods: ["GET", "POST"],
     credentials: true,
   },
 });
 
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-app.use(morgan("dev"));
-app.use(rateLimit({ windowMs: 15 * 60 * 1000, max: 100 }));
+// 🔥 Initialize sockets
+initSocket(io);
+const { notifyAdmins } = adminSocketService(io);
 
-// Routes
+// 💼 Attach socket services to app
+app.set("io", io);
+app.set("notifyAdmins", notifyAdmins);
+
+// ✅ Routes
 app.use("/users", require("./routes/userRoutes"));
 app.use("/admin", require("./routes/admin/adminRoutes"));
 app.use("/addresses", require("./routes/addressRoutes"));
 app.use("/cart", require("./routes/cartRoutes"));
-// app.use("/orders", require("./routes/orderRoutes"));
+// app.use("/orders", require("./routes/orderRoutes")); // Uncomment when ready
 
-// Sockets
-initSocket(io);
-const { notifyAdmins } = adminSocketService(io);
-app.set("notifyAdmins", notifyAdmins);
-app.set("io", io);
-
-// Default route
+// ✅ Default route
 app.get("/", (req, res) => {
-  res.send("Kalaswati backend is running!");
+  res.send("🚀 Kalaswati backend is running!");
 });
 
-// Global error handler
+// 🔥 Global error handler
 app.use((err, req, res, next) => {
   console.error(err);
   res
@@ -59,5 +82,8 @@ app.use((err, req, res, next) => {
     .json({ message: err.message || "Server Error" });
 });
 
+// 🚀 Start server
 const PORT = process.env.PORT || 5005;
-server.listen(PORT, () => console.log(`🚀 Server listening on port ${PORT}`));
+server.listen(PORT, () => {
+  console.log(`🚀 Server running on port ${PORT}`);
+});

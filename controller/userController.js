@@ -1,16 +1,19 @@
 const User = require("../models/userModel");
 const jwt = require("jsonwebtoken");
 const { sendOtpEmail } = require("../services/notificationService");
-const otpStore = require("../utils/otpStore"); // ✅ Importing the reusable store
+const otpStore = require("../utils/otpStore");
+const connectedUsers = require("../services/connectedUsers");
 
 // 🔐 JWT Token Generator
 const generateToken = (user) => {
-  return jwt.sign({ id: user._id, email: user.email }, process.env.JWT_SECRET, {
-    expiresIn: "7d",
-  });
+  return jwt.sign(
+    { id: user._id, email: user.email, role: user.role },
+    process.env.JWT_SECRET,
+    { expiresIn: "1d" }
+  );
 };
 
-// 📩 Step 1: Send OTP to email
+// 📩 Step 1: Send OTP to Email
 exports.sendOtp = async (req, res) => {
   try {
     const { email } = req.body;
@@ -24,7 +27,7 @@ exports.sendOtp = async (req, res) => {
     }
 
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
-    otpStore.set(email, otp); // ✅ use otpStore utility
+    otpStore.set(email, otp);
 
     const result = await sendOtpEmail(email, otp);
     if (!result.success) {
@@ -39,12 +42,12 @@ exports.sendOtp = async (req, res) => {
   }
 };
 
-// ✅ Step 2: Verify OTP + Create user (Registration)
+// ✅ Step 2: Verify OTP + Register User
 exports.verifyOtpAndRegister = async (req, res) => {
   try {
     const { email, otp, name, password } = req.body;
 
-    const isValid = otpStore.isValid(email, otp); // ✅ use utility function
+    const isValid = otpStore.isValid(email, otp);
     if (!isValid) {
       return res.status(400).json({ message: "Invalid or expired OTP" });
     }
@@ -58,15 +61,20 @@ exports.verifyOtpAndRegister = async (req, res) => {
 
     const user = new User({ email, name, password, addresses: [] });
     await user.save();
-
-    otpStore.remove(email); // ✅ clean up
+    otpStore.remove(email);
 
     const token = generateToken(user);
 
-    const io = req.app.get("io"); // Access Socket.io instance
-    const socketId = require("../services/connectedUsers").getSocketId(
-      user._id
-    );
+    // Send token as HttpOnly cookie
+    res.cookie("accessToken", token, {
+      httpOnly: true,
+      secure: false,
+      sameSite: "Lax",
+      maxAge: 24 * 60 * 60 * 1000, // 1 day
+    });
+
+    const io = req.app.get("io");
+    const socketId = connectedUsers.getSocketId(user._id);
     if (socketId) {
       io.to(socketId).emit("receive-notification", {
         message: `Hi ${user.name}, your registration is successful 🎉`,
@@ -75,7 +83,6 @@ exports.verifyOtpAndRegister = async (req, res) => {
 
     res.status(201).json({
       message: "User registered successfully",
-      token,
       user: {
         id: user._id,
         name: user.name,
@@ -90,7 +97,7 @@ exports.verifyOtpAndRegister = async (req, res) => {
   }
 };
 
-// 🔐 Step 3: Login via email/password
+// 🔐 Step 3: Login with Email & Password
 exports.login = async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -102,9 +109,16 @@ exports.login = async (req, res) => {
       return res.status(400).json({ message: "Invalid credentials" });
 
     const token = generateToken(user);
+
+    res.cookie("accessToken", token, {
+      httpOnly: true,
+      secure: false,
+      sameSite: "Lax",
+      maxAge: 24 * 60 * 60 * 1000, // 1 day
+    });
+
     res.json({
       message: "Login successful",
-      token,
       user: {
         id: user.id,
         name: user.name,
@@ -114,5 +128,31 @@ exports.login = async (req, res) => {
     });
   } catch (err) {
     res.status(500).json({ message: "Login failed", error: err.message });
+  }
+};
+
+// 🚪 Step 4: Logout
+exports.logout = (req, res) => {
+  res.clearCookie("accessToken");
+  res.json({ message: "Logged out successfully" });
+};
+
+exports.getMe = async (req, res) => {
+  try {
+    const user = req.user; // Populated by auth middleware
+
+    res.json({
+      success: true,
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        addresses: user.addresses,
+        createdAt: user.createdAt,
+      },
+    });
+  } catch (err) {
+    res.status(500).json({ message: "Failed to fetch user info" });
   }
 };
