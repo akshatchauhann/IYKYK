@@ -1,18 +1,20 @@
-import React, { useState } from 'react';
-import { motion, AnimatePresence, useMotionValue, useTransform } from 'framer-motion';
-import { Mail, Lock, Eye, EyeOff, ArrowRight } from 'lucide-react';
+import React, { useState } from "react";
+import {
+  motion,
+  AnimatePresence,
+  useMotionValue,
+  useTransform,
+} from "framer-motion";
+import { Mail, Lock, Eye, EyeOff, ArrowRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/authContext";
 
-function Input({ className = '', type = 'text', ...props }) {
-  const baseClasses = "flex h-9 w-full rounded-md border bg-transparent px-3 py-1 text-base transition-colors outline-none placeholder:text-white/40 focus:border-white/30 focus:bg-white/5 disabled:cursor-not-allowed disabled:opacity-50";
-  
+function Input({ className = "", type = "text", ...props }) {
+  const baseClasses =
+    "flex h-9 w-full rounded-md border bg-transparent px-3 py-1 text-base transition-colors outline-none placeholder:text-white/40 focus:border-white/30 focus:bg-white/5 disabled:cursor-not-allowed disabled:opacity-50";
+
   return (
-    <input
-      type={type}
-      className={`${baseClasses} ${className}`}
-      {...props}
-    />
+    <input type={type} className={`${baseClasses} ${className}`} {...props} />
   );
 }
 
@@ -64,8 +66,6 @@ export default function LoginForm() {
 
       // Store token & user info
       login(data.token);
-      sessionStorage.setItem("token", data.token);
-      localStorage.setItem("user", JSON.stringify(data.user));
 
       console.log("Login successful:", data);
       navigate("/");
@@ -78,7 +78,7 @@ export default function LoginForm() {
 
   const handleForgotPassword = (e) => {
     e.preventDefault();
-    console.log('Forgot password clicked');
+    console.log("Forgot password clicked");
   };
 
   const handleSignUp = (e) => {
@@ -87,13 +87,13 @@ export default function LoginForm() {
   };
 
   return (
-    <div 
+    <div
       className="min-h-screen w-screen relative overflow-hidden flex items-center justify-center"
-      style={{ 
+      style={{
         backgroundImage: `url('/images/bg-image-6.jpg')`,
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-        backgroundRepeat: 'no-repeat'
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+        backgroundRepeat: "no-repeat",
       }}
     >
       {/* Simplified background overlay */}
@@ -121,61 +121,61 @@ export default function LoginForm() {
             {/* Traveling light beam effects */}
             <div className="absolute -inset-[1px] rounded-2xl overflow-hidden">
               {/* Top light beam */}
-              <motion.div 
+              <motion.div
                 className="absolute top-0 left-0 h-[2px] w-[40%] bg-gradient-to-r from-transparent via-white to-transparent opacity-60"
-                animate={{ 
-                  left: ["-40%", "100%"]
+                animate={{
+                  left: ["-40%", "100%"],
                 }}
-                transition={{ 
-                  duration: 3, 
-                  ease: "easeInOut", 
+                transition={{
+                  duration: 3,
+                  ease: "easeInOut",
                   repeat: Infinity,
-                  repeatDelay: 2
+                  repeatDelay: 2,
                 }}
               />
-              
+
               {/* Right light beam */}
-              <motion.div 
+              <motion.div
                 className="absolute top-0 right-0 h-[40%] w-[2px] bg-gradient-to-b from-transparent via-white to-transparent opacity-60"
-                animate={{ 
-                  top: ["-40%", "100%"]
+                animate={{
+                  top: ["-40%", "100%"],
                 }}
-                transition={{ 
-                  duration: 3, 
-                  ease: "easeInOut", 
+                transition={{
+                  duration: 3,
+                  ease: "easeInOut",
                   repeat: Infinity,
                   repeatDelay: 2,
-                  delay: 0.75
+                  delay: 0.75,
                 }}
               />
-              
+
               {/* Bottom light beam */}
-              <motion.div 
+              <motion.div
                 className="absolute bottom-0 right-0 h-[2px] w-[40%] bg-gradient-to-r from-transparent via-white to-transparent opacity-60"
-                animate={{ 
-                  right: ["-40%", "100%"]
+                animate={{
+                  right: ["-40%", "100%"],
                 }}
-                transition={{ 
-                  duration: 3, 
-                  ease: "easeInOut", 
+                transition={{
+                  duration: 3,
+                  ease: "easeInOut",
                   repeat: Infinity,
                   repeatDelay: 2,
-                  delay: 1.5
+                  delay: 1.5,
                 }}
               />
-              
+
               {/* Left light beam */}
-              <motion.div 
+              <motion.div
                 className="absolute bottom-0 left-0 h-[40%] w-[2px] bg-gradient-to-b from-transparent via-white to-transparent opacity-60"
-                animate={{ 
-                  bottom: ["-40%", "100%"]
+                animate={{
+                  bottom: ["-40%", "100%"],
                 }}
-                transition={{ 
-                  duration: 3, 
-                  ease: "easeInOut", 
+                transition={{
+                  duration: 3,
+                  ease: "easeInOut",
                   repeat: Infinity,
                   repeatDelay: 2,
-                  delay: 2.25
+                  delay: 2.25,
                 }}
               />
             </div>
@@ -190,9 +190,9 @@ export default function LoginForm() {
                   transition={{ delay: 0.1, duration: 0.5 }}
                   className="text-xl font-light text-white"
                 >
-                  Welcome 
+                  Welcome
                 </motion.h1>
-                
+
                 <motion.p
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
@@ -218,10 +218,12 @@ export default function LoginForm() {
               <div className="space-y-4">
                 {/* Email input */}
                 <div className="relative">
-                  <Mail className={`absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 transition-colors duration-200 ${
-                    focusedInput === "email" ? 'text-white' : 'text-white/40'
-                  }`} />
-                  
+                  <Mail
+                    className={`absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 transition-colors duration-200 ${
+                      focusedInput === "email" ? "text-white" : "text-white/40"
+                    }`}
+                  />
+
                   <Input
                     type="email"
                     placeholder="Email address"
@@ -236,10 +238,14 @@ export default function LoginForm() {
 
                 {/* Password input */}
                 <div className="relative">
-                  <Lock className={`absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 transition-colors duration-200 ${
-                    focusedInput === "password" ? 'text-white' : 'text-white/40'
-                  }`} />
-                  
+                  <Lock
+                    className={`absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 transition-colors duration-200 ${
+                      focusedInput === "password"
+                        ? "text-white"
+                        : "text-white/40"
+                    }`}
+                  />
+
                   <Input
                     type={showPassword ? "text" : "password"}
                     placeholder="Password"
@@ -250,7 +256,7 @@ export default function LoginForm() {
                     required
                     className="w-full bg-white/5 border-white/20 text-white pl-10 pr-10 focus:border-white/40"
                   />
-                  
+
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
@@ -267,11 +273,14 @@ export default function LoginForm() {
                 {/* Remember me & Forgot password */}
                 <div className="flex items-center justify-between text-sm">
                   <label className="flex items-center space-x-2 text-white/60">
-                    <input type="checkbox" className="rounded border-white/20 bg-white/5" />
+                    <input
+                      type="checkbox"
+                      className="rounded border-white/20 bg-white/5"
+                    />
                     <span>Remember me</span>
                   </label>
-                  
-                  <button 
+
+                  <button
                     type="button"
                     onClick={handleForgotPassword}
                     className="text-white/60 hover:text-white transition-colors"
@@ -315,13 +324,15 @@ export default function LoginForm() {
                   type="button"
                   className="w-full bg-white/5 text-white font-medium h-11 rounded-lg border border-white/20 hover:border-white/30 transition-all duration-200 flex items-center justify-center gap-2"
                 >
-                  <span className="w-5 h-5 flex items-center justify-center text-white/80">G</span>
+                  <span className="w-5 h-5 flex items-center justify-center text-white/80">
+                    G
+                  </span>
                   <span className="text-sm">Sign in with Google</span>
                 </motion.button>
 
                 {/* Sign up link */}
                 <p className="text-center text-sm text-white/60 mt-6">
-                  Not a user?{' '}
+                  Not a user?{" "}
                   <button
                     type="button"
                     onClick={handleSignUp}

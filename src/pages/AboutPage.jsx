@@ -7,9 +7,15 @@ const About = () => {
       title: "Heritage",
       description: "Preserving the artistic legacy of centuries past",
       icon: (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-8 h-8">
-          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-          <polyline points="9,22 9,12 15,12 15,22"/>
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          className="w-8 h-8"
+        >
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+          <polyline points="9,22 9,12 15,12 15,22" />
         </svg>
       ),
     },
@@ -17,9 +23,15 @@ const About = () => {
       title: "Authenticity",
       description: "Every piece carefully verified and documented",
       icon: (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-8 h-8">
-          <circle cx="12" cy="12" r="10"/>
-          <path d="M12 6v6l4 2"/>
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          className="w-8 h-8"
+        >
+          <circle cx="12" cy="12" r="10" />
+          <path d="M12 6v6l4 2" />
         </svg>
       ),
     },
@@ -27,10 +39,16 @@ const About = () => {
       title: "Curation",
       description: "Handpicked treasures that tell compelling stories",
       icon: (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-8 h-8">
-          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
-          <circle cx="9" cy="9" r="2"/>
-          <path d="M21 15l-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          className="w-8 h-8"
+        >
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+          <circle cx="9" cy="9" r="2" />
+          <path d="M21 15l-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
         </svg>
       ),
     },
@@ -38,8 +56,14 @@ const About = () => {
       title: "Craftsmanship",
       description: "Celebrating the mastery of traditional artisans",
       icon: (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-8 h-8">
-          <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          className="w-8 h-8"
+        >
+          <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
         </svg>
       ),
     },
@@ -49,12 +73,14 @@ const About = () => {
     {
       year: "1995",
       title: "The Beginning",
-      description: "Founded with a passion for preserving cultural heritage through art",
+      description:
+        "Founded with a passion for preserving cultural heritage through art",
     },
     {
       year: "2001",
       title: "Global Expansion",
-      description: "Established partnerships with galleries and collectors worldwide",
+      description:
+        "Established partnerships with galleries and collectors worldwide",
     },
     {
       year: "2015",
@@ -64,28 +90,8 @@ const About = () => {
     {
       year: "2024",
       title: "Today",
-      description: "Continuing to bridge the past and present through timeless art",
-    },
-  ];
-
-  const team = [
-    {
-      name: "Arjun Mehta",
-      role: "Founder & Curator",
-      description: "Art historian with 30+ years of experience in cultural preservation",
-      image: "/images/team-1.jpg",
-    },
-    {
-      name: "Priya Sharma",
-      role: "Head of Collections",
-      description: "Expert in antique maps and historical cartography",
-      image: "/images/team-2.jpg",
-    },
-    {
-      name: "David Chen",
-      role: "Authentication Specialist",
-      description: "Master craftsman specializing in vintage poster restoration",
-      image: "/images/team-3.jpg",
+      description:
+        "Continuing to bridge the past and present through timeless art",
     },
   ];
 
@@ -118,11 +124,12 @@ const About = () => {
 
               <div className="space-y-4 text-lg text-stone-600 leading-relaxed">
                 <p>
-                  Born from a profound love for artistic heritage, Kalaswati has been 
-                  the guardian of cultural treasures for nearly three decades.
+                  Born from a profound love for artistic heritage, Kalaswati has
+                  been the guardian of cultural treasures for nearly three
+                  decades.
                 </p>
                 <p>
-                  We believe that art transcends time, carrying the whispers of 
+                  We believe that art transcends time, carrying the whispers of
                   forgotten civilizations into our modern world.
                 </p>
               </div>
@@ -163,7 +170,7 @@ const About = () => {
                   transition={{ duration: 1.5, delay: 0.5 }}
                 />
               </div>
-              
+
               <motion.div
                 initial={{ opacity: 0, scale: 0.8 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -173,7 +180,9 @@ const About = () => {
                 <p className="font-cormorant text-lg italic leading-relaxed">
                   "Every piece tells a story. Every story enriches a soul."
                 </p>
-                <p className="text-sm mt-2 opacity-80">- Kalaswati Philosophy</p>
+                <p className="text-sm mt-2 opacity-80">
+                  - Kalaswati Philosophy
+                </p>
               </motion.div>
             </motion.div>
           </div>
@@ -203,7 +212,8 @@ const About = () => {
             </h2>
 
             <p className="text-lg text-stone-600 font-light max-w-2xl mx-auto leading-relaxed">
-              The principles that guide our passion for preserving artistic heritage
+              The principles that guide our passion for preserving artistic
+              heritage
             </p>
           </motion.div>
 
@@ -275,7 +285,11 @@ const About = () => {
                     index % 2 === 0 ? "flex-row" : "flex-row-reverse"
                   }`}
                 >
-                  <div className={`w-1/2 ${index % 2 === 0 ? "pr-8 text-right" : "pl-8"}`}>
+                  <div
+                    className={`w-1/2 ${
+                      index % 2 === 0 ? "pr-8 text-right" : "pl-8"
+                    }`}
+                  >
                     <div className="bg-white p-6 shadow-lg border-l-4 border-amber-600">
                       <div className="text-amber-700 font-bold text-lg mb-2">
                         {item.year}
@@ -300,77 +314,10 @@ const About = () => {
         </div>
       </section>
 
-      {/* Team Section */}
-      <section className="py-16 bg-stone-50">
-        <div className="container mx-auto px-4 max-w-6xl">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8 }}
-            className="text-center mb-16"
-          >
-            <motion.div
-              initial={{ width: 0 }}
-              whileInView={{ width: "80px" }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.8 }}
-              className="h-px bg-amber-600 mx-auto mb-6"
-            ></motion.div>
-
-            <h2 className="font-cormorant text-3xl md:text-4xl font-light mb-4 text-stone-800">
-              Meet Our Curators
-            </h2>
-
-            <p className="text-lg text-stone-600 font-light max-w-2xl mx-auto leading-relaxed">
-              Passionate experts dedicated to preserving artistic heritage
-            </p>
-          </motion.div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {team.map((member, index) => (
-              <motion.div
-                key={member.name}
-                initial={{ opacity: 0, y: 40 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.8, delay: index * 0.15 }}
-                className="group text-center"
-              >
-                <div className="relative overflow-hidden aspect-[3/4] mb-6 max-w-xs mx-auto">
-                  <motion.img
-                    src={member.image}
-                    alt={member.name}
-                    className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700"
-                    initial={{ filter: "grayscale(100%)" }}
-                    whileInView={{ filter: "grayscale(0%)" }}
-                    viewport={{ once: false, amount: 0.4 }}
-                    transition={{ duration: 1.2, delay: index * 0.1 }}
-                  />
-                  <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-10 transition-opacity duration-500"></div>
-                </div>
-
-                <div className="space-y-2">
-                  <h3 className="font-cormorant text-xl text-stone-800 group-hover:text-amber-700 transition-colors duration-300">
-                    {member.name}
-                  </h3>
-                  <p className="text-amber-700 font-medium text-sm tracking-wider uppercase">
-                    {member.role}
-                  </p>
-                  <p className="text-stone-600 font-light leading-relaxed">
-                    {member.description}
-                  </p>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* Mission Statement */}
       <section className="py-20 bg-white relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-amber-50 to-stone-50 opacity-50"></div>
-        
+
         <div className="container mx-auto px-4 max-w-4xl relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 40 }}
@@ -393,16 +340,18 @@ const About = () => {
 
             <div className="max-w-3xl mx-auto space-y-6 text-lg text-stone-600 leading-relaxed">
               <p className="text-xl font-light">
-                To preserve and celebrate the artistic heritage of humanity by curating 
-                exceptional pieces that bridge the past and present, inspiring future 
-                generations to appreciate the timeless beauty of cultural expression.
+                To preserve and celebrate the artistic heritage of humanity by
+                curating exceptional pieces that bridge the past and present,
+                inspiring future generations to appreciate the timeless beauty
+                of cultural expression.
               </p>
-              
+
               <p>
-                At Kalaswati, we believe that every antique map tells the story of brave 
-                explorers, every vintage poster captures the zeitgeist of its era, and 
-                every painting holds the soul of its creator. We are not just collectors; 
-                we are storytellers, guardians of memory, and champions of artistic legacy.
+                At Kalaswati, we believe that every antique map tells the story
+                of brave explorers, every vintage poster captures the zeitgeist
+                of its era, and every painting holds the soul of its creator. We
+                are not just collectors; we are storytellers, guardians of
+                memory, and champions of artistic legacy.
               </p>
             </div>
 
