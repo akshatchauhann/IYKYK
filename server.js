@@ -7,7 +7,6 @@ const rateLimit = require("express-rate-limit");
 const connectDB = require("./connection/mongodb");
 const initSocket = require("./services/socketService");
 const adminSocketService = require("./services/adminSocketService");
-require("./firebaseAdmin");
 
 connectDB();
 const app = express();
