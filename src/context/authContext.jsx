@@ -1,28 +1,54 @@
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 
 const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [user, setUser] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
 
+  // ✅ Check if user is logged in on app load
   useEffect(() => {
-    const token = sessionStorage.getItem("token");
-    setIsLoggedIn(!!token);
+    const checkAuth = async () => {
+      try {
+        const res = await fetch("http://localhost:5005/users/me", {
+          credentials: "include", // 👈 This sends HTTP-only cookie
+        });
+
+        if (!res.ok) throw new Error("Not authenticated");
+
+        const data = await res.json();
+        setUser(data.user);
+      } catch (err) {
+        setUser(null); // Not logged in
+      } finally {
+        setAuthLoading(false);
+      }
+    };
+
+    checkAuth();
   }, []);
 
-  const login = (token) => {
-    sessionStorage.setItem("token", token);
-    setIsLoggedIn(true);
+  const login = (user) => {
+    setUser(user);
   };
 
-  const logout = () => {
-    sessionStorage.removeItem("token");
-    localStorage.removeItem("user");
-    setIsLoggedIn(false);
+  const logout = async () => {
+    await fetch("http://localhost:5005/users/logout", {
+      credentials: "include",
+    });
+    setUser(null);
   };
 
   return (
-    <AuthContext.Provider value={{ isLoggedIn, login, logout }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        isLoggedIn: !!user,
+        authLoading,
+        login,
+        logout,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
