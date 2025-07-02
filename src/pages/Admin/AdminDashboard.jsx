@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars */
 import React, { useState, useEffect } from "react";
 import {
   Tabs,
@@ -84,7 +85,7 @@ const AdminDashboard = () => {
   };
 
   return (
-    <div className="p-6">
+    <div className="p-6 bg-white">
       <h1 className="text-3xl font-bold mb-6">Kalaswati Admin Dashboard</h1>
 
       {error && <p className="text-red-600 mb-4">{error}</p>}
