@@ -25,7 +25,7 @@ const productSchema = new mongoose.Schema(
     category: {
       type: String,
       required: [true, "Category is required"],
-      enum: ["Painting", "Sculpture", "Photography", "Drawing", "Other"], // Adjust categories as needed
+      enum: ["Painting", "Photography", "Drawing", "Poster", "Maps"], // Adjust categories as needed
     },
     images: [
       {
