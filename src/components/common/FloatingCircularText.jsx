@@ -85,7 +85,7 @@ const FloatingCircularText = () => {
         spinDuration={spinDuration}
         scrollDirection={scrollDirection}
         onHover="speedUp"
-        className="w-20 h-20 text-[9px] text-amber-700 font-bold"
+        className="w-16 h-16 sm:w-20 sm:h-20 text-[8px] sm:text-[9px] text-amber-700 font-bold"
       />
     </motion.div>
   );
