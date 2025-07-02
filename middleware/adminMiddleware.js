@@ -25,5 +25,4 @@ const protectAdmin = async (req, res, next) => {
       .json({ message: "Invalid or expired token for admin" });
   }
 };
-
-module.exports = { protectAdmin };
+module.exports = protectAdmin ;
