@@ -379,7 +379,7 @@ const BrandStory = () => {
         </div>
       </div>
     </section>
-  );
+  ); 
 };
 
 export default BrandStory;
