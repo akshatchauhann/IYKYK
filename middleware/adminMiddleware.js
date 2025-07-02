@@ -21,5 +21,4 @@ const protectAdmin = async (req, res, next) => {
     res.status(401).json({ message: "No token, authorization denied" });
   }
 };
-
-module.exports = { protectAdmin };
+module.exports = protectAdmin ;

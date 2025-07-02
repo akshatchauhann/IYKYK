@@ -47,3 +47,7 @@ exports.deleteProduct = async (req, res) => {
     res.status(400).json({ message: "Error deleting product" });
   }
 };
+
+exports.createProductReview = async (req, res) => {
+  res.status(501).json({ message: "createProductReview not implemented yet" });
+};
