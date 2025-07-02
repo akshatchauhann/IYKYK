@@ -146,6 +146,38 @@ exports.logout = (req, res) => {
   }
 };
 
+exports.updateProfile = async (req, res) => {
+  try {
+    const userId = req.user._id; // Populated via auth middleware
+    const { name, email, phone, password } = req.body;
+
+    const user = await User.findById(userId);
+    if (!user) return res.status(404).json({ message: "User not found" });
+
+    if (name) user.name = name;
+    if (email) user.email = email;
+    if (phone) user.phone = phone;
+    if (password) user.password = password; // Password hashing handled in model pre-save
+
+    await user.save();
+
+    res.json({
+      message: "Profile updated successfully",
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        phone: user.phone,
+        role: user.role,
+      },
+    });
+  } catch (err) {
+    res
+      .status(500)
+      .json({ message: "Profile update failed", error: err.message });
+  }
+};
+
 exports.getMe = async (req, res) => {
   try {
     const user = req.user; // Populated by auth middleware
@@ -156,6 +188,7 @@ exports.getMe = async (req, res) => {
         id: user._id,
         name: user.name,
         email: user.email,
+        phone: user.phone,
         role: user.role,
         addresses: user.addresses,
         createdAt: user.createdAt,
