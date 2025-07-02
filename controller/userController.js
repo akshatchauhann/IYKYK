@@ -113,7 +113,7 @@ exports.login = async (req, res) => {
     res.cookie("accessToken", token, {
       httpOnly: true,
       secure: false,
-      sameSite: "None",
+      sameSite: "Lax",
       maxAge: 24 * 60 * 60 * 1000, // 1 day
     });
 
@@ -137,7 +137,7 @@ exports.logout = (req, res) => {
     res.clearCookie("accessToken", {
       httpOnly: true,
       secure: false,
-      sameSite: "None",
+      sameSite: "Lax",
       maxAge: 24 * 60 * 60 * 1000, // 1 day
     });
     res.json({ message: "Logged out successfully" });
