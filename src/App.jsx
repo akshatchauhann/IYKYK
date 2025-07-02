@@ -63,7 +63,6 @@ const MainLayout = ({ children }) => (
     <Navbar />
     {children}
     <Footer />
-    <AdminDashboard/>
   </div>
 );
 

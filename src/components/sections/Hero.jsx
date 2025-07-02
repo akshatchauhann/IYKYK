@@ -9,7 +9,7 @@ const HeroSection = () => {
       {/* Main background image */}
       <video
         src="/videos/bg-video-2.mp4"
-        className="absolute inset-0 top-0 left-0 w-screen h-screen object-cover z-0"
+        className="absolute inset-0 w-full h-full object-cover z-0"
         autoPlay
         muted
         loop
@@ -22,7 +22,7 @@ const HeroSection = () => {
       <div className="absolute inset-0 bg-black/50 md:bg-black/40 z-10" />
 
       {/* Content Container */}
-      <div className="relative z-20 max-w-screen w-full flex flex-col lg:flex-row items-center justify-center lg:justify-between px-4 sm:px-6 md:px-8 lg:px-16 py-16 sm:py-20 lg:py-0">
+      <div className="relative z-20 min-h-screen w-full flex flex-col lg:flex-row items-center justify-center lg:justify-between px-4 sm:px-6 md:px-8 lg:px-16 py-16 sm:py-20 lg:py-0">
         {/* LEFT CONTENT */}
         <div className="w-full lg:w-1/2 space-y-4 sm:space-y-6 md:space-y-8 text-center lg:text-left mb-8 md:mb-12 lg:mb-0 max-w-2xl lg:max-w-none mx-auto lg:mx-0">
           <motion.p
