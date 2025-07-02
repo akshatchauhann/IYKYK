@@ -1,10 +1,11 @@
+/* eslint-disable no-unused-vars */
 import { motion } from "framer-motion";
 import { ArrowRight, Info } from "lucide-react";
 import { Link } from "react-router-dom";
 
 const HeroSection = () => {
   return (
-    <section className="relative h-screen w-full overflow-hidden bg-black text-white">
+    <section className="relative h-screen w-full overflow-x-hidden overflow-y-hidden bg-black text-white">
       {/* Main background image */}
       <video
         src="/videos/bg-video-2.mp4"

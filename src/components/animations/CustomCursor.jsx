@@ -6,13 +6,12 @@ const CustomCursor = () => {
 
   useEffect(() => {
     // Check if device is mobile/touch device
-    const checkIsMobile = () => {
-      return (
-        'ontouchstart' in window ||
-        navigator.maxTouchPoints > 0 ||
-        window.innerWidth < 768
-      );
-    };
+   const checkIsMobile = () => {
+  const isSmallScreen = window.innerWidth <= 767;
+  const isTouchOnly = navigator.maxTouchPoints > 0 && !window.matchMedia('(hover: hover)').matches;
+  return isSmallScreen || isTouchOnly;
+};
+
 
     setIsMobile(checkIsMobile());
 

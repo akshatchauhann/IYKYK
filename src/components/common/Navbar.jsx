@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars */
 // components/Navbar.jsx
 import React, {
   useState,
@@ -220,7 +221,7 @@ const Navbar = () => {
     () =>
       `fixed top-0 left-0 w-full z-50 transition-all duration-700 ease-out ${
         state.scrolled
-          ? "bg-white/95 backdrop-blur-md shadow-lg border-b border-stone-200/60"
+          ? "bg-white/95 backdrop-blur-lg shadow-lg border-b border-stone-200/60"
           : "bg-white/70 backdrop-blur-sm"
       }`,
     [state.scrolled]
@@ -411,7 +412,7 @@ const Navbar = () => {
   const renderGuestActions = () => (
     <Link
       to="/login"
-      className="hidden md:flex items-center justify-center text-sm font-light tracking-[0.15em] text-stone-600 hover:text-amber-700 transition-all duration-400 ease-out font-sans uppercase"
+      className="hidden lg:flex items-center justify-center text-sm font-light tracking-[0.15em] text-stone-600 hover:text-amber-700 transition-all duration-400 ease-out font-sans uppercase"
     >
       <UserIcon />
       Login
@@ -423,13 +424,13 @@ const Navbar = () => {
       <div className="container mx-auto px-4 py-4 flex justify-between items-center">
         {/* Logo */}
         <Link to="/" className="flex items-center">
-          <span className="font-thin text-xl md:text-2xl tracking-[0.3em] text-stone-800 hover:text-amber-700 transition-all duration-500 ease-out font-sans">
+          <span className="font-thin text-xl lg:text-2xl tracking-[0.3em] text-stone-800 hover:text-amber-700 transition-all duration-500 ease-out font-sans">
             KALASWATI
           </span>
         </Link>
 
         {/* Desktop Navigation */}
-        <nav className="hidden md:flex items-center space-x-8">
+        <nav className="hidden lg:flex items-center space-x-8">
           {NAVIGATION_ITEMS.map((item) => (
             <NavLink
               key={item.name}
@@ -462,14 +463,14 @@ const Navbar = () => {
 
         {/* Right Actions */}
         <div className="flex items-center space-x-4">
-          <div className="hidden md:block">
+          <div className="hidden lg:block">
             <SearchComponent mode="desktop" />
           </div>
           {isLoggedIn ? renderUserActions() : renderGuestActions()}
 
           {/* Mobile Menu Toggle */}
           <button
-            className="md:hidden flex items-center justify-center focus:outline-none text-stone-700"
+            className="lg:hidden flex items-center justify-center focus:outline-none text-stone-700"
             onClick={toggleMobileMenu}
             aria-expanded={state.isOpen}
             aria-label="Toggle menu"
@@ -487,7 +488,7 @@ const Navbar = () => {
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.3 }}
-            className="md:hidden bg-white/95 backdrop-blur-md shadow-lg border-t border-stone-200/50"
+            className="lg:hidden bg-white/95 backdrop-blur-md shadow-lg border-t border-stone-200/50 "
           >
             <div className="container mx-auto px-4 py-4">
               <SearchComponent mode="mobile" />
