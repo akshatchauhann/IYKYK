@@ -6,10 +6,6 @@ import {
   Share2,
   Eye,
   Star,
-  ArrowLeft,
-  ArrowRight,
-  ZoomIn,
-  ZoomOut,
   Maximize2,
   Info,
   Shield,
@@ -18,7 +14,6 @@ import {
   Award,
   Calendar,
   Ruler,
-  Palette,
   User,
   MapPin,
   Clock,
@@ -27,16 +22,9 @@ import {
   Check,
   X,
   MessageCircle,
-  ExternalLink,
   Download,
-  Camera,
-  Play,
-  Volume2,
   ChevronLeft,
   ChevronRight,
-  Grid3x3,
-  Bookmark,
-  Flag,
 } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 
@@ -72,7 +60,7 @@ const ProductDetail = () => {
       width: 24,
       height: 32,
       depth: 1.5,
-      unit: "inches"
+      unit: "inches",
     },
     weight: "3.2 lbs",
     condition: "Mint",
@@ -85,7 +73,7 @@ const ProductDetail = () => {
 The painting depicts a secluded corner of a Tuscan villa garden, where ancient cypress trees frame a marble fountain adorned with classical sculptures. The artist's masterful use of chiaroscuro creates depth and drama, while her delicate brushwork brings every leaf and stone to life.
 
 Castellano's years of study in Florence are evident in her understanding of Renaissance masters while maintaining her own distinctive voice. The warm golden light filtering through the foliage creates an atmosphere of peaceful contemplation, inviting viewers to lose themselves in this idyllic scene.`,
-    
+
     images: [
       "/images/art-1.jpg",
       "/images/art-2.jpg",
@@ -93,37 +81,44 @@ Castellano's years of study in Florence are evident in her understanding of Rena
       "/images/art-1.jpg",
       "/images/art-2.jpg",
     ],
-    
+
     artist_info: {
       name: "Maria Castellano",
       bio: "Born in Florence, Italy, Maria Castellano is a contemporary artist whose work bridges classical Renaissance techniques with modern sensibilities. She studied at the Accademia di Belle Arti di Firenze and has exhibited internationally.",
-      exhibitions: ["Venice Biennale 2022", "Florence Art Fair 2023", "New York Contemporary 2023"],
-      awards: ["Renaissance Revival Award 2022", "Contemporary Masters Prize 2023"],
+      exhibitions: [
+        "Venice Biennale 2022",
+        "Florence Art Fair 2023",
+        "New York Contemporary 2023",
+      ],
+      awards: [
+        "Renaissance Revival Award 2022",
+        "Contemporary Masters Prize 2023",
+      ],
       location: "Florence, Italy",
       experience: "15+ years",
-      avatar: "/images/artist-avatar.jpg"
+      avatar: "/images/artist-avatar.jpg",
     },
 
     specifications: {
-      "Medium": "Oil on Canvas",
-      "Dimensions": "24\" × 32\" × 1.5\"",
-      "Weight": "3.2 lbs",
+      Medium: "Oil on Canvas",
+      Dimensions: '24" × 32" × 1.5"',
+      Weight: "3.2 lbs",
       "Year Created": "2023",
-      "Style": "Contemporary Renaissance",
-      "Subject": "Landscape, Garden",
+      Style: "Contemporary Renaissance",
+      Subject: "Landscape, Garden",
       "Color Palette": "Warm earth tones, Golden hues",
-      "Technique": "Traditional oil painting, Chiaroscuro",
-      "Condition": "Mint - Never displayed",
-      "Signature": "Signed and dated by artist",
-      "Authenticity": "Certificate included",
-      "Provenance": "Direct from artist studio"
+      Technique: "Traditional oil painting, Chiaroscuro",
+      Condition: "Mint - Never displayed",
+      Signature: "Signed and dated by artist",
+      Authenticity: "Certificate included",
+      Provenance: "Direct from artist studio",
     },
 
     shipping: {
       standard: { price: 50, time: "5-7 business days" },
       express: { price: 95, time: "2-3 business days" },
       overnight: { price: 150, time: "Next business day" },
-      international: { price: 200, time: "7-14 business days" }
+      international: { price: 200, time: "7-14 business days" },
     },
 
     reviews: {
@@ -134,7 +129,7 @@ Castellano's years of study in Florence are evident in her understanding of Rena
         4: 3,
         3: 1,
         2: 0,
-        1: 0
+        1: 0,
       },
       featured: [
         {
@@ -143,10 +138,11 @@ Castellano's years of study in Florence are evident in her understanding of Rena
           rating: 5,
           date: "2024-05-20",
           title: "Absolutely stunning piece",
-          content: "The painting exceeded my expectations. The detail work is extraordinary and the colors are even more vibrant in person. Maria's technique is masterful.",
+          content:
+            "The painting exceeded my expectations. The detail work is extraordinary and the colors are even more vibrant in person. Maria's technique is masterful.",
           helpful: 12,
           verified: true,
-          images: ["/images/review-1.jpg"]
+          images: ["/images/review-1.jpg"],
         },
         {
           id: 2,
@@ -154,9 +150,10 @@ Castellano's years of study in Florence are evident in her understanding of Rena
           rating: 5,
           date: "2024-05-15",
           title: "Museum quality artwork",
-          content: "This painting has become the centerpiece of our collection. The Renaissance influence is clear but the contemporary approach makes it feel fresh and relevant.",
+          content:
+            "This painting has become the centerpiece of our collection. The Renaissance influence is clear but the contemporary approach makes it feel fresh and relevant.",
           helpful: 8,
-          verified: true
+          verified: true,
         },
         {
           id: 3,
@@ -164,11 +161,12 @@ Castellano's years of study in Florence are evident in her understanding of Rena
           rating: 4,
           date: "2024-05-10",
           title: "Beautiful work",
-          content: "Lovely painting with excellent craftsmanship. Shipping was careful and professional. Would definitely purchase from this artist again.",
+          content:
+            "Lovely painting with excellent craftsmanship. Shipping was careful and professional. Would definitely purchase from this artist again.",
           helpful: 5,
-          verified: true
-        }
-      ]
+          verified: true,
+        },
+      ],
     },
 
     related_products: [
@@ -178,7 +176,7 @@ Castellano's years of study in Florence are evident in her understanding of Rena
         artist: "Historical Collection",
         price: 4200,
         image: "/images/art-2.jpg",
-        category: "Antique Maps"
+        category: "Antique Maps",
       },
       {
         id: 3,
@@ -186,7 +184,7 @@ Castellano's years of study in Florence are evident in her understanding of Rena
         artist: "Jules Chéret",
         price: 1850,
         image: "/images/art-3.jpg",
-        category: "Vintage Posters"
+        category: "Vintage Posters",
       },
       {
         id: 4,
@@ -194,18 +192,18 @@ Castellano's years of study in Florence are evident in her understanding of Rena
         artist: "Eleanor Hayes",
         price: 950,
         image: "/images/art-2.jpg",
-        category: "Fine Prints"
-      }
-    ]
+        category: "Fine Prints",
+      },
+    ],
   };
 
   const handleImageZoom = (e) => {
     if (!imageRef.current) return;
-    
+
     const rect = imageRef.current.getBoundingClientRect();
     const x = ((e.clientX - rect.left) / rect.width) * 100;
     const y = ((e.clientY - rect.top) / rect.height) * 100;
-    
+
     setZoomPosition({ x, y });
   };
 
@@ -222,18 +220,20 @@ Castellano's years of study in Florence are evident in her understanding of Rena
   const shareProduct = (platform) => {
     const url = window.location.href;
     const text = `Check out this amazing artwork: ${product.title} by ${product.artist}`;
-    
+
     switch (platform) {
-      case 'facebook':
+      case "facebook":
         window.open(`https://facebook.com/sharer/sharer.php?u=${url}`);
         break;
-      case 'twitter':
+      case "twitter":
         window.open(`https://twitter.com/intent/tweet?text=${text}&url=${url}`);
         break;
-      case 'pinterest':
-        window.open(`https://pinterest.com/pin/create/button/?url=${url}&description=${text}`);
+      case "pinterest":
+        window.open(
+          `https://pinterest.com/pin/create/button/?url=${url}&description=${text}`
+        );
         break;
-      case 'email':
+      case "email":
         window.location.href = `mailto:?subject=${text}&body=${url}`;
         break;
       default:
@@ -255,11 +255,18 @@ Castellano's years of study in Florence are evident in her understanding of Rena
       <section className="bg-white border-b border-stone-100">
         <div className="container mx-auto px-4 max-w-7xl py-4">
           <nav className="flex items-center space-x-2 text-sm text-stone-600">
-            <Link to="/" className="hover:text-amber-600 transition-colors">Home</Link>
+            <Link to="/" className="hover:text-amber-600 transition-colors">
+              Home
+            </Link>
             <span>/</span>
-            <Link to="/shop" className="hover:text-amber-600 transition-colors">Shop</Link>
+            <Link to="/shop" className="hover:text-amber-600 transition-colors">
+              Shop
+            </Link>
             <span>/</span>
-            <Link to={`/shop?category=${product.category.toLowerCase()}`} className="hover:text-amber-600 transition-colors">
+            <Link
+              to={`/shop?category=${product.category.toLowerCase()}`}
+              className="hover:text-amber-600 transition-colors"
+            >
               {product.category}
             </Link>
             <span>/</span>
@@ -273,13 +280,13 @@ Castellano's years of study in Florence are evident in her understanding of Rena
           {/* Image Gallery */}
           <div className="space-y-6">
             {/* Main Image */}
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.6 }}
               className="relative group bg-white rounded-lg overflow-hidden shadow-sm border border-stone-100"
             >
-              <div 
+              <div
                 ref={imageRef}
                 className="relative h-64 md:h-80 lg:h-96 overflow-hidden cursor-zoom-in"
                 onMouseMove={handleImageZoom}
@@ -291,20 +298,26 @@ Castellano's years of study in Florence are evident in her understanding of Rena
                   src={product.images[selectedImage]}
                   alt={product.title}
                   className={`w-full h-full object-cover transition-transform duration-300 ${
-                    isZoomed ? 'scale-150' : 'scale-100'
+                    isZoomed ? "scale-150" : "scale-100"
                   }`}
-                  style={isZoomed ? {
-                    transformOrigin: `${zoomPosition.x}% ${zoomPosition.y}%`
-                  } : {}}
+                  style={
+                    isZoomed
+                      ? {
+                          transformOrigin: `${zoomPosition.x}% ${zoomPosition.y}%`,
+                        }
+                      : {}
+                  }
                 />
-                
+
                 {/* Image Navigation */}
                 {product.images.length > 1 && (
                   <>
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
-                        setSelectedImage(prev => prev > 0 ? prev - 1 : product.images.length - 1);
+                        setSelectedImage((prev) =>
+                          prev > 0 ? prev - 1 : product.images.length - 1
+                        );
                       }}
                       className="absolute left-4 top-1/2 transform -translate-y-1/2 p-3 bg-white/90 backdrop-blur-sm rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity hover:bg-white"
                     >
@@ -313,7 +326,9 @@ Castellano's years of study in Florence are evident in her understanding of Rena
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
-                        setSelectedImage(prev => prev < product.images.length - 1 ? prev + 1 : 0);
+                        setSelectedImage((prev) =>
+                          prev < product.images.length - 1 ? prev + 1 : 0
+                        );
                       }}
                       className="absolute right-4 top-1/2 transform -translate-y-1/2 p-3 bg-white/90 backdrop-blur-sm rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity hover:bg-white"
                     >
@@ -361,9 +376,9 @@ Castellano's years of study in Florence are evident in her understanding of Rena
                     key={index}
                     onClick={() => setSelectedImage(index)}
                     className={`flex-shrink-0 w-20 h-20 rounded-lg overflow-hidden border-2 transition-colors ${
-                      selectedImage === index 
-                        ? 'border-amber-600' 
-                        : 'border-stone-200 hover:border-stone-300'
+                      selectedImage === index
+                        ? "border-amber-600"
+                        : "border-stone-200 hover:border-stone-300"
                     }`}
                   >
                     <img
@@ -390,8 +405,10 @@ Castellano's years of study in Florence are evident in her understanding of Rena
                   <h1 className="font-serif text-4xl md:text-5xl font-light mb-4 text-stone-800 leading-tight">
                     {product.title}
                   </h1>
-                  <Link 
-                    to={`/artists/${product.artist.toLowerCase().replace(' ', '-')}`}
+                  <Link
+                    to={`/artists/${product.artist
+                      .toLowerCase()
+                      .replace(" ", "-")}`}
                     className="text-xl text-stone-600 hover:text-amber-700 transition-colors mb-4 inline-block"
                   >
                     by {product.artist}
@@ -400,12 +417,14 @@ Castellano's years of study in Florence are evident in her understanding of Rena
                 <button
                   onClick={toggleFavorite}
                   className={`p-3 rounded-full border transition-all duration-300 ${
-                    isFavorited 
-                      ? 'bg-red-50 border-red-200 text-red-600' 
-                      : 'bg-white border-stone-200 text-stone-600 hover:border-red-200 hover:text-red-600'
+                    isFavorited
+                      ? "bg-red-50 border-red-200 text-red-600"
+                      : "bg-white border-stone-200 text-stone-600 hover:border-red-200 hover:text-red-600"
                   }`}
                 >
-                  <Heart className={`w-6 h-6 ${isFavorited ? 'fill-current' : ''}`} />
+                  <Heart
+                    className={`w-6 h-6 ${isFavorited ? "fill-current" : ""}`}
+                  />
                 </button>
               </div>
 
@@ -424,8 +443,12 @@ Castellano's years of study in Florence are evident in her understanding of Rena
                       />
                     ))}
                   </div>
-                  <span className="text-amber-600 font-medium">{product.reviews.average}</span>
-                  <span className="text-stone-500">({product.reviews.count} reviews)</span>
+                  <span className="text-amber-600 font-medium">
+                    {product.reviews.average}
+                  </span>
+                  <span className="text-stone-500">
+                    ({product.reviews.count} reviews)
+                  </span>
                 </div>
                 <span className="px-3 py-1 bg-amber-100 text-amber-800 text-sm rounded-full">
                   {product.category}
@@ -446,7 +469,8 @@ Castellano's years of study in Florence are evident in her understanding of Rena
                 </div>
                 {product.originalPrice && (
                   <p className="text-green-600 font-medium">
-                    You save ${(product.originalPrice - product.price).toLocaleString()}
+                    You save $
+                    {(product.originalPrice - product.price).toLocaleString()}
                   </p>
                 )}
               </div>
@@ -518,8 +542,8 @@ Castellano's years of study in Florence are evident in her understanding of Rena
                   onClick={addToCart}
                   className={`w-full py-4 rounded-lg font-medium transition-all duration-300 flex items-center justify-center space-x-3 ${
                     isInCart
-                      ? 'bg-green-600 text-white'
-                      : 'bg-amber-600 text-white hover:bg-amber-700'
+                      ? "bg-green-600 text-white"
+                      : "bg-amber-600 text-white hover:bg-amber-700"
                   }`}
                 >
                   {isInCart ? (
@@ -540,7 +564,7 @@ Castellano's years of study in Florence are evident in her understanding of Rena
                     <Eye className="w-5 h-5" />
                     <span>Virtual Preview</span>
                   </button>
-                  <button 
+                  <button
                     onClick={() => setShowSizeGuide(true)}
                     className="py-3 px-4 border border-stone-300 rounded-lg text-stone-700 hover:bg-stone-50 transition-colors flex items-center justify-center space-x-2"
                   >
@@ -557,27 +581,33 @@ Castellano's years of study in Florence are evident in her understanding of Rena
                     <Shield className="w-5 h-5 text-amber-600" />
                   </div>
                   <div>
-                    <p className="font-medium text-stone-800 text-sm">Authenticity</p>
+                    <p className="font-medium text-stone-800 text-sm">
+                      Authenticity
+                    </p>
                     <p className="text-xs text-stone-600">Guaranteed</p>
                   </div>
                 </div>
-                
+
                 <div className="flex items-center space-x-3">
                   <div className="p-2 bg-blue-100 rounded-lg">
                     <Truck className="w-5 h-5 text-blue-600" />
                   </div>
                   <div>
-                    <p className="font-medium text-stone-800 text-sm">Free Shipping</p>
+                    <p className="font-medium text-stone-800 text-sm">
+                      Free Shipping
+                    </p>
                     <p className="text-xs text-stone-600">Orders over $1000</p>
                   </div>
                 </div>
-                
+
                 <div className="flex items-center space-x-3">
                   <div className="p-2 bg-green-100 rounded-lg">
                     <RotateCcw className="w-5 h-5 text-green-600" />
                   </div>
                   <div>
-                    <p className="font-medium text-stone-800 text-sm">30-Day Returns</p>
+                    <p className="font-medium text-stone-800 text-sm">
+                      30-Day Returns
+                    </p>
                     <p className="text-xs text-stone-600">Easy returns</p>
                   </div>
                 </div>
@@ -604,13 +634,13 @@ Castellano's years of study in Florence are evident in her understanding of Rena
                     onClick={() => setActiveTab(tab.id)}
                     className={`flex items-center space-x-2 py-4 border-b-2 transition-colors ${
                       activeTab === tab.id
-                        ? 'border-amber-600 text-amber-600'
-                        : 'border-transparent text-stone-600 hover:text-stone-800'
+                        ? "border-amber-600 text-amber-600"
+                        : "border-transparent text-stone-600 hover:text-stone-800"
                     }`}
                   >
                     <Icon className="w-5 h-5" />
                     <span className="font-medium">{tab.name}</span>
-                    {tab.id === 'reviews' && (
+                    {tab.id === "reviews" && (
                       <span className="bg-stone-200 text-stone-700 px-2 py-1 rounded-full text-xs">
                         {product.reviews.count}
                       </span>
@@ -635,29 +665,44 @@ Castellano's years of study in Florence are evident in her understanding of Rena
               >
                 {/* Description */}
                 <div>
-                  <h3 className="font-serif text-2xl text-stone-800 mb-6">Description</h3>
+                  <h3 className="font-serif text-2xl text-stone-800 mb-6">
+                    Description
+                  </h3>
                   <div className="prose prose-stone max-w-none">
-                    {product.description.split('\n\n').map((paragraph, index) => (
-                      <p key={index} className="text-stone-600 leading-relaxed mb-4">
-                        {paragraph}
-                      </p>
-                    ))}
+                    {product.description
+                      .split("\n\n")
+                      .map((paragraph, index) => (
+                        <p
+                          key={index}
+                          className="text-stone-600 leading-relaxed mb-4"
+                        >
+                          {paragraph}
+                        </p>
+                      ))}
                   </div>
                 </div>
 
                 {/* Specifications */}
                 <div>
-                  <h3 className="font-serif text-2xl text-stone-800 mb-6">Specifications</h3>
+                  <h3 className="font-serif text-2xl text-stone-800 mb-6">
+                    Specifications
+                  </h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {Object.entries(product.specifications).map(([key, value]) => (
-                      <div key={key} className="flex justify-between py-3 border-b border-stone-100">
-                        <span className="font-medium text-stone-700">{key}</span>
-                        <span className="text-stone-600">{value}</span>
-                      </div>
-                    ))}
+                    {Object.entries(product.specifications).map(
+                      ([key, value]) => (
+                        <div
+                          key={key}
+                          className="flex justify-between py-3 border-b border-stone-100"
+                        >
+                          <span className="font-medium text-stone-700">
+                            {key}
+                          </span>
+                          <span className="text-stone-600">{value}</span>
+                        </div>
+                      )
+                    )}
                   </div>
                 </div>
-               
               </motion.div>
             )}
 
@@ -686,11 +731,15 @@ Castellano's years of study in Florence are evident in her understanding of Rena
                       <div className="space-y-3 text-sm">
                         <div className="flex items-center space-x-2">
                           <MapPin className="w-4 h-4 text-stone-500" />
-                          <span className="text-stone-600">{product.artist_info.location}</span>
+                          <span className="text-stone-600">
+                            {product.artist_info.location}
+                          </span>
                         </div>
                         <div className="flex items-center space-x-2">
                           <Calendar className="w-4 h-4 text-stone-500" />
-                          <span className="text-stone-600">{product.artist_info.experience}</span>
+                          <span className="text-stone-600">
+                            {product.artist_info.experience}
+                          </span>
                         </div>
                       </div>
                       <div className="mt-6 flex space-x-2">
@@ -707,29 +756,45 @@ Castellano's years of study in Florence are evident in her understanding of Rena
                   {/* Artist Biography and Achievements */}
                   <div className="lg:col-span-2 space-y-8">
                     <div>
-                      <h4 className="font-serif text-xl text-stone-800 mb-4">Biography</h4>
+                      <h4 className="font-serif text-xl text-stone-800 mb-4">
+                        Biography
+                      </h4>
                       <p className="text-stone-600 leading-relaxed">
                         {product.artist_info.bio}
                       </p>
                     </div>
 
                     <div>
-                      <h4 className="font-serif text-xl text-stone-800 mb-4">Notable Exhibitions</h4>
+                      <h4 className="font-serif text-xl text-stone-800 mb-4">
+                        Notable Exhibitions
+                      </h4>
                       <ul className="space-y-2">
-                        {product.artist_info.exhibitions.map((exhibition, index) => (
-                          <li key={index} className="flex items-center space-x-3">
-                            <div className="w-2 h-2 bg-amber-600 rounded-full"></div>
-                            <span className="text-stone-600">{exhibition}</span>
-                          </li>
-                        ))}
+                        {product.artist_info.exhibitions.map(
+                          (exhibition, index) => (
+                            <li
+                              key={index}
+                              className="flex items-center space-x-3"
+                            >
+                              <div className="w-2 h-2 bg-amber-600 rounded-full"></div>
+                              <span className="text-stone-600">
+                                {exhibition}
+                              </span>
+                            </li>
+                          )
+                        )}
                       </ul>
                     </div>
 
                     <div>
-                      <h4 className="font-serif text-xl text-stone-800 mb-4">Awards & Recognition</h4>
+                      <h4 className="font-serif text-xl text-stone-800 mb-4">
+                        Awards & Recognition
+                      </h4>
                       <ul className="space-y-2">
                         {product.artist_info.awards.map((award, index) => (
-                          <li key={index} className="flex items-center space-x-3">
+                          <li
+                            key={index}
+                            className="flex items-center space-x-3"
+                          >
                             <Award className="w-4 h-4 text-amber-600" />
                             <span className="text-stone-600">{award}</span>
                           </li>
@@ -754,7 +819,9 @@ Castellano's years of study in Florence are evident in her understanding of Rena
                 {/* Review Summary */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                   <div>
-                    <h3 className="font-serif text-2xl text-stone-800 mb-6">Customer Reviews</h3>
+                    <h3 className="font-serif text-2xl text-stone-800 mb-6">
+                      Customer Reviews
+                    </h3>
                     <div className="flex items-center space-x-4 mb-6">
                       <div className="text-center">
                         <div className="text-4xl font-serif text-stone-800 mb-2">
@@ -780,16 +847,27 @@ Castellano's years of study in Florence are evident in her understanding of Rena
                   </div>
 
                   <div>
-                    <h4 className="font-medium text-stone-800 mb-4">Rating Breakdown</h4>
+                    <h4 className="font-medium text-stone-800 mb-4">
+                      Rating Breakdown
+                    </h4>
                     <div className="space-y-3">
                       {[5, 4, 3, 2, 1].map((rating) => (
-                        <div key={rating} className="flex items-center space-x-3">
-                          <span className="text-sm text-stone-600 w-8">{rating}★</span>
+                        <div
+                          key={rating}
+                          className="flex items-center space-x-3"
+                        >
+                          <span className="text-sm text-stone-600 w-8">
+                            {rating}★
+                          </span>
                           <div className="flex-1 bg-stone-200 rounded-full h-2">
                             <div
                               className="bg-amber-500 h-2 rounded-full"
                               style={{
-                                width: `${(product.reviews.breakdown[rating] / product.reviews.count) * 100}%`
+                                width: `${
+                                  (product.reviews.breakdown[rating] /
+                                    product.reviews.count) *
+                                  100
+                                }%`,
                               }}
                             />
                           </div>
@@ -804,13 +882,20 @@ Castellano's years of study in Florence are evident in her understanding of Rena
 
                 {/* Individual Reviews */}
                 <div className="space-y-6">
-                  <h4 className="font-serif text-xl text-stone-800">Recent Reviews</h4>
+                  <h4 className="font-serif text-xl text-stone-800">
+                    Recent Reviews
+                  </h4>
                   {product.reviews.featured.map((review) => (
-                    <div key={review.id} className="bg-white rounded-lg p-6 shadow-sm border border-stone-100">
+                    <div
+                      key={review.id}
+                      className="bg-white rounded-lg p-6 shadow-sm border border-stone-100"
+                    >
                       <div className="flex items-start justify-between mb-4">
                         <div>
                           <div className="flex items-center space-x-3 mb-2">
-                            <h5 className="font-medium text-stone-800">{review.author}</h5>
+                            <h5 className="font-medium text-stone-800">
+                              {review.author}
+                            </h5>
                             {review.verified && (
                               <span className="px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full flex items-center space-x-1">
                                 <Check className="w-3 h-3" />
@@ -837,10 +922,14 @@ Castellano's years of study in Florence are evident in her understanding of Rena
                           </div>
                         </div>
                       </div>
-                      
-                      <h6 className="font-medium text-stone-800 mb-2">{review.title}</h6>
-                      <p className="text-stone-600 leading-relaxed mb-4">{review.content}</p>
-                      
+
+                      <h6 className="font-medium text-stone-800 mb-2">
+                        {review.title}
+                      </h6>
+                      <p className="text-stone-600 leading-relaxed mb-4">
+                        {review.content}
+                      </p>
+
                       {review.images && (
                         <div className="flex space-x-2 mb-4">
                           {review.images.map((image, index) => (
@@ -853,7 +942,7 @@ Castellano's years of study in Florence are evident in her understanding of Rena
                           ))}
                         </div>
                       )}
-                      
+
                       <div className="flex items-center space-x-4 text-sm">
                         <button className="flex items-center space-x-1 text-stone-500 hover:text-stone-700 transition-colors">
                           <span>Helpful ({review.helpful})</span>
@@ -888,18 +977,25 @@ Castellano's years of study in Florence are evident in her understanding of Rena
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                   {/* Shipping Options */}
                   <div>
-                    <h3 className="font-serif text-2xl text-stone-800 mb-6">Shipping Options</h3>
+                    <h3 className="font-serif text-2xl text-stone-800 mb-6">
+                      Shipping Options
+                    </h3>
                     <div className="space-y-4">
                       {Object.entries(product.shipping).map(([key, option]) => (
-                        <div key={key} className="flex items-center justify-between p-4 border border-stone-200 rounded-lg">
+                        <div
+                          key={key}
+                          className="flex items-center justify-between p-4 border border-stone-200 rounded-lg"
+                        >
                           <div>
                             <h4 className="font-medium text-stone-800 capitalize">
-                              {key.replace('_', ' ')} Shipping
+                              {key.replace("_", " ")} Shipping
                             </h4>
-                            <p className="text-sm text-stone-600">{option.time}</p>
+                            <p className="text-sm text-stone-600">
+                              {option.time}
+                            </p>
                           </div>
                           <span className="font-medium text-stone-800">
-                            {option.price === 0 ? 'FREE' : `${option.price}`}
+                            {option.price === 0 ? "FREE" : `${option.price}`}
                           </span>
                         </div>
                       ))}
@@ -908,17 +1004,22 @@ Castellano's years of study in Florence are evident in her understanding of Rena
 
                   {/* Shipping Info */}
                   <div>
-                    <h3 className="font-serif text-2xl text-stone-800 mb-6">Shipping Information</h3>
+                    <h3 className="font-serif text-2xl text-stone-800 mb-6">
+                      Shipping Information
+                    </h3>
                     <div className="space-y-6">
                       <div className="flex items-start space-x-4">
                         <div className="p-3 bg-blue-100 rounded-lg">
                           <Truck className="w-6 h-6 text-blue-600" />
                         </div>
                         <div>
-                          <h4 className="font-medium text-stone-800 mb-2">Professional Packaging</h4>
+                          <h4 className="font-medium text-stone-800 mb-2">
+                            Professional Packaging
+                          </h4>
                           <p className="text-sm text-stone-600 leading-relaxed">
-                            All artworks are professionally packaged with archival materials and 
-                            protective wrapping to ensure safe delivery.
+                            All artworks are professionally packaged with
+                            archival materials and protective wrapping to ensure
+                            safe delivery.
                           </p>
                         </div>
                       </div>
@@ -928,10 +1029,13 @@ Castellano's years of study in Florence are evident in her understanding of Rena
                           <Shield className="w-6 h-6 text-green-600" />
                         </div>
                         <div>
-                          <h4 className="font-medium text-stone-800 mb-2">Fully Insured</h4>
+                          <h4 className="font-medium text-stone-800 mb-2">
+                            Fully Insured
+                          </h4>
                           <p className="text-sm text-stone-600 leading-relaxed">
-                            All shipments are fully insured for the purchase price and 
-                            require signature confirmation upon delivery.
+                            All shipments are fully insured for the purchase
+                            price and require signature confirmation upon
+                            delivery.
                           </p>
                         </div>
                       </div>
@@ -941,10 +1045,13 @@ Castellano's years of study in Florence are evident in her understanding of Rena
                           <Clock className="w-6 h-6 text-amber-600" />
                         </div>
                         <div>
-                          <h4 className="font-medium text-stone-800 mb-2">Processing Time</h4>
+                          <h4 className="font-medium text-stone-800 mb-2">
+                            Processing Time
+                          </h4>
                           <p className="text-sm text-stone-600 leading-relaxed">
-                            Orders are processed within 1-2 business days. You'll receive 
-                            a tracking number once your order ships.
+                            Orders are processed within 1-2 business days.
+                            You'll receive a tracking number once your order
+                            ships.
                           </p>
                         </div>
                       </div>
@@ -954,20 +1061,28 @@ Castellano's years of study in Florence are evident in her understanding of Rena
 
                 {/* Return Policy */}
                 <div className="bg-stone-50 rounded-lg p-8">
-                  <h3 className="font-serif text-2xl text-stone-800 mb-6">Return Policy</h3>
+                  <h3 className="font-serif text-2xl text-stone-800 mb-6">
+                    Return Policy
+                  </h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
-                      <h4 className="font-medium text-stone-800 mb-3">30-Day Returns</h4>
+                      <h4 className="font-medium text-stone-800 mb-3">
+                        30-Day Returns
+                      </h4>
                       <p className="text-sm text-stone-600 leading-relaxed">
-                        We offer a 30-day return policy for all original artworks. 
-                        Items must be returned in original condition with certificate of authenticity.
+                        We offer a 30-day return policy for all original
+                        artworks. Items must be returned in original condition
+                        with certificate of authenticity.
                       </p>
                     </div>
                     <div>
-                      <h4 className="font-medium text-stone-800 mb-3">Return Process</h4>
+                      <h4 className="font-medium text-stone-800 mb-3">
+                        Return Process
+                      </h4>
                       <p className="text-sm text-stone-600 leading-relaxed">
-                        Contact our customer service team to initiate a return. 
-                        We'll provide a prepaid return label for your convenience.
+                        Contact our customer service team to initiate a return.
+                        We'll provide a prepaid return label for your
+                        convenience.
                       </p>
                     </div>
                   </div>
@@ -984,7 +1099,9 @@ Castellano's years of study in Florence are evident in her understanding of Rena
           transition={{ duration: 0.6, delay: 0.8 }}
           className="mt-24"
         >
-          <h2 className="font-serif text-3xl text-stone-800 mb-8 text-center">You May Also Like</h2>
+          <h2 className="font-serif text-3xl text-stone-800 mb-8 text-center">
+            You May Also Like
+          </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {product.related_products.map((item) => (
               <Link
@@ -1071,7 +1188,9 @@ Castellano's years of study in Florence are evident in her understanding of Rena
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between mb-6">
-                <h3 className="font-serif text-xl text-stone-800">Share This Artwork</h3>
+                <h3 className="font-serif text-xl text-stone-800">
+                  Share This Artwork
+                </h3>
                 <button
                   onClick={() => setShowShareModal(false)}
                   className="p-2 hover:bg-stone-100 rounded-lg transition-colors"
@@ -1079,44 +1198,44 @@ Castellano's years of study in Florence are evident in her understanding of Rena
                   <X className="w-5 h-5" />
                 </button>
               </div>
-              
+
               <div className="grid grid-cols-2 gap-4">
                 <button
-                  onClick={() => shareProduct('facebook')}
+                  onClick={() => shareProduct("facebook")}
                   className="flex items-center space-x-3 p-4 border border-stone-200 rounded-lg hover:bg-stone-50 transition-colors"
                 >
                   <div className="w-8 h-8 bg-blue-600 rounded-full"></div>
                   <span className="font-medium">Facebook</span>
                 </button>
-                
+
                 <button
-                  onClick={() => shareProduct('twitter')}
+                  onClick={() => shareProduct("twitter")}
                   className="flex items-center space-x-3 p-4 border border-stone-200 rounded-lg hover:bg-stone-50 transition-colors"
                 >
                   <div className="w-8 h-8 bg-sky-500 rounded-full"></div>
                   <span className="font-medium">Twitter</span>
                 </button>
-                
+
                 <button
-                  onClick={() => shareProduct('pinterest')}
+                  onClick={() => shareProduct("pinterest")}
                   className="flex items-center space-x-3 p-4 border border-stone-200 rounded-lg hover:bg-stone-50 transition-colors"
                 >
                   <div className="w-8 h-8 bg-red-600 rounded-full"></div>
                   <span className="font-medium">Pinterest</span>
                 </button>
-                
+
                 <button
-                  onClick={() => shareProduct('email')}
+                  onClick={() => shareProduct("email")}
                   className="flex items-center space-x-3 p-4 border border-stone-200 rounded-lg hover:bg-stone-50 transition-colors"
                 >
                   <div className="w-8 h-8 bg-stone-600 rounded-full"></div>
                   <span className="font-medium">Email</span>
                 </button>
               </div>
-              
+
               <div className="mt-6 pt-6 border-t border-stone-200">
                 <button
-                  onClick={() => shareProduct('copy')}
+                  onClick={() => shareProduct("copy")}
                   className="w-full flex items-center justify-center space-x-2 p-3 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors"
                 >
                   <Download className="w-4 h-4" />
@@ -1146,7 +1265,9 @@ Castellano's years of study in Florence are evident in her understanding of Rena
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between mb-6">
-                <h3 className="font-serif text-xl text-stone-800">Size Guide</h3>
+                <h3 className="font-serif text-xl text-stone-800">
+                  Size Guide
+                </h3>
                 <button
                   onClick={() => setShowSizeGuide(false)}
                   className="p-2 hover:bg-stone-100 rounded-lg transition-colors"
@@ -1154,39 +1275,48 @@ Castellano's years of study in Florence are evident in her understanding of Rena
                   <X className="w-5 h-5" />
                 </button>
               </div>
-              
+
               <div className="space-y-6">
                 <div className="text-center">
-                  <h4 className="font-medium text-stone-800 mb-4">Artwork Dimensions</h4>
+                  <h4 className="font-medium text-stone-800 mb-4">
+                    Artwork Dimensions
+                  </h4>
                   <div className="bg-stone-50 rounded-lg p-8">
                     <div className="border-2 border-dashed border-stone-300 rounded-lg p-8 relative">
                       <div className="text-center">
                         <p className="text-2xl font-serif text-stone-800 mb-2">
-                          {product.dimensions.width}" × {product.dimensions.height}"
+                          {product.dimensions.width}" ×{" "}
+                          {product.dimensions.height}"
                         </p>
                         <p className="text-stone-600">
-                          ({(product.dimensions.width * 2.54).toFixed(1)}cm × {(product.dimensions.height * 2.54).toFixed(1)}cm)
+                          ({(product.dimensions.width * 2.54).toFixed(1)}cm ×{" "}
+                          {(product.dimensions.height * 2.54).toFixed(1)}cm)
                         </p>
                       </div>
                     </div>
                   </div>
                 </div>
-                
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
-                    <h4 className="font-medium text-stone-800 mb-3">Recommended Viewing Distance</h4>
+                    <h4 className="font-medium text-stone-800 mb-3">
+                      Recommended Viewing Distance
+                    </h4>
                     <p className="text-sm text-stone-600">
-                      For optimal viewing, stand 6-8 feet away from this artwork. 
-                      This distance allows you to appreciate both the overall composition 
-                      and the fine details of the brushwork.
+                      For optimal viewing, stand 6-8 feet away from this
+                      artwork. This distance allows you to appreciate both the
+                      overall composition and the fine details of the brushwork.
                     </p>
                   </div>
-                  
+
                   <div>
-                    <h4 className="font-medium text-stone-800 mb-3">Wall Space Requirements</h4>
+                    <h4 className="font-medium text-stone-800 mb-3">
+                      Wall Space Requirements
+                    </h4>
                     <p className="text-sm text-stone-600">
-                      Allow at least 6 inches of wall space on all sides for proper visual breathing room. 
-                      Consider the height of furniture when planning placement.
+                      Allow at least 6 inches of wall space on all sides for
+                      proper visual breathing room. Consider the height of
+                      furniture when planning placement.
                     </p>
                   </div>
                 </div>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
 
 const Signup = () => {
   const [email, setEmail] = useState("");
@@ -134,12 +134,14 @@ const Signup = () => {
                 placeholder="Create a password"
               />
             </div>
-            <button
-              type="submit"
-              className="w-full bg-white text-black hover:bg-black hover:text-white font-semibold py-2 rounded-lg transition duration-300 shadow-md"
-            >
-              Register
-            </button>
+            <Link to="/login">
+              <button
+                type="submit"
+                className="w-full bg-white text-black hover:bg-black hover:text-white font-semibold py-2 rounded-lg transition duration-300 shadow-md"
+              >
+                Register
+              </button>
+            </Link>
           </form>
         )}
       </div>

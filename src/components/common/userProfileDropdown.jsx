@@ -1,15 +1,23 @@
 import React, { useRef } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
+import { useAuth } from "../../context/authContext";
+import { useNavigate } from "react-router-dom";
 
 const UserProfileDropdown = ({
   userDropdownOpen,
   setUserDropdownOpen,
-  handleLogout,
   userDropdownRef,
 }) => {
   const user = JSON.parse(sessionStorage.getItem("user"));
 
+  const { logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    navigate("/");
+  };
   return (
     <div className="relative" ref={userDropdownRef}>
       <button
