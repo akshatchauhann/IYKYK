@@ -88,6 +88,14 @@ exports.loginAdmin = async (req, res) => {
       { expiresIn: "7d" }
     );
 
+    // Set token in httpOnly cookie
+    res.cookie("accessToken", token, {
+      httpOnly: true,
+      secure: false, // set false for local development to allow cookie over http
+      sameSite: "lax",
+      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+    });
+
     res.json({
       message: "Admin login successful",
       user: { name: user.name, email: user.email, role: user.role },

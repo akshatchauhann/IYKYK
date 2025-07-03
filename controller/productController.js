@@ -21,12 +21,31 @@ exports.getProductById = async (req, res) => {
 
 exports.createProduct = async (req, res) => {
   try {
-    const newProduct = await Product.create(req.body);
+    const { name, description, price, category, stock, artist } = req.body;
+
+    // Handle single image from req.file
+    let images = [];
+    if (req.file) {
+      images = [{ url: req.file.path }];
+    }
+
+    const newProduct = await Product.create({
+      name,
+      description,
+      price,
+      category,
+      stock,
+      artist,
+      images,
+    });
+
     res.status(201).json(newProduct);
   } catch (err) {
-    res.status(400).json({ message: "Error creating product" });
+    res.status(400).json({ message: "Error creating product", error: err.message });
   }
 };
+
+
 
 exports.updateProduct = async (req, res) => {
   try {

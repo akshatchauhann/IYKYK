@@ -1,66 +1,117 @@
-const Cart = require("../models/cartModel");
-const Product = require("../models/productModel");
+const mongoose = require("mongoose");
+const Cart     = require("../models/cartModel");
+const Product  = require("../models/productModel")
 
 exports.getCart = async (req, res) => {
   try {
-    const cart = await Cart.findOne({ userId: req.userId }).populate(
-      "items.productId"
-    );
-    if (!cart) return res.status(200).json({ items: [], totalAmount: 0 });
+    const cart = await Cart.findOne({ user: req.user._id })
+                           .populate("items.product");
+    if (!cart) {
+      return res.json({ items: [], totalAmount: 0 });
+    }
     res.json(cart);
   } catch (err) {
+    console.error("getCart error:", err);
     res.status(500).json({ message: "Error fetching cart" });
   }
 };
 
+/* --------------------------------------------------
+   POST /cart/add
+   body: { productId, quantity }
+--------------------------------------------------*/
 exports.addToCart = async (req, res) => {
   try {
-    const { productId, quantity = 1 } = req.body;
+    let { productId, quantity = 1 } = req.body;
+    productId = String(productId).trim();
+
+    // Validate id & quantity
+    if (!mongoose.Types.ObjectId.isValid(productId)) {
+      return res.status(400).json({ message: "Invalid product ID format" });
+    }
+    if (quantity < 1 || !Number.isInteger(quantity)) {
+      return res.status(400).json({ message: "Quantity must be a positive integer" });
+    }
+
+    // Ensure product exists
     const product = await Product.findById(productId);
     if (!product) return res.status(404).json({ message: "Product not found" });
 
-    let cart = await Cart.findOne({ userId: req.userId });
-    if (!cart) {
-      cart = new Cart({ userId: req.userId, items: [], totalAmount: 0 });
-    }
+    // Get or create cart
+    let cart = await Cart.findOne({ user: req.user._id });
+    if (!cart) cart = new Cart({ user: req.user._id, items: [] });
 
+    // Update or push item
     const existingItem = cart.items.find(
-      (item) => item.productId.toString() === productId
+      (it) => it.product && it.product.equals(productId)
     );
+
     if (existingItem) {
       existingItem.quantity += quantity;
     } else {
-      cart.items.push({ productId, quantity, priceAtAddition: product.price });
+      cart.items.push({
+        product: productId,
+        quantity,
+        priceAtAddition: product.price
+      });
     }
 
+    // Re‑calc total
     cart.totalAmount = cart.items.reduce(
-      (sum, item) => sum + item.quantity * item.priceAtAddition,
+      (sum, it) => sum + it.quantity * it.priceAtAddition,
       0
     );
+
     await cart.save();
-    res.json(cart);
+    res.json({ message: "Product added to cart", cart });
   } catch (err) {
-    res.status(400).json({ message: "Error adding to cart" });
+    console.error("addToCart error:", err);
+    res.status(500).json({ message: "Internal server error", error: err.message });
   }
 };
 
 exports.removeFromCart = async (req, res) => {
   try {
-    const { productId } = req.params;
-    const cart = await Cart.findOne({ userId: req.userId });
-    if (!cart) return res.status(404).json({ message: "Cart not found" });
+    let { productId } = req.params;
+    productId = String(productId).trim();
 
-    cart.items = cart.items.filter(
-      (item) => item.productId.toString() !== productId
-    );
+    if (!mongoose.Types.ObjectId.isValid(productId)) {
+      return res.status(400).json({ message: "Invalid product ID format" });
+    }
+
+    const targetId = new mongoose.Types.ObjectId(productId);
+
+    const cart = await Cart.findOne({ user: req.user._id }).populate("items.product");
+
+    if (!cart) {
+      return res.status(404).json({ message: "Cart not found" });
+    }
+
+    const originalLength = cart.items.length;
+
+    // ✅ Safe filtering to avoid undefined product or _id
+    cart.items = cart.items.filter((item) => {
+      return (
+        item.product &&
+        item.product._id &&
+        !item.product._id.equals(targetId)
+      );
+    });
+
+    if (cart.items.length === originalLength) {
+      return res.status(404).json({ message: "Product not found in cart" });
+    }
+
     cart.totalAmount = cart.items.reduce(
       (sum, item) => sum + item.quantity * item.priceAtAddition,
       0
     );
-    await cart.save();
 
-    res.json(cart);
+    await cart.save();
+    res.json({ message: "Item removed from cart", cart });
+
   } catch (err) {
-    res.status(400).json({ message: "Error removing from cart" });
+    console.error("🛑 removeFromCart error:", err);
+    res.status(500).json({ message: "Error removing item from cart", error: err.message });
   }
 };
