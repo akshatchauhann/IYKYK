@@ -16,6 +16,7 @@ const Signup = () => {
     try {
       const res = await fetch("http://localhost:5005/users/register/send-otp", {
         method: "POST",
+        credentials: "include",
         headers: {
           "Content-Type": "application/json",
         },
@@ -38,9 +39,9 @@ const Signup = () => {
     try {
       const res = await fetch("http://localhost:5005/users/register/verify", {
         method: "POST",
+        credentials: "include", // 👈 sends the cookie
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
         },
         body: JSON.stringify({ email, otp, name, password }),
       });
