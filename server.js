@@ -67,8 +67,9 @@ app.use("/users", require("./routes/userRoutes"));
 app.use("/admin", require("./routes/admin/adminRoutes"));
 app.use("/addresses", require("./routes/addressRoutes"));
 app.use("/cart", require("./routes/cartRoutes"));
-// app.use("/orders", require("./routes/orderRoutes")); // Uncomment when ready
-app.use("/products", require("./routes/productRoutes")); // product routes
+app.use("/orders", require("./routes/orderRoutes"));
+app.use("/products", require("./routes/productRoutes"));
+app.use("/wishlist", require("./routes/wishlistRoutes"));
 
 // ✅ Default route
 app.get("/", (req, res) => {
