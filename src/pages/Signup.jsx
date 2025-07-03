@@ -121,7 +121,7 @@ const Signup = () => {
           >
             <div className="relative group">
 
-              // Border light animation 
+              
 
               <div className="absolute -inset-[1px] rounded-2xl overflow-hidden">
                 {["top", "right", "bottom", "left"].map((side, i) => (
