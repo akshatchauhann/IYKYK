@@ -1,4 +1,5 @@
-const User = require("../../models/userModel");
+const User = require("../../models/userModel");  // ✅ MUST be the user model
+
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const otpStore = require("../../utils/otpStore");
@@ -11,7 +12,15 @@ const allowedRoles = ["admin", "superadmin"];
  */
 exports.registerAdmin = async (req, res) => {
   try {
-    const { email, otp, name, password, role } = req.body;
+    let { email, otp, name, password, role } = req.body;
+
+    // Normalize role to lowercase
+    if (role) {
+      role = role.toLowerCase();
+    }
+
+    console.log("Register Admin - role:", role);
+    console.log("Register Admin - password (plain):", password);
 
     // Check if role is valid for admin
     if (!allowedRoles.includes(role)) {
@@ -31,11 +40,10 @@ exports.registerAdmin = async (req, res) => {
     }
 
     // Create new admin user
-    const hashedPassword = await bcrypt.hash(password, 10);
     const newAdmin = new User({
       name,
       email,
-      password: hashedPassword,
+      password,
       role,
     });
 
@@ -64,45 +72,70 @@ exports.registerAdmin = async (req, res) => {
  */
 exports.loginAdmin = async (req, res) => {
   try {
-    const { email, password, role } = req.body;
+    const { email, password } = req.body;
 
-    const user = await User.findOne({ email });
-    if (!user || !allowedRoles.includes(user.role)) {
-      return res.status(401).json({ message: "Invalid admin credentials" });
+    console.log("Login attempt with email:", email);
+
+    /* ---------- 1. Basic field validation ---------- */
+    if (!email || !password) {
+      console.log("Missing email or password");
+      return res.status(400).json({ message: "Email and password are required" });
     }
 
-    if (user.role !== role) {
-      return res
-        .status(403)
-        .json({ message: `Role mismatch. Found: ${user.role}` });
+    /* ---------- 2. Look‑up account ---------- */
+    const user = await User.findOne({ email }).select("+password"); // make sure password is selected
+    if (!user) {
+      console.log("User not found for email:", email);
+      return res.status(404).json({ message: "Account not found" });
     }
 
-    const isMatch = await bcrypt.compare(password, user.password);
+    /* ---------- 3. Enforce admin role ---------- */
+    if (user.role !== "admin") {
+      console.log("User role is not admin:", user.role);
+      return res.status(403).json({ message: "Access denied: not an admin" });
+    }
+    console.log("Plain password received:", password);
+    console.log("Stored hashed password:", user.password);
+    /* ---------- 4. Verify password ---------- */
+    const isMatch = await user.comparePassword(password);          // uses schema method
+    console.log("Password match result:", isMatch);
     if (!isMatch) {
       return res.status(401).json({ message: "Invalid password" });
     }
 
+    /* ---------- 5. Sign JWT ---------- */
+    if (!process.env.JWT_SECRET) {
+      throw new Error("Missing JWT_SECRET env variable");
+    }
     const token = jwt.sign(
-      { userId: user._id, role: user.role },
+      { id: user._id, role: user.role },
       process.env.JWT_SECRET,
       { expiresIn: "7d" }
     );
 
-    // Set token in httpOnly cookie
+    /* ---------- 6. Send cookie + response ---------- */
     res.cookie("accessToken", token, {
       httpOnly: true,
-      secure: false, // set false for local development to allow cookie over http
       sameSite: "lax",
-      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+      secure: false,                 // set true in production (HTTPS)
+      maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
-    res.json({
+    return res.json({
       message: "Admin login successful",
-      user: { name: user.name, email: user.email, role: user.role },
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+      },
       token,
     });
   } catch (err) {
     console.error("Admin login error:", err);
-    res.status(500).json({ message: "Server error during login" });
+    res.status(500).json({
+      message: "Server error during admin login",
+      error: err.message,            // remove in production if you don’t want to expose details
+    });
   }
 };

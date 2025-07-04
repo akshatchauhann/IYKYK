@@ -23,6 +23,16 @@ exports.createProduct = async (req, res) => {
   try {
     const { name, description, price, category, stock, artist } = req.body;
 
+    // Basic validation
+    if (!name || !description || !price || !category || !stock) {
+      return res.status(400).json({ message: "Missing required fields" });
+    }
+
+    // Validate price and stock as numbers
+    if (isNaN(price) || isNaN(stock)) {
+      return res.status(400).json({ message: "Price and stock must be numbers" });
+    }
+
     // Handle single image from req.file
     let images = [];
     if (req.file) {
@@ -32,15 +42,16 @@ exports.createProduct = async (req, res) => {
     const newProduct = await Product.create({
       name,
       description,
-      price,
+      price: Number(price),
       category,
-      stock,
+      stock: Number(stock),
       artist,
       images,
     });
 
     res.status(201).json(newProduct);
   } catch (err) {
+    console.error("Error creating product:", err);
     res.status(400).json({ message: "Error creating product", error: err.message });
   }
 };
