@@ -136,10 +136,40 @@ const sendOtpEmail = async (to, otp) => {
   });
 };
 
+const paymentConfirmation = async (to, order) => {
+  const html = `
+    <h2>🎉 Payment Successful!</h2>
+    <p>Hi ${order.userName || "Customer"},</p>
+    <p>Your payment for <strong>Order #${
+      order._id
+    }</strong> has been successfully received.</p>
+
+    <ul>
+      <li><strong>Total Paid:</strong> ₹${order.totalAmount}</li>
+      <li><strong>Payment Method:</strong> ${order.paymentMethod}</li>
+      <li><strong>Status:</strong> ${order.paymentStatus}</li>
+      <li><strong>Order Date:</strong> ${new Date(
+        order.createdAt
+      ).toLocaleString()}</li>
+    </ul>
+
+    <p>We'll notify you once your order is shipped.</p>
+
+    <p>Thank you for shopping with <strong>Kalaswati</strong>! 🙏</p>
+  `;
+
+  return await sendEmail({
+    to,
+    subject: "✅ Payment Confirmation – Kalaswati Order",
+    html,
+  });
+};
+
 module.exports = {
   sendEmail,
   sendOrderConfirmation,
   sendContactReply,
   sendPasswordReset,
   sendOtpEmail,
+  paymentConfirmation,
 };

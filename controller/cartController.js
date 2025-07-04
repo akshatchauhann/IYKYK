@@ -115,3 +115,24 @@ exports.removeFromCart = async (req, res) => {
     res.status(500).json({ message: "Error removing item from cart", error: err.message });
   }
 };
+
+exports.clearCart = async (req, res) => {
+  try {
+    const cart = await Cart.findOne({ user: req.user._id });
+
+    if (!cart) {
+      return res.status(404).json({ message: "Cart not found" });
+    }
+
+    cart.items = [];
+    cart.totalAmount = 0;
+    cart.updatedAt = Date.now();
+
+    await cart.save();
+
+    res.status(200).json({ message: "Cart cleared successfully", cart });
+  } catch (err) {
+    console.error("clearCart error:", err);
+    res.status(500).json({ message: "Error clearing cart", error: err.message });
+  }
+};

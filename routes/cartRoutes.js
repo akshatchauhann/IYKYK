@@ -5,7 +5,6 @@ const express = require("express");
 const router = express.Router();
 const {
   getCart,
- 
   removeFromCart,
   clearCart,
 } = require("../controller/cartController");
@@ -18,6 +17,8 @@ router.delete("/remove/:productId", authMiddleware, (req, res, next) => {
   console.log("🧹 DELETE /cart/remove hit with:", req.params.productId);
   next();
 }, removeFromCart);
+
+router.delete("/clear", authMiddleware, clearCart);
 
 
 module.exports = router;

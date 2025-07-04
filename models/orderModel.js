@@ -32,6 +32,9 @@ const orderSchema = new mongoose.Schema({
   razorpayOrderId: { type: String, default: null }, // From Razorpay (optional)
   razorpayPaymentId: { type: String, default: null }, // From Razorpay (optional)
   paymentSignature: { type: String, default: null }, // For verification
+  totalAmount: { type: Number, required: true },
+  isDelivered: { type: Boolean, default: false },
+  createdAt: { type: Date, default: Date.now },
 
   createdAt: { type: Date, default: Date.now },
 });
