@@ -16,8 +16,8 @@ const protectAdmin  = require("../middleware/adminMiddleware");
 router.get("/", getAllProducts);
 router.get("/:id", getProductById);
 router.delete("/:id", authMiddleware, protectAdmin , deleteProduct);
-router.post("/", authMiddleware, protectAdmin, upload.array("images", 5), createProduct);
-router.put("/:id", authMiddleware, protectAdmin, upload.array("images", 5), updateProduct);
+router.post("/", authMiddleware, protectAdmin, upload.single("image"), createProduct);
+router.put("/:id", authMiddleware, protectAdmin, upload.single("image"), updateProduct);
 router.post("/:id/reviews", authMiddleware, createProductReview);
 
 module.exports = router;

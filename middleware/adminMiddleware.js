@@ -1,5 +1,5 @@
 const jwt = require("jsonwebtoken");
-const Admin = require("../models/adminModel");
+const User = require("../models/userModel");
 
 const protectAdmin = async (req, res, next) => {
   try {
@@ -10,13 +10,13 @@ const protectAdmin = async (req, res, next) => {
     }
 
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    const admin = await Admin.findById(decoded.id).select("-password");
+    const user = await User.findById(decoded.id).select("-password");
 
-    if (!admin) {
+    if (!user || user.role !== "admin") {
       return res.status(401).json({ message: "Admin not found" });
     }
 
-    req.admin = admin; // ✅ Attach admin to request
+    req.admin = user; // ✅ Attach admin to request
     next();
   } catch (err) {
     console.error("Admin Auth Error:", err.message);
