@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 const Signup = () => {
   const [email, setEmail] = useState("");
@@ -9,6 +9,8 @@ const Signup = () => {
   const [error, setError] = useState("");
   const [isOtpSent, setIsOtpSent] = useState(false);
 
+  const navigate = useNavigate();
+
   const sendOtp = async (e) => {
     e.preventDefault();
     setError("");
@@ -16,6 +18,7 @@ const Signup = () => {
     try {
       const res = await fetch("http://localhost:5005/users/register/send-otp", {
         method: "POST",
+        credentials: "include",
         headers: {
           "Content-Type": "application/json",
         },
@@ -38,9 +41,9 @@ const Signup = () => {
     try {
       const res = await fetch("http://localhost:5005/users/register/verify", {
         method: "POST",
+        credentials: "include", // 👈 sends the cookie
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
         },
         body: JSON.stringify({ email, otp, name, password }),
       });
@@ -48,6 +51,7 @@ const Signup = () => {
       const data = await res.json();
       if (!res.ok) throw new Error(data.message);
 
+      navigate("/login");
       console.log("User registered:", data);
       // Optionally store token, redirect, etc.
     } catch (err) {
@@ -134,14 +138,12 @@ const Signup = () => {
                 placeholder="Create a password"
               />
             </div>
-            <Link to="/login">
-              <button
-                type="submit"
-                className="w-full bg-white text-black hover:bg-black hover:text-white font-semibold py-2 rounded-lg transition duration-300 shadow-md"
-              >
-                Register
-              </button>
-            </Link>
+            <button
+              type="submit"
+              className="w-full bg-white text-black hover:bg-black hover:text-white font-semibold py-2 rounded-lg transition duration-300 shadow-md"
+            >
+              Register
+            </button>
           </form>
         )}
       </div>
