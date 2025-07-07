@@ -110,3 +110,38 @@ exports.updateOrderStatus = async (req, res) => {
       .json({ message: "Error updating order", error: err.message });
   }
 };
+
+exports.initOrder = async (req, res) => {
+  try {
+    const order = new Order({
+      user: req.user._id,
+      items: [],
+      totalAmount: 0,
+      status: "initiated",
+      paymentStatus: "pending",
+    });
+    await order.save();
+    res.status(201).json({ message: "Order token created", orderId: order._id });
+  } catch (err) {
+    res.status(500).json({ message: "Failed to initialize order", error: err.message });
+  }
+};
+
+// 🔹 Step 2: Add shipping to order
+exports.addShipping = async (req, res) => {
+  try {
+    const { orderId } = req.params;
+    const { fullName, mobile, pin, address, city, state, country } = req.body;
+
+    const order = await Order.findById(orderId);
+    if (!order) return res.status(404).json({ message: "Order not found" });
+
+    order.shippingAddress = { fullName, mobile, pin, address, city, state, country };
+    order.status = "shipping-added";
+    await order.save();
+
+    res.json({ message: "Shipping details added", order });
+  } catch (err) {
+    res.status(500).json({ message: "Failed to add shipping", error: err.message });
+  }
+};

@@ -3,12 +3,19 @@ const router = express.Router();
 const {
   createOrder,
   verifyPayment,
-} = require("../controllers/paymentController");
+  placeCodOrder,
+ 
+} = require("../controller/paymentController");
+const auth = require("../middleware/authMiddleware");
 
-// Create Razorpay order
-router.post("/razorpay", createOrder);
+// Create Razorpay order with token
+router.post("/create/:orderId", auth, createOrder);
 
-// Verify Razorpay payment after frontend receives success
-router.post("/verify", verifyPayment);
+// Verify Razorpay payment
+router.post("/verify", auth, verifyPayment);
+
+// Place COD order
+router.post("/cod", auth, placeCodOrder);
+
 
 module.exports = router;

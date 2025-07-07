@@ -1,4 +1,15 @@
-const mongoose = require("mongoose");
+  const mongoose = require("mongoose");
+
+// Embedded Shipping Address Schema
+const shippingAddressSchema = new mongoose.Schema({
+  fullName: { type: String, required: true },
+  mobile: { type: String, required: true },
+  pin: { type: String, required: true },
+  address: { type: String, required: true },
+  city: { type: String, default: "" },
+  state: { type: String, required: true },
+  country: { type: String, default: "India" },
+}, { _id: false });
 
 const orderSchema = new mongoose.Schema({
   user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
@@ -9,34 +20,29 @@ const orderSchema = new mongoose.Schema({
     },
   ],
   shippingAddress: {
-    type: Object, // Can be replaced with embedded address schema
-    required: true,
+    type: shippingAddressSchema,
+    required: false ,
   },
   status: {
     type: String,
-    enum: ["pending", "processing", "shipped", "delivered", "cancelled"],
-    default: "pending",
+    enum: ["initiated", "shipping-added", "payment-pending", "confirmed", "cancelled"],
+    default: "initiated",
   },
-  total: { type: Number, required: true },
-
+  totalAmount: { type: Number, required: true },
   paymentMethod: {
     type: String,
     enum: ["razorpay", "upi", "cod"],
-    required: true,
+    required: false,
   },
   paymentStatus: {
     type: String,
     enum: ["paid", "pending", "failed"],
     default: "pending",
   },
-  razorpayOrderId: { type: String, default: null }, // From Razorpay (optional)
-  razorpayPaymentId: { type: String, default: null }, // From Razorpay (optional)
-  paymentSignature: { type: String, default: null }, // For verification
-  totalAmount: { type: Number, required: true },
+  razorpayOrderId: { type: String, default: null },
+  razorpayPaymentId: { type: String, default: null },
+  paymentSignature: { type: String, default: null },
   isDelivered: { type: Boolean, default: false },
-  createdAt: { type: Date, default: Date.now },
-
-  createdAt: { type: Date, default: Date.now },
-});
+}, { timestamps: true });
 
 module.exports = mongoose.model("Order", orderSchema);
