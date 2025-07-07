@@ -49,6 +49,7 @@ const AdminLayout = ({ children }) => (
   <div className="relative">
     <CustomCursor />
     <ScrollToTop />
+    
     {children}
   </div>
 );
@@ -120,7 +121,7 @@ const App = () => {
               <Route path="/userprofile" element={<UserProfile />} />
               <Route path="/cart" element={<Cart />} />
               <Route path="/orders" element={<Orders />} />
-              <Route path="/productdetail" element={<ProductDetail />} />
+              <Route path="/product/:id" element={<ProductDetail />} />
               <Route path="/addresses" element={<Addresses />} />
               <Route path="/wishlist" element={<Wishlist />} />
               <Route path="/notifications" element={<Notifications />} />
