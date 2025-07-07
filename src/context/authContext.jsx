@@ -33,10 +33,15 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = async () => {
-    await fetch("http://localhost:5005/users/logout", {
-      credentials: "include",
-    });
-    setUser(null);
+    try {
+      await fetch("http://localhost:5005/users/logout", {
+        method: "POST",
+        credentials: "include",
+      });
+      setUser(null);
+    } catch {
+      console.log("Could not fetch the logout api");
+    }
   };
 
   return (
