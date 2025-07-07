@@ -2,7 +2,6 @@ import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { useAuth } from "../../context/authContext";
-import { Link } from "react-router-dom";
 
 const AdminLogin = () => {
   const navigate = useNavigate();
@@ -19,6 +18,7 @@ const AdminLogin = () => {
     try {
       const res = await fetch("http://localhost:5005/admin/login", {
         method: "POST",
+        credentials: "include",
         headers: {
           "Content-Type": "application/json",
         },
@@ -29,8 +29,6 @@ const AdminLogin = () => {
       if (!res.ok) throw new Error(data.message);
 
       login(data.token);
-      sessionStorage.setItem("token", data.token);
-      localStorage.setItem("user", JSON.stringify(data.user));
 
       console.log("Admin login successful:", data);
 
@@ -106,14 +104,12 @@ const AdminLogin = () => {
             </select>
           </div>
 
-          <Link to="/admin/dashboard">
-            <button
-              type="submit"
-              className="w-full bg-white text-black hover:bg-black hover:text-white font-semibold py-2 rounded-lg transition duration-300 shadow-md"
-            >
-              Log In
-            </button>
-          </Link>
+          <button
+            type="submit"
+            className="w-full bg-white text-black hover:bg-black hover:text-white font-semibold py-2 rounded-lg transition duration-300 shadow-md"
+          >
+            Log In
+          </button>
         </form>
 
         <p className="text-center text-white/80 text-sm mt-4">
