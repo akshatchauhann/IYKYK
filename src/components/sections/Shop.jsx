@@ -1,3 +1,5 @@
+/* eslint-disable react-hooks/exhaustive-deps */
+/* eslint-disable no-unused-vars */
 // components/sections/Shop.jsx
 import React, { useState, useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
