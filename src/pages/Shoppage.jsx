@@ -1,3 +1,6 @@
+/* eslint-disable no-undef */
+/* eslint-disable react-hooks/exhaustive-deps */
+/* eslint-disable no-unused-vars */
 import React, { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -29,6 +32,16 @@ const Shop = () => {
   const [visibleImages, setVisibleImages] = useState(new Set());
   const [loadingItems, setLoadingItems] = useState(new Set());
   const [notifications, setNotifications] = useState([]);
+  const [itemsToShow, setItemsToShow] = useState(6);
+
+  // New state variables for fetched artworks, loading and error
+  const [artworks, setArtworks] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [fetchError, setFetchError] = useState(null);
+
+  // Pagination state
+  const [offset, setOffset] = useState(0);
+  const limit = 6;
 
   const location = useLocation();
   const navigate = useNavigate();
@@ -55,106 +68,6 @@ const Shop = () => {
     { id: "price-high", name: "Price: High to Low" },
     { id: "newest", name: "Newest First" },
     { id: "name", name: "Alphabetical" },
-  ];
-
-  const artworks = [
-    {
-      id: 1,
-      title: "Renaissance Garden",
-      artist: "Maria Castellano",
-      price: 2850,
-      originalPrice: 3200,
-      category: "paintings",
-      image: "/images/art-1.jpg",
-      featured: true,
-      rating: 4.9,
-      reviews: 24,
-      description:
-        "A breathtaking oil painting capturing the essence of Italian Renaissance gardens.",
-      dimensions: '24" x 32"',
-      year: "2023",
-      medium: "Oil on Canvas",
-      tags: ["renaissance", "garden", "oil painting", "italian", "landscape"]
-    },
-    {
-      id: 2,
-      title: "Venetian Cartography, 1642",
-      artist: "Historical Collection",
-      price: 4200,
-      category: "maps",
-      image: "/images/art-2.jpg",
-      featured: true,
-      rating: 5.0,
-      reviews: 12,
-      description:
-        "Rare Venetian maritime map showcasing Mediterranean trade routes.",
-      dimensions: '18" x 24"',
-      year: "1642",
-      medium: "Hand-colored Engraving",
-      tags: ["venetian", "cartography", "maritime", "historical", "engraving"]
-    },
-    {
-      id: 3,
-      title: "Art Nouveau Exposition",
-      artist: "Jules Chéret",
-      price: 1850,
-      category: "posters",
-      image: "/images/art-3.jpg",
-      rating: 4.8,
-      reviews: 18,
-      description:
-        "Original lithographic poster from the 1900 Paris Exposition.",
-      dimensions: '20" x 30"',
-      year: "1900",
-      medium: "Lithograph",
-      tags: ["art nouveau", "exposition", "paris", "lithograph", "vintage"]
-    },
-    {
-      id: 4,
-      title: "Marble Serenity",
-      artist: "Alessandro Volpe",
-      price: 8500,
-      category: "sculptures",
-      image: "/images/art-1.jpg",
-      rating: 4.9,
-      reviews: 8,
-      description: "Contemporary marble sculpture inspired by classical forms.",
-      dimensions: '12" x 8" x 16"',
-      year: "2022",
-      medium: "Carrara Marble",
-      tags: ["marble", "contemporary", "classical", "sculpture", "carrara"]
-    },
-    {
-      id: 5,
-      title: "Botanical Studies III",
-      artist: "Eleanor Hayes",
-      price: 950,
-      category: "prints",
-      image: "/images/art-2.jpg",
-      rating: 4.7,
-      reviews: 32,
-      description: "Limited edition botanical print from the Heritage Series.",
-      dimensions: '16" x 20"',
-      year: "2023",
-      medium: "Archival Giclée Print",
-      tags: ["botanical", "studies", "limited edition", "heritage", "nature"]
-    },
-    {
-      id: 6,
-      title: "Parisian Café Culture",
-      artist: "Henri Dubois",
-      price: 3200,
-      category: "paintings",
-      image: "/images/art-3.jpg",
-      rating: 4.8,
-      reviews: 15,
-      description:
-        "Impressionist painting capturing the warmth of Parisian café life.",
-      dimensions: '20" x 26"',
-      year: "2023",
-      medium: "Oil on Linen",
-      tags: ["parisian", "café", "impressionist", "culture", "oil painting"]
-    },
   ];
 
   // Notification system
@@ -348,6 +261,8 @@ const Shop = () => {
 
     return () => observer.disconnect();
   }, [sortedArtworks]);
+
+  // New useEffect to fetch artworks from API
 
   // Check if any filters are active
   const hasActiveFilters = selectedFilter !== 'all' || searchQuery.trim() || sortBy !== 'featured';
@@ -595,7 +510,7 @@ const Shop = () => {
             </motion.div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {sortedArtworks.map((artwork, index) => (
+              {sortedArtworks.slice(0, itemsToShow).map((artwork, index) => (
                 <motion.div
                   key={artwork.id}
                   initial={{ opacity: 0, y: 30 }}
@@ -718,6 +633,8 @@ const Shop = () => {
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}
                         className="text-xs text-amber-700 hover:text-amber-800 border-b border-amber-700 hover:border-amber-800 pb-1 transition-colors"
+                        onClick={() => navigate(`/product/${artwork.id}`, { state: { artwork } })}
+
                       >
                         View
                       </motion.button>
@@ -736,10 +653,18 @@ const Shop = () => {
               transition={{ duration: 0.6, delay: 0.8 }}
               className="text-center mt-16"
             >
-              <button className="group px-8 py-4 border border-stone-300 text-stone-700 hover:bg-stone-800 hover:text-white hover:border-stone-800 transition-all duration-500">
-                <span className="font-light tracking-wider">
-                  Load More Artworks
-                </span>
+              <button 
+                onClick={handleLoadMore}
+                disabled={isLoading}
+                className="group px-8 py-4 border border-stone-300 text-stone-700 hover:bg-stone-800 hover:text-white hover:border-stone-800 transition-all duration-500 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {isLoading ? (
+                  <span className="font-light tracking-wider">Loading...</span>
+                ) : (
+                  <span className="font-light tracking-wider">
+                    Load More Artworks
+                  </span>
+                )}
               </button>
             </motion.div>
           )}

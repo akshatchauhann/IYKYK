@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars */
 import React, { useState } from "react";
 import {
   CreditCard,
@@ -271,7 +272,7 @@ const Payments = () => {
   const handleEditCard = (card) => {
     setEditingCard(card);
     setNewCard({
-      number: `•••• •••• •••• ${card.last4}`,
+      number:` •••• •••• •••• ${card.last4}`,
       expiryMonth: card.expiryMonth,
       expiryYear: card.expiryYear,
       cvc: "",
