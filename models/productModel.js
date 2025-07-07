@@ -27,14 +27,12 @@ const productSchema = new mongoose.Schema(
       required: [true, "Category is required"],
       enum: ["Painting", "Photography", "Drawing", "Poster", "Maps"], // Adjust categories as needed
     },
-    images: [
-      {
-        url: {
-          type: String,
-          required: true,
-        },
-      },
-    ],
+
+    images: {
+      type: [String], // ✅ array of strings
+      required: true,
+    },
+
     artist: {
       type: String,
       required: [true, "Artist name is required"],

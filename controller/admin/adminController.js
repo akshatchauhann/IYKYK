@@ -4,7 +4,7 @@ const jwt = require("jsonwebtoken");
 const otpStore = require("../../utils/otpStore");
 
 // Allowed admin roles
-const allowedRoles = ["admin", "superadmin"];
+const allowedRoles = ["admin"];
 
 /**
  * Register Admin - with OTP and role
@@ -13,45 +13,51 @@ exports.registerAdmin = async (req, res) => {
   try {
     const { email, otp, name, password, role } = req.body;
 
-    // Check if role is valid for admin
     if (!allowedRoles.includes(role)) {
       return res.status(400).json({ message: "Invalid admin role" });
     }
 
-    // OTP verification
     const stored = otpStore.get(email);
     if (!stored || stored.otp !== otp) {
       return res.status(403).json({ message: "Invalid or expired OTP" });
     }
 
-    // Check if admin already exists
     const existingUser = await User.findOne({ email });
     if (existingUser) {
       return res.status(409).json({ message: "Admin already registered" });
     }
 
-    // Create new admin user
-    const hashedPassword = await bcrypt.hash(password, 10);
     const newAdmin = new User({
       name,
       email,
-      password: hashedPassword,
+      password,
       role,
     });
 
     await newAdmin.save();
+    otpStore.remove(email);
 
-    // Create JWT
     const token = jwt.sign(
-      { userId: newAdmin._id, role: newAdmin.role },
+      { id: newAdmin._id, email: newAdmin.email, role: newAdmin.role },
       process.env.JWT_SECRET,
-      { expiresIn: "7d" }
+      { expiresIn: "1d" }
     );
+
+    res.cookie("accessToken", token, {
+      httpOnly: true,
+      secure: false, // Set to true in production
+      sameSite: "Lax",
+      maxAge: 24 * 60 * 60 * 1000, // 1 day
+    });
 
     return res.status(201).json({
       message: "Admin registered successfully",
-      user: { name: newAdmin.name, email: newAdmin.email, role: newAdmin.role },
-      token,
+      user: {
+        id: newAdmin._id,
+        name: newAdmin.name,
+        email: newAdmin.email,
+        role: newAdmin.role,
+      },
     });
   } catch (err) {
     console.error("Admin registration error:", err);
@@ -83,15 +89,26 @@ exports.loginAdmin = async (req, res) => {
     }
 
     const token = jwt.sign(
-      { userId: user._id, role: user.role },
+      { id: user._id, email: user.email, role: user.role },
       process.env.JWT_SECRET,
-      { expiresIn: "7d" }
+      { expiresIn: "1d" }
     );
+
+    res.cookie("accessToken", token, {
+      httpOnly: true,
+      secure: false, // Set to true in production
+      sameSite: "Lax",
+      maxAge: 24 * 60 * 60 * 1000, // 1 day
+    });
 
     res.json({
       message: "Admin login successful",
-      user: { name: user.name, email: user.email, role: user.role },
-      token,
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+      },
     });
   } catch (err) {
     console.error("Admin login error:", err);
