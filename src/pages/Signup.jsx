@@ -1,4 +1,3 @@
-
 // import { useEffect, useState } from "react";
 // import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
@@ -12,7 +11,8 @@ const Signup = () => {
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const [isOtpSent, setIsOtpSent] = useState(false);                   //Added for redirect like login
+  const [isOtpSent, setIsOtpSent] = useState(false);
+  const navigate = useNavigate(); //Added for redirect like login
 
   // 3D Motion Setup (added from login)
 
@@ -33,8 +33,6 @@ const Signup = () => {
     mouseX.set(0);
     mouseY.set(0);
   };
-
-  const navigate = useNavigate();
 
   const sendOtp = async (e) => {
     e.preventDefault();
@@ -77,7 +75,7 @@ const Signup = () => {
       if (!res.ok) throw new Error(data.message);
 
       // console.log("User registered:", data);
-      navigate("/login");                        //Redirect like login.jsx
+      navigate("/login"); //Redirect like login.jsx
     } catch (err) {
       setError(err.message || "Registration failed");
     }
@@ -85,7 +83,6 @@ const Signup = () => {
 
   return (
     <>
-      
       {/* <div
         className="min-h-screen flex items-center justify-center bg-cover bg-center bg-no-repeat relative overflow-hidden"
         style={{ backgroundImage: `url('/images/bg-image-6.jpg')` }}
@@ -93,7 +90,6 @@ const Signup = () => {
         <div className="absolute inset-0 bg-black/60 z-0"></div>
         <div className="relative z-10 backdrop-blur-lg bg-white/10 rounded-2xl shadow-2xl p-8 w-full max-w-md"> */}
 
-      
       <div
         className="min-h-screen w-screen relative overflow-hidden flex items-center justify-center"
         style={{
@@ -122,9 +118,6 @@ const Signup = () => {
             transition={{ type: "spring", stiffness: 300, damping: 30 }}
           >
             <div className="relative group">
-
-              
-
               <div className="absolute -inset-[1px] rounded-2xl overflow-hidden">
                 {["top", "right", "bottom", "left"].map((side, i) => (
                   <motion.div
@@ -157,13 +150,10 @@ const Signup = () => {
               </div>
 
               <div className="relative bg-black/50 backdrop-blur-xl rounded-2xl p-6 border border-white/10 shadow-2xl">
-
-                
                 {/* <h2 className="text-3xl font-semibold text-center text-white mb-6 tracking-wide"> */}
                 {/*   {isOtpSent ? "Verify OTP & Register" : "Register with Email"} */}
                 {/* </h2> */}
 
-                
                 <div className="text-center space-y-2 mb-6">
                   <motion.h1
                     initial={{ opacity: 0, y: 10 }}
@@ -175,12 +165,10 @@ const Signup = () => {
                   </motion.h1>
                 </div>
 
-                
                 {/* {error && (
                   <p className="text-red-500 text-sm mb-4 text-center">{error}</p>
                 )} */}
 
-            
                 {error && (
                   <motion.div
                     initial={{ opacity: 0, y: -10 }}
@@ -233,10 +221,8 @@ const Signup = () => {
                     </>
                   )}
 
-                  
                   {/* <button type="submit" className="...">Register</button> */}
 
-                  
                   <motion.button
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
@@ -247,10 +233,8 @@ const Signup = () => {
                   </motion.button>
                 </form>
 
-                
                 {/* <Link to="/login"><button>Register</button></Link> */}
 
-                
                 <p className="text-center text-sm text-white/60 mt-6">
                   Already have an account?{" "}
                   <Link
@@ -270,4 +254,3 @@ const Signup = () => {
 };
 
 export default Signup;
-

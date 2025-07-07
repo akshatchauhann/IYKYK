@@ -6,7 +6,6 @@ import FloatingCircularText from "./components/common/FloatingCircularText";
 import Home from "./pages/Home";
 import Footer from "./components/common/Footer";
 import Shop from "./pages/Shoppage";
-import Collection from "./pages/CollectionPage";
 import Contact from "./pages/ContactPage";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
@@ -30,18 +29,18 @@ import AdminDashboard from "./pages/Admin/AdminDashboard";
 // Component to conditionally show floating text
 const ConditionalFloatingText = () => {
   const location = useLocation();
-  
+
   // Define routes where you want to hide the floating text
   const hideFloatingTextRoutes = [
     // Add any specific routes where you don't want floating text
     // '/contact', '/about', etc.
   ];
-  
+
   // Hide floating text on admin routes and specified routes
-  const shouldHideFloatingText = 
-    location.pathname.startsWith('/admin') || 
+  const shouldHideFloatingText =
+    location.pathname.startsWith("/admin") ||
     hideFloatingTextRoutes.includes(location.pathname);
-  
+
   return shouldHideFloatingText ? null : <FloatingCircularText />;
 };
 
@@ -115,7 +114,6 @@ const App = () => {
               {/* Main pages */}
               <Route path="/" element={<Home />} />
               <Route path="/shop" element={<Shop />} />
-              <Route path="/collection" element={<Collection />} />
               <Route path="/contact" element={<Contact />} />
               <Route path="/login" element={<Login />} />
               <Route path="/signup" element={<Signup />} />
