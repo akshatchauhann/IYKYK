@@ -1,6 +1,6 @@
 const express = require("express");
 const router = express.Router();
-const upload = require("../utils/mutler");
+const { uploadSingleImage, uploadMultipleImages } = require("../utils/multer");
 const {
   getAllProducts,
   getProductById,
@@ -10,14 +10,20 @@ const {
   createProductReview,
 } = require("../controller/productController");
 
-const  authMiddleware  = require("../middleware/authMiddleware");
-const protectAdmin  = require("../middleware/adminMiddleware");
+const authMiddleware = require("../middleware/authMiddleware");
+const protectAdmin = require("../middleware/adminMiddleware");
 
 router.get("/", getAllProducts);
 router.get("/:id", getProductById);
-router.delete("/:id", authMiddleware, protectAdmin , deleteProduct);
-router.post("/", authMiddleware, protectAdmin, upload.single("image"), createProduct);
-router.put("/:id", authMiddleware, protectAdmin, upload.single("image"), updateProduct);
+router.delete("/:id", protectAdmin, deleteProduct);
+router.post(
+  "/",
+
+  protectAdmin,
+  uploadMultipleImages,
+  createProduct
+);
+router.put("/:id", protectAdmin, uploadMultipleImages, updateProduct);
 router.post("/:id/reviews", authMiddleware, createProductReview);
 
 module.exports = router;
