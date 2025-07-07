@@ -3,28 +3,15 @@ const bcrypt = require("bcryptjs");
 
 const adminSchema = new mongoose.Schema(
   {
-    name: {
-      type: String,
-      required: [true, "Admin name is required"],
-    },
-    email: {
-      type: String,
-      required: [true, "Email is required"],
-      unique: true,
-    },
-    password: {
-      type: String,
-      required: [true, "Password is required"],
-    },
-    role: {
-      type: String,
-      default: "admin",
-    },
+    name: { type: String, required: [true, "Admin name is required"] },
+    email: { type: String, required: [true, "Email is required"], unique: true },
+    password: { type: String, required: [true, "Password is required"] },
+    role: { type: String, default: "admin" },
   },
   { timestamps: true }
 );
 
-// Password hash before save
+// Hash password before save
 adminSchema.pre("save", async function (next) {
   if (!this.isModified("password")) return next();
   const salt = await bcrypt.genSalt(10);
@@ -32,7 +19,7 @@ adminSchema.pre("save", async function (next) {
   next();
 });
 
-// Compare passwords
+// Password compare method
 adminSchema.methods.matchPassword = async function (enteredPassword) {
   return await bcrypt.compare(enteredPassword, this.password);
 };
