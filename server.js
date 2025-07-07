@@ -63,6 +63,7 @@ app.set("io", io);
 app.set("notifyAdmins", notifyAdmins);
 
 // ✅ Routes
+app.use("/payments", require("./routes/paymentRoutes"));
 app.use("/users", require("./routes/userRoutes"));
 app.use("/admin", require("./routes/admin/adminRoutes"));
 app.use("/addresses", require("./routes/addressRoutes"));
