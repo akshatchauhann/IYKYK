@@ -94,34 +94,56 @@ exports.placeCodOrder = async (req, res) => {
 };
 
 // 🔹 Step 4: Webhook for server-to-server Razorpay (optional)
+
 exports.handleWebhook = async (req, res) => {
   try {
-    const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
+    const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
     const signature = req.headers["x-razorpay-signature"];
+    const rawBody = req.body;
 
+    // Verify signature (only if using express.raw)
     const digest = crypto
-      .createHmac("sha256", webhookSecret)
-      .update(JSON.stringify(req.body))
+      .createHmac("sha256", secret)
+      .update(rawBody)
       .digest("hex");
 
-    if (signature !== digest) {
-      return res.status(400).json({ message: "Invalid webhook signature" });
+    if (digest !== signature) {
+      return res.status(400).json({ message: "Invalid signature" });
     }
 
-    const event = req.body.event;
-    if (event === "payment.captured") {
-      const paymentData = req.body.payload.payment.entity;
-      const order = await Order.findOne({ razorpayOrderId: paymentData.order_id });
-      if (order) {
-        order.paymentStatus = "paid";
-        order.status = "confirmed";
-        order.razorpayPaymentId = paymentData.id;
-        await order.save();
+    const event = JSON.parse(rawBody.toString());
+
+    if (event.event === "payment.captured") {
+      const payment = event.payload.payment.entity;
+
+      // ✅ Update order in DB
+      const updatedOrder = await Order.findOneAndUpdate(
+        { razorpayOrderId: payment.order_id }, // match Razorpay order ID
+        {
+          razorpayPaymentId: payment.id,
+          paymentStatus: "paid",
+          status: "confirmed",
+        },
+        { new: true }
+      );
+
+      if (updatedOrder) {
+        console.log("✅ Order updated after payment:", updatedOrder._id);
+        return res.status(200).json({ received: true });
+      } else {
+        console.warn("⚠️ Order not found for Razorpay Order ID:", payment.order_id);
+        return res.status(404).json({ message: "Order not found" });
       }
     }
 
-    res.json({ received: true });
+    // Optional: handle other events like payment.failed etc.
+    res.status(200).json({ received: true });
+
   } catch (err) {
-    res.status(500).json({ message: "Webhook error", error: err.message });
+    console.error("❌ Webhook error:", err.message);
+    res.status(500).json({
+      message: "Webhook error",
+      error: err.message,
+    });
   }
 };

@@ -26,18 +26,6 @@ exports.getProductById = async (req, res) => {
 // Create product with multiple images
 exports.createProduct = async (req, res) => {
   try {
-<<<<<<< HEAD
-    const { name, description, price, discount, artist, category, stock } =
-      req.body;
-
-    if (!req.files || req.files.length === 0) {
-      return res
-        .status(400)
-        .json({ message: "At least one image is required" });
-    }
-
-    const imageUrls = req.files.map((file) => file.path); // Cloudinary URLs
-=======
     const { name, description, price, category, stock, artist } = req.body;
 
     // Basic validation
@@ -55,46 +43,26 @@ exports.createProduct = async (req, res) => {
     if (req.file) {
       images = [{ url: req.file.path }];
     }
->>>>>>> 74dad7b0b17ea0fe40ac8ca7646980bcd7b2ea6a
 
     const newProduct = await Product.create({
       name,
       description,
-<<<<<<< HEAD
-      price,
-      discount,
-      artist,
-      category,
-      stock,
-      images: imageUrls,
-=======
       price: Number(price),
       category,
       stock: Number(stock),
       artist,
       images,
->>>>>>> 74dad7b0b17ea0fe40ac8ca7646980bcd7b2ea6a
     });
 
     res.status(201).json(newProduct);
   } catch (err) {
     console.error("Error creating product:", err);
-<<<<<<< HEAD
-    res
-      .status(400)
-      .json({ message: "Error creating product", error: err.message });
-  }
-};
-
-// Update product and optionally replace images
-=======
     res.status(400).json({ message: "Error creating product", error: err.message });
   }
 };
 
 
 
->>>>>>> 74dad7b0b17ea0fe40ac8ca7646980bcd7b2ea6a
 exports.updateProduct = async (req, res) => {
   try {
     const updateData = { ...req.body };

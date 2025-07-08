@@ -4,6 +4,7 @@ const {
   createOrder,
   verifyPayment,
   placeCodOrder,
+  handleWebhook,
  
 } = require("../controller/paymentController");
 const auth = require("../middleware/authMiddleware");
@@ -16,6 +17,14 @@ router.post("/verify", auth, verifyPayment);
 
 // Place COD order
 router.post("/cod", auth, placeCodOrder);
+
+//webhook services
+router.post(
+  "/webhook",
+  express.raw({ type: "application/json" }), // ✅ use raw middleware
+  handleWebhook
+);
+
 
 
 module.exports = router;

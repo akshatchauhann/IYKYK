@@ -1,0 +1,58 @@
+[
+  {
+    "name": "Renaissance Garden",
+    "stock": 10,
+    "description": "A breathtaking oil painting capturing the essence of Italian Renaissance gardens.",
+    "price": 2850,
+    "category": "Painting",
+    "images": [
+      "/images/art-1.jpg",
+      "/images/art-2.jpg"
+    ],
+    "artist": "Maria Castellano"
+  },
+  {
+    "name": "Venetian Cartography, 1642",
+    "stock": 5,
+    "description": "Rare Venetian maritime map showcasing Mediterranean trade routes.",
+    "price": 4200,
+    "category": "Maps",
+    "images": [
+      "/images/art-2.jpg"
+    ],
+    "artist": "Historical Collection"
+  },
+  {
+    "name": "Art Nouveau Exposition",
+    "stock": 8,
+    "description": "Original lithographic poster from the 1900 Paris Exposition.",
+    "price": 1850,
+    "category": "Poster",
+    "images": [
+      "/images/art-3.jpg"
+    ],
+    "artist": "Jules Chéret"
+  },
+  {
+    "name": "Marble Serenity",
+    "stock": 3,
+    "description": "Contemporary marble sculpture inspired by classical forms.",
+    "price": 8500,
+    "category": "Painting",
+    "images": [
+      "/images/art-1.jpg"
+    ],
+    "artist": "Alessandro Volpe"
+  },
+  {
+    "name": "Botanical Studies III",
+    "stock": 15,
+    "description": "Limited edition botanical print from the Heritage Series.",
+    "price": 950,
+    "category": "Painting",
+    "images": [
+      "/images/art-2.jpg"
+    ],
+    "artist": "Eleanor Hayes"
+  }
+]
