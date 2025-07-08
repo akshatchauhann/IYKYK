@@ -1,29 +1,35 @@
-const Razorpay = require("../config/razorpayInstance");
+""// controllers/paymentController.js
+const Razorpay = require("razorpay");
 const crypto = require("crypto");
 const Order = require("../models/orderModel");
-const { paymentConfirmation } = require("../services/notificationService");
+const {paymentConfirmation} = require("../services/notificationService");
 
-// Create Razorpay order
+// 🔐 Razorpay instance
+const razorpay = new Razorpay({
+  key_id: process.env.RAZORPAY_KEY_ID,
+  key_secret: process.env.RAZORPAY_SECRET,
+});
+
+// 🔹 Step 1: Create Razorpay order for a given backend orderId
 exports.createOrder = async (req, res) => {
   try {
-    const { amount, products } = req.body;
+    const { amount, items } = req.body;
+    const { orderId } = req.params;
 
-    const options = {
+    const razorpayOrder = await razorpay.orders.create({
       amount: amount * 100,
       currency: "INR",
       receipt: `receipt_${Date.now()}`,
-    };
-
-    const razorpayOrder = await Razorpay.orders.create(options);
-
-    const order = new Order({
-      user: req.user._id,
-      products,
-      paymentMethod: "Online",
-      razorpayOrderId: razorpayOrder.id,
-      totalAmount: amount,
     });
 
+    const order = await Order.findById(orderId);
+    if (!order) return res.status(404).json({ message: "Order not found" });
+
+    order.razorpayOrderId = razorpayOrder.id;
+    order.totalAmount = amount;
+    order.items = items;
+    order.paymentMethod = "Online";
+    order.status = "payment-pending";
     await order.save();
 
     res.status(200).json({ success: true, razorpayOrder });
@@ -32,92 +38,90 @@ exports.createOrder = async (req, res) => {
   }
 };
 
-// Verify payment
+// 🔹 Step 2: Verify Razorpay payment
 exports.verifyPayment = async (req, res) => {
   try {
-    const { razorpay_order_id, razorpay_payment_id, razorpay_signature } =
-      req.body;
-
-    const body = razorpay_order_id + "|" + razorpay_payment_id;
+    const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body;
+    const body = `${razorpay_order_id}|${razorpay_payment_id}`;
 
     const expectedSignature = crypto
-      .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET)
-      .update(body)
+      .createHmac("sha256", process.env.RAZORPAY_SECRET)
+      .update(body.toString())
       .digest("hex");
 
-    const isAuthentic = expectedSignature === razorpay_signature;
-
-    if (!isAuthentic) {
-      return res
-        .status(400)
-        .json({ success: false, message: "Invalid signature" });
+    const isValid = expectedSignature === razorpay_signature;
+    if (!isValid) {
+      return res.status(400).json({ message: "Invalid signature" });
     }
 
-    const order = await Order.findOne({
-      razorpayOrderId: razorpay_order_id,
-    }).populate("user");
+    const order = await Order.findOne({ razorpayOrderId: razorpay_order_id });
     if (!order) return res.status(404).json({ message: "Order not found" });
 
+    order.paymentStatus = "paid";
+    order.status = "confirmed";
     order.razorpayPaymentId = razorpay_payment_id;
-    order.razorpaySignature = razorpay_signature;
-    order.paymentStatus = "Paid";
+    order.paymentSignature = razorpay_signature;
     await order.save();
 
-    await paymentConfirmation(order.user.email, order); // 📬 EMAIL SENT
+    await paymentConfirmation(order.user.email, order);
 
-    res.status(200).json({ success: true, message: "Payment verified" });
+    res.json({ message: "Payment verified and order confirmed", order });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({ message: "Verification failed", error: err.message });
   }
 };
 
-// Cash on Delivery (COD)
+// 🔹 Step 3: Place COD order with token
 exports.placeCodOrder = async (req, res) => {
   try {
-    const { amount, products } = req.body;
+    const { orderId, amount, items } = req.body;
+    const order = await Order.findById(orderId);
+    if (!order) return res.status(404).json({ message: "Order not found" });
 
-    const order = new Order({
-      user: req.user._id,
-      products,
-      paymentMethod: "COD",
-      totalAmount: amount,
-      paymentStatus: "Pending",
-    });
-
+    order.totalAmount = amount;
+    order.items = items;
+    order.paymentMethod = "cod";
+    order.status = "confirmed";
+    order.paymentStatus = "pending";
     await order.save();
-    await order.populate("user");
 
-    await paymentConfirmation(order.user.email, order); // 📬 EMAIL SENT (for COD too)
+    await paymentConfirmation(order.user.email, order);
 
-    res.status(200).json({
-      success: true,
-      message: "Order placed successfully (COD)",
-      order,
-    });
+    res.json({ message: "COD order placed successfully", order });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({ message: "COD order failed", error: err.message });
   }
 };
 
-// Razorpay webhook handler
+// 🔹 Step 4: Webhook for server-to-server Razorpay (optional)
 exports.handleWebhook = async (req, res) => {
   try {
+    const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
     const signature = req.headers["x-razorpay-signature"];
-    const body = JSON.stringify(req.body);
 
-    const expectedSignature = crypto
-      .createHmac("sha256", process.env.RAZORPAY_WEBHOOK_SECRET)
-      .update(body)
+    const digest = crypto
+      .createHmac("sha256", webhookSecret)
+      .update(JSON.stringify(req.body))
       .digest("hex");
 
-    if (expectedSignature !== signature) {
+    if (signature !== digest) {
       return res.status(400).json({ message: "Invalid webhook signature" });
     }
 
-    // Optionally log the event or update order/payment status here
+    const event = req.body.event;
+    if (event === "payment.captured") {
+      const paymentData = req.body.payload.payment.entity;
+      const order = await Order.findOne({ razorpayOrderId: paymentData.order_id });
+      if (order) {
+        order.paymentStatus = "paid";
+        order.status = "confirmed";
+        order.razorpayPaymentId = paymentData.id;
+        await order.save();
+      }
+    }
 
-    res.status(200).json({ message: "Webhook received" });
+    res.json({ received: true });
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: "Webhook error", error: err.message });
   }
 };
