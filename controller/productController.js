@@ -26,43 +26,38 @@ exports.getProductById = async (req, res) => {
 // Create product with multiple images
 exports.createProduct = async (req, res) => {
   try {
-    const { name, description, price, category, stock, artist } = req.body;
+    const { name, description, price, discount, artist, category, stock } =
+      req.body;
 
-    // Basic validation
-    if (!name || !description || !price || !category || !stock) {
-      return res.status(400).json({ message: "Missing required fields" });
+    if (!req.files || req.files.length === 0) {
+      return res
+        .status(400)
+        .json({ message: "At least one image is required" });
     }
 
-    // Validate price and stock as numbers
-    if (isNaN(price) || isNaN(stock)) {
-      return res.status(400).json({ message: "Price and stock must be numbers" });
-    }
-
-    // Handle single image from req.file
-    let images = [];
-    if (req.file) {
-      images = [{ url: req.file.path }];
-    }
+    const imageUrls = req.files.map((file) => file.path); // Cloudinary URLs
 
     const newProduct = await Product.create({
       name,
       description,
-      price: Number(price),
-      category,
-      stock: Number(stock),
+      price,
+      discount,
       artist,
-      images,
+      category,
+      stock,
+      images: imageUrls,
     });
 
     res.status(201).json(newProduct);
   } catch (err) {
     console.error("Error creating product:", err);
-    res.status(400).json({ message: "Error creating product", error: err.message });
+    res
+      .status(400)
+      .json({ message: "Error creating product", error: err.message });
   }
 };
 
-
-
+// Update product and optionally replace images
 exports.updateProduct = async (req, res) => {
   try {
     const updateData = { ...req.body };

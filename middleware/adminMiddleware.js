@@ -12,11 +12,16 @@ const protectAdmin = async (req, res, next) => {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     const user = await User.findById(decoded.id).select("-password");
 
-    if (!user || user.role !== "admin") {
-      return res.status(401).json({ message: "Admin not found" });
+    if (!user) {
+      return res.status(401).json({ message: "User not found" });
     }
 
-    req.admin = user; // ✅ Attach admin to request
+    // 🔐 Role check
+    if (user.role !== "admin") {
+      return res.status(403).json({ message: "Access denied. Admins only." });
+    }
+
+    req.admin = user; // Attach the verified admin user
     next();
   } catch (err) {
     console.error("Admin Auth Error:", err.message);
