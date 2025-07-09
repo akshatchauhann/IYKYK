@@ -137,7 +137,7 @@ const AdminDashboard = () => {
           <div className="flex items-center justify-between">
             <div className="flex-1 min-w-0">
               <h1 className="font-light text-xl sm:text-2xl lg:text-3xl xl:text-4xl tracking-[0.2em] sm:tracking-[0.3em] lg:tracking-[0.4em] text-amber-100 mb-1 sm:mb-2 font-serif truncate">
-                KALASWATI
+                Gurugram Gallery of Art
               </h1>
               <p className="text-amber-200/80 text-xs sm:text-sm tracking-[0.1em] sm:tracking-[0.2em] font-light">
                 ADMIN DASHBOARD
