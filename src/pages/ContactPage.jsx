@@ -68,8 +68,8 @@ const Contact = () => {
     {
       icon: Mail,
       title: "Email",
-      details: ["info@kalaswati.com", "curator@kalaswati.com"],
-      link: "mailto:info@kalaswati.com",
+      details: ["info@gurugramgallryofart.com", "curator@gurugramgallryofart.com"],
+      link: "mailto:info@gurugramgallryofart.com",
     },
   ];
 

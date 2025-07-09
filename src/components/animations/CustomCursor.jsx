@@ -42,7 +42,7 @@ const CustomCursor = () => {
 
   return (
     <div
-      className="pointer-events-none fixed top-0 left-0 w-8 h-8 border-2 border-turmeric rounded-full z-50 mix-blend-difference"
+      className="pointer-events-none fixed top-0 left-0 w-8 h-8 border-2 border-turmeric rounded-full z-[9999] mix-blend-difference"
       style={{
         transform: `translate3d(${position.x - 16}px, ${position.y - 16}px, 0)`,
         transition: "transform 0.1s ease-out",

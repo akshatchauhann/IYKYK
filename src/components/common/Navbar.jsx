@@ -187,6 +187,38 @@ const NavLink = ({ item, currentPath }) => (
   </Link>
 );
 
+// Logo component with image and fallback
+const Logo = ({ className = "" }) => {
+  const [imageError, setImageError] = useState(false);
+
+  // Replace this with your actual logo image path
+  const logoSrc = "../../../images/logo.png"; // Update this path to your logo
+  const altText = "Gurugram Gallery of Art Logo";
+
+  const handleImageError = () => {
+    setImageError(true);
+  };
+
+  return (
+    <Link to="/" className={`flex items-center ${className}`}>
+      {!imageError ? (
+        <img
+          src={logoSrc}
+          alt={altText}
+          className="h-8 lg:h-8 w-auto object-contain hover:opacity-80 transition-opacity duration-300"
+          onError={handleImageError}
+          loading="eager"
+        />
+      ) : (
+        // Fallback to text logo if image fails to load
+        <span className="font-thin text-xl lg:text-2xl tracking-[0.3em] text-stone-800 hover:text-amber-700 transition-all duration-500 ease-out font-sans">
+          Gurugram Gallery of Art
+        </span>
+      )}
+    </Link>
+  );
+};
+
 const Navbar = () => {
   // State management
   const [state, setState] = useState({
@@ -423,11 +455,7 @@ const Navbar = () => {
     <header className={headerClasses}>
       <div className="container mx-auto px-4 py-4 flex justify-between items-center">
         {/* Logo */}
-        <Link to="/" className="flex items-center">
-          <span className="font-thin text-xl lg:text-2xl tracking-[0.3em] text-stone-800 hover:text-amber-700 transition-all duration-500 ease-out font-sans">
-            KALASWATI
-          </span>
-        </Link>
+        <Logo />
 
         {/* Desktop Navigation */}
         <nav className="hidden lg:flex items-center space-x-8">
@@ -545,4 +573,4 @@ const Navbar = () => {
   );
 };
 
-export default Navbar; 
+export default Navbar;

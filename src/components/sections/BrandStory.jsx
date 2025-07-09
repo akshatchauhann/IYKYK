@@ -345,7 +345,7 @@ const BrandStory = () => {
 
             <div className="space-y-4 text-stone-600 leading-relaxed">
               <p>
-                Kalaswati curates centuries of human creativity — from
+                Gurugram Gallery of Art curates centuries of human creativity — from
                 explorers' maps that charted unknown territories to vintage
                 posters that captured the spirit of their times.
               </p>

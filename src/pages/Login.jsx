@@ -149,7 +149,7 @@ export default function LoginForm() {
                   transition={{ delay: 0.2, duration: 0.5 }}
                   className="text-white/60 text-sm"
                 >
-                  Sign in and continue to Kalaswati
+                  Sign in and continue to Gurugram Gallery of Art
                 </motion.p>
               </div>
 
