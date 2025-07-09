@@ -198,3 +198,12 @@ exports.getMe = async (req, res) => {
     res.status(500).json({ message: "Failed to fetch user info" });
   }
 };
+
+exports.getAll = async (req, res) => {
+  try {
+    const users = await User.find({ role: "user" }).select("-password");
+    res.json(users);
+  } catch (err) {
+    res.status(500).json({ message: "Failed to fetch users" });
+  }
+};

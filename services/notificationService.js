@@ -1,5 +1,6 @@
 const nodemailer = require("nodemailer");
 const { google } = require("googleapis");
+const { loadTokens, saveTokens } = require("../utils/tokenStore");
 
 const OAuth2 = google.auth.OAuth2;
 
@@ -14,21 +15,37 @@ const {
 const oauth2Client = new OAuth2(
   EMAIL_CLIENT_ID,
   EMAIL_CLIENT_SECRET,
-  "https://developers.google.com/oauthplayground" // Redirect URL used during token creation
+  "https://developers.google.com/oauthplayground"
 );
 
-// Set refresh token for OAuth2
+// Load persisted tokens (fallback to .env if needed)
+const savedTokens = loadTokens();
 oauth2Client.setCredentials({
-  refresh_token: EMAIL_REFRESH_TOKEN,
+  refresh_token: savedTokens?.refresh_token || EMAIL_REFRESH_TOKEN,
 });
 
-const FROM_NAME = "Kalaswati";
+const FROM_NAME = "Gurugram Gallery of Art";
 const FROM_EMAIL = EMAIL_USER;
 
 // 📬 Create and return a transporter with a valid access token
 const createTransporter = async () => {
   try {
     const accessTokenResponse = await oauth2Client.getAccessToken();
+
+    // Save rotated refresh token if provided by Google
+    const latestTokens = oauth2Client.credentials;
+
+    if (
+      latestTokens.refresh_token &&
+      latestTokens.refresh_token !== savedTokens?.refresh_token
+    ) {
+      console.log("🔁 Refresh token has rotated. Updating stored token.");
+      saveTokens({
+        refresh_token: latestTokens.refresh_token,
+        access_token: latestTokens.access_token,
+        expiry_date: latestTokens.expiry_date,
+      });
+    }
 
     return nodemailer.createTransport({
       service: "gmail",
@@ -37,12 +54,12 @@ const createTransporter = async () => {
         user: EMAIL_USER,
         clientId: EMAIL_CLIENT_ID,
         clientSecret: EMAIL_CLIENT_SECRET,
-        refreshToken: EMAIL_REFRESH_TOKEN,
+        refreshToken: latestTokens.refresh_token || EMAIL_REFRESH_TOKEN,
         accessToken: accessTokenResponse.token,
       },
     });
   } catch (err) {
-    console.error("Failed to create transporter:", err.message);
+    console.error("⚠️ Failed to create transporter:", err.message);
     throw new Error("Unable to authenticate with mail server");
   }
 };
