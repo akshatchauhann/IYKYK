@@ -1,6 +1,3 @@
-/* eslint-disable no-undef */
-/* eslint-disable react-hooks/exhaustive-deps */
-/* eslint-disable no-unused-vars */
 import React, { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -17,10 +14,10 @@ import {
 } from "lucide-react";
 
 // Import your Waves component (adjust the path according to your file structure)
-import Waves from '../components/animations/wave_bgeffect'; // or wherever your Waves component is located
+import Waves from "../components/animations/wave_bgeffect"; // or wherever your Waves component is located
 
 // Import the common cart service and hook
-import { useCart } from '../components/common/Addtocart'; // Adjust path as needed
+import { useCart } from "../components/common/Addtocart"; // Adjust path as needed
 
 const Shop = () => {
   const [selectedFilter, setSelectedFilter] = useState("all");
@@ -50,7 +47,7 @@ const Shop = () => {
   const {
     addToCart: addSingleToCart,
     loading: cartLoading,
-    error: cartError
+    error: cartError,
   } = useCart();
 
   const filters = [
@@ -71,18 +68,18 @@ const Shop = () => {
   ];
 
   // Notification system
-  const showNotification = (message, type = 'success') => {
+  const showNotification = (message, type = "success") => {
     const id = Date.now();
-    setNotifications(prev => [...prev, { id, message, type }]);
+    setNotifications((prev) => [...prev, { id, message, type }]);
     setTimeout(() => {
-      setNotifications(prev => prev.filter(n => n.id !== id));
+      setNotifications((prev) => prev.filter((n) => n.id !== id));
     }, 3000);
   };
 
   // Add to cart handler using common cart service
   const handleAddToCart = async (artwork) => {
-    setLoadingItems(prev => new Set(prev).add(artwork.id));
-    
+    setLoadingItems((prev) => new Set(prev).add(artwork.id));
+
     try {
       await addSingleToCart(artwork.id, 1, {
         title: artwork.title,
@@ -90,18 +87,21 @@ const Shop = () => {
         price: artwork.price,
         image: artwork.image,
         medium: artwork.medium,
-        dimensions: artwork.dimensions
+        dimensions: artwork.dimensions,
       });
-      
-      showNotification(`${artwork.title} added to cart successfully!`, 'success');
-    } catch (error) {
-      console.error('Error adding to cart:', error);
+
       showNotification(
-        error.message || 'Failed to add item to cart. Please try again.',
-        'error'
+        `${artwork.title} added to cart successfully!`,
+        "success"
+      );
+    } catch (error) {
+      console.error("Error adding to cart:", error);
+      showNotification(
+        error.message || "Failed to add item to cart. Please try again.",
+        "error"
       );
     } finally {
-      setLoadingItems(prev => {
+      setLoadingItems((prev) => {
         const newSet = new Set(prev);
         newSet.delete(artwork.id);
         return newSet;
@@ -112,49 +112,58 @@ const Shop = () => {
   // Parse URL parameters on component mount and when location changes
   useEffect(() => {
     const urlParams = new URLSearchParams(location.search);
-    const categoryParam = urlParams.get('category');
-    const searchParam = urlParams.get('search');
-    const sortParam = urlParams.get('sort');
+    const categoryParam = urlParams.get("category");
+    const searchParam = urlParams.get("search");
+    const sortParam = urlParams.get("sort");
 
-    if (categoryParam && filters.some(filter => filter.id === categoryParam)) {
+    if (
+      categoryParam &&
+      filters.some((filter) => filter.id === categoryParam)
+    ) {
       setSelectedFilter(categoryParam);
     } else if (!categoryParam) {
-      setSelectedFilter('all');
+      setSelectedFilter("all");
     }
 
     if (searchParam) {
       setSearchQuery(decodeURIComponent(searchParam));
     } else {
-      setSearchQuery('');
+      setSearchQuery("");
     }
 
-    if (sortParam && sortOptions.some(option => option.id === sortParam)) {
+    if (sortParam && sortOptions.some((option) => option.id === sortParam)) {
       setSortBy(sortParam);
     }
 
     // Auto-open filters if there are active filters
-    if (categoryParam && categoryParam !== 'all') {
+    if (categoryParam && categoryParam !== "all") {
       setShowFilters(true);
     }
   }, [location.search]);
 
   // Update URL when filters change
-  const updateURL = (newFilter = selectedFilter, newSearch = searchQuery, newSort = sortBy) => {
+  const updateURL = (
+    newFilter = selectedFilter,
+    newSearch = searchQuery,
+    newSort = sortBy
+  ) => {
     const params = new URLSearchParams();
-    
-    if (newFilter && newFilter !== 'all') {
-      params.set('category', newFilter);
-    }
-    
-    if (newSearch && newSearch.trim()) {
-      params.set('search', encodeURIComponent(newSearch.trim()));
-    }
-    
-    if (newSort && newSort !== 'featured') {
-      params.set('sort', newSort);
+
+    if (newFilter && newFilter !== "all") {
+      params.set("category", newFilter);
     }
 
-    const newURL = params.toString() ? `${location.pathname}?${params.toString()}` : location.pathname;
+    if (newSearch && newSearch.trim()) {
+      params.set("search", encodeURIComponent(newSearch.trim()));
+    }
+
+    if (newSort && newSort !== "featured") {
+      params.set("sort", newSort);
+    }
+
+    const newURL = params.toString()
+      ? `${location.pathname}?${params.toString()}`
+      : location.pathname;
     navigate(newURL, { replace: true });
   };
 
@@ -162,31 +171,33 @@ const Shop = () => {
   const filteredArtworks = artworks.filter((artwork) => {
     const matchesFilter =
       selectedFilter === "all" || artwork.category === selectedFilter;
-    
-    const matchesSearch = !searchQuery || 
+
+    const matchesSearch =
+      !searchQuery ||
       artwork.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       artwork.artist.toLowerCase().includes(searchQuery.toLowerCase()) ||
       artwork.medium.toLowerCase().includes(searchQuery.toLowerCase()) ||
       artwork.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (artwork.tags && artwork.tags.some(tag => 
-        tag.toLowerCase().includes(searchQuery.toLowerCase())
-      ));
-    
+      (artwork.tags &&
+        artwork.tags.some((tag) =>
+          tag.toLowerCase().includes(searchQuery.toLowerCase())
+        ));
+
     return matchesFilter && matchesSearch;
   });
 
   // Sort filtered artworks
   const sortedArtworks = [...filteredArtworks].sort((a, b) => {
     switch (sortBy) {
-      case 'price-low':
+      case "price-low":
         return a.price - b.price;
-      case 'price-high':
+      case "price-high":
         return b.price - a.price;
-      case 'newest':
+      case "newest":
         return parseInt(b.year) - parseInt(a.year);
-      case 'name':
+      case "name":
         return a.title.localeCompare(b.title);
-      case 'featured':
+      case "featured":
       default:
         // Featured items first, then by ID
         if (a.featured && !b.featured) return -1;
@@ -203,7 +214,7 @@ const Shop = () => {
   const handleSearchChange = (e) => {
     const newSearch = e.target.value;
     setSearchQuery(newSearch);
-    
+
     // Debounce URL update for search
     clearTimeout(window.searchTimeout);
     window.searchTimeout = setTimeout(() => {
@@ -218,9 +229,9 @@ const Shop = () => {
   };
 
   const clearAllFilters = () => {
-    setSelectedFilter('all');
-    setSearchQuery('');
-    setSortBy('featured');
+    setSelectedFilter("all");
+    setSearchQuery("");
+    setSortBy("featured");
     navigate(location.pathname, { replace: true });
   };
 
@@ -262,10 +273,32 @@ const Shop = () => {
     return () => observer.disconnect();
   }, [sortedArtworks]);
 
-  // New useEffect to fetch artworks from API
+  useEffect(() => {
+    const fetchArtworks = async () => {
+      setIsLoading(true);
+      setFetchError(null);
+
+      try {
+        const response = await fetch("http://localhost:5005/products");
+        if (!response.ok) {
+          throw new Error("Failed to fetch artworks");
+        }
+        const data = await response.json();
+        setArtworks(data);
+      } catch (err) {
+        console.error("Error fetching artworks:", err);
+        setFetchError("Could not load artworks. Please try again later.");
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchArtworks();
+  }, []);
 
   // Check if any filters are active
-  const hasActiveFilters = selectedFilter !== 'all' || searchQuery.trim() || sortBy !== 'featured';
+  const hasActiveFilters =
+    selectedFilter !== "all" || searchQuery.trim() || sortBy !== "featured";
 
   return (
     <main className="min-h-screen bg-stone-50">
@@ -275,7 +308,7 @@ const Shop = () => {
           <div
             key={notification.id}
             className={`px-6 py-3 rounded-lg shadow-lg text-white animate-slide-in ${
-              notification.type === 'success' ? 'bg-green-500' : 'bg-red-500'
+              notification.type === "success" ? "bg-green-500" : "bg-red-500"
             }`}
           >
             {notification.message}
@@ -300,7 +333,7 @@ const Shop = () => {
           maxCursorMove={80}
           className="absolute inset-0 z-0"
         />
-        
+
         {/* Content overlay */}
         <div className="container mx-auto px-4 max-w-7xl relative z-10">
           <motion.div
@@ -331,11 +364,12 @@ const Shop = () => {
                 animate={{ opacity: 1, y: 0 }}
                 className="flex flex-wrap items-center justify-center gap-2 mt-4"
               >
-                {selectedFilter !== 'all' && (
+                {selectedFilter !== "all" && (
                   <span className="inline-flex items-center px-3 py-1 bg-amber-100/80 backdrop-blur-sm text-amber-800 text-sm rounded-full">
-                    Category: {filters.find(f => f.id === selectedFilter)?.name}
+                    Category:{" "}
+                    {filters.find((f) => f.id === selectedFilter)?.name}
                     <button
-                      onClick={() => handleFilterChange('all')}
+                      onClick={() => handleFilterChange("all")}
                       className="ml-2 hover:text-amber-900"
                     >
                       <X className="w-3 h-3" />
@@ -347,8 +381,8 @@ const Shop = () => {
                     Search: "{searchQuery}"
                     <button
                       onClick={() => {
-                        setSearchQuery('');
-                        updateURL(selectedFilter, '', sortBy);
+                        setSearchQuery("");
+                        updateURL(selectedFilter, "", sortBy);
                       }}
                       className="ml-2 hover:text-amber-900"
                     >
@@ -385,8 +419,8 @@ const Shop = () => {
               {searchQuery && (
                 <button
                   onClick={() => {
-                    setSearchQuery('');
-                    updateURL(selectedFilter, '', sortBy);
+                    setSearchQuery("");
+                    updateURL(selectedFilter, "", sortBy);
                   }}
                   className="absolute right-4 top-1/2 transform -translate-y-1/2 text-stone-400 hover:text-stone-600"
                 >
@@ -400,14 +434,14 @@ const Shop = () => {
               <button
                 onClick={() => setShowFilters(!showFilters)}
                 className={`flex items-center space-x-2 px-4 py-2 border transition-colors ${
-                  selectedFilter !== 'all' 
-                    ? 'border-amber-600 bg-amber-50 text-amber-700' 
-                    : 'border-stone-200 hover:border-stone-300'
+                  selectedFilter !== "all"
+                    ? "border-amber-600 bg-amber-50 text-amber-700"
+                    : "border-stone-200 hover:border-stone-300"
                 }`}
               >
                 <Filter className="w-4 h-4" />
                 <span>Filter</span>
-                {selectedFilter !== 'all' && (
+                {selectedFilter !== "all" && (
                   <span className="w-2 h-2 bg-amber-600 rounded-full"></span>
                 )}
                 <ChevronDown
@@ -452,11 +486,12 @@ const Shop = () => {
                           : "bg-white border border-stone-200 hover:border-stone-300 text-stone-700"
                       }`}
                     >
-                      {filter.name} ({
-                        filter.id === 'all' 
-                          ? artworks.length 
-                          : artworks.filter(a => a.category === filter.id).length
-                      })
+                      {filter.name} (
+                      {filter.id === "all"
+                        ? artworks.length
+                        : artworks.filter((a) => a.category === filter.id)
+                            .length}
+                      )
                     </button>
                   ))}
                 </div>
@@ -477,9 +512,10 @@ const Shop = () => {
           >
             <p className="text-stone-600">
               Showing {sortedArtworks.length} of {artworks.length} artworks
-              {(selectedFilter !== 'all' || searchQuery) && (
+              {(selectedFilter !== "all" || searchQuery) && (
                 <span className="text-amber-600 ml-1">
-                  {selectedFilter !== 'all' && ` in ${filters.find(f => f.id === selectedFilter)?.name}`}
+                  {selectedFilter !== "all" &&
+                    ` in ${filters.find((f) => f.id === selectedFilter)?.name}`}
                   {searchQuery && ` matching "${searchQuery}"`}
                 </span>
               )}
@@ -494,9 +530,12 @@ const Shop = () => {
             >
               <div className="mb-4">
                 <Search className="w-16 h-16 text-stone-300 mx-auto mb-4" />
-                <h3 className="text-xl font-serif text-stone-800 mb-2">No artworks found</h3>
+                <h3 className="text-xl font-serif text-stone-800 mb-2">
+                  No artworks found
+                </h3>
                 <p className="text-stone-600 mb-6">
-                  Try adjusting your search terms or filters to find what you're looking for.
+                  Try adjusting your search terms or filters to find what you're
+                  looking for.
                 </p>
                 {hasActiveFilters && (
                   <button
@@ -633,8 +672,11 @@ const Shop = () => {
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}
                         className="text-xs text-amber-700 hover:text-amber-800 border-b border-amber-700 hover:border-amber-800 pb-1 transition-colors"
-                        onClick={() => navigate(`/product/${artwork.id}`, { state: { artwork } })}
-
+                        onClick={() =>
+                          navigate(`/product/${artwork.id}`, {
+                            state: { artwork },
+                          })
+                        }
                       >
                         View
                       </motion.button>
@@ -653,7 +695,7 @@ const Shop = () => {
               transition={{ duration: 0.6, delay: 0.8 }}
               className="text-center mt-16"
             >
-              <button 
+              <button
                 onClick={handleLoadMore}
                 disabled={isLoading}
                 className="group px-8 py-4 border border-stone-300 text-stone-700 hover:bg-stone-800 hover:text-white hover:border-stone-800 transition-all duration-500 disabled:opacity-50 disabled:cursor-not-allowed"
@@ -682,11 +724,11 @@ const Shop = () => {
             opacity: 1;
           }
         }
-        
+
         .animate-slide-in {
           animation: slide-in 0.3s ease-out;
         }
-        
+
         .line-clamp-1 {
           overflow: hidden;
           display: -webkit-box;

@@ -48,10 +48,13 @@ const AdminDashboard = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [ordersRes, notifRes, custRes, analyticsRes] = await Promise.all([
+        const [ordersRes, notifRes, analyticsRes, custRes] = await Promise.all([
           fetch(`${BASE_URL}/orders`).then((res) => res.json()),
           fetch(`${BASE_URL}/notifications`).then((res) => res.json()),
-          fetch(`${BASE_URL}/customers`).then((res) => res.json()),
+          fetch(`${BASE_URL}/users/getAll`, {
+            method: "GET",
+            credentials: "include",
+          }).then((res) => res.json()),
           fetch(`${BASE_URL}/analytics`).then((res) => res.json()),
         ]);
 

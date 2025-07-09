@@ -16,10 +16,8 @@ const Cart = () => {
 
   const fetchCart = async () => {
     try {
-      const token = sessionStorage.getItem("token");
       const res = await fetch(`${BACKEND_URL}/cart`, {
         credentials: "include",
-        headers: { Authorization: `Bearer ${token}` },
       });
       const data = await res.json();
       setCartItems(data.items || []);
@@ -36,7 +34,6 @@ const Cart = () => {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
       },
       credentials: "include",
       body: JSON.stringify({ productId, quantity }),
@@ -50,7 +47,6 @@ const Cart = () => {
       method: "DELETE",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
       },
       credentials: "include",
       body: JSON.stringify({ productId }),
@@ -126,6 +122,35 @@ const Cart = () => {
   const promoCodes = {
     SAVE10: { type: "percentage", discount: 0.1, description: "10% off!" },
     FREESHIP: { type: "flat", discount: 50, description: "Free shipping" },
+  };
+
+  const handleCheckout = async () => {
+    const token = sessionStorage.getItem("token");
+
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/orders/init`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        credentials: "include",
+      });
+
+      const data = await res.json();
+
+      if (res.ok) {
+        // Store orderId locally or navigate with it
+        console.log("✅ Order initiated:", data.orderId);
+        localStorage.setItem("orderId", data.orderId); // Optional
+        window.location.href = "/checkout"; // or use navigate("/checkout")
+      } else {
+        alert(data.message || "Failed to initiate order");
+      }
+    } catch (err) {
+      console.error("❌ Checkout error:", err.message);
+      alert("An error occurred while starting checkout.");
+    }
   };
 
   return (
@@ -222,7 +247,10 @@ const Cart = () => {
               <span>${total.toFixed(2)}</span>
             </div>
           </div>
-          <button className="w-full mt-6 bg-amber-600 text-white py-3 rounded hover:bg-amber-700 flex items-center justify-center gap-2">
+          <button
+            className="w-full mt-6 bg-amber-600 text-white py-3 rounded hover:bg-amber-700 flex items-center justify-center gap-2"
+            onClick={handleCheckout}
+          >
             <Lock size={16} /> Secure Checkout
           </button>
         </div>
