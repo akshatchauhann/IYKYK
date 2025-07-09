@@ -523,26 +523,20 @@ const Wishlist = () => {
       className="bg-white border border-stone-200 hover:border-stone-300 transition-all duration-300 group hover:shadow-lg rounded"
     >
       <div className="p-6">
-        <div className="flex items-start space-x-6">
-          <div className="relative">
-            <input
-              type="checkbox"
-              checked={selectedItems.has(item.id)}
-              onChange={() => toggleSelection(item.id)}
-              className="absolute top-0 left-0 w-5 h-5 text-stone-800 border-stone-300 focus:ring-stone-800"
-            />
-            <img src={item.image} alt={item.title} className="w-32 h-32 object-cover ml-8 rounded" />
+        <div className="flex flex-col sm:flex-row items-start sm:items-center space-y-4 sm:space-y-0 sm:space-x-6">
+          <div className="flex-shrink-0 w-full sm:w-48 h-48 bg-stone-100 rounded overflow-hidden">
+            <img src={item.image} alt={item.title} className="w-full h-full object-cover" />
           </div>
 
-          <div className="flex-1">
-            <div className="flex items-start justify-between mb-4">
-              <div>
-                <h3 className="font-serif text-xl text-stone-800 mb-2">{item.title}</h3>
-                <p className="text-stone-600 mb-1">{item.artist}</p>
+          <div className="flex-1 w-full">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 space-y-2 sm:space-y-0 sm:space-x-4">
+              <div className="flex-1 min-w-0">
+                <h3 className="font-serif text-xl text-stone-800 truncate">{item.title}</h3>
+                <p className="text-stone-600">{item.artist}</p>
                 <p className="text-sm text-stone-500">{item.medium} • {item.dimensions}</p>
               </div>
               
-              <div className="text-right">
+              <div className="text-right flex-shrink-0">
                 <div className="text-2xl font-medium text-stone-800 mb-1">
                   ${item.price.toLocaleString()}
                 </div>
@@ -575,30 +569,35 @@ const Wishlist = () => {
 
             <p className="text-stone-600 text-sm mb-4 line-clamp-2">{item.description}</p>
 
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col sm:flex-row items-center justify-between space-y-2 sm:space-y-0 sm:space-x-3">
               <div className="text-xs text-stone-500">
                 Added {new Date(item.addedDate).toLocaleDateString()}
               </div>
               
-              <div className="flex space-x-3">
+              <div className="flex space-x-3 w-full sm:w-auto">
                 <button
                   onClick={() => handleAddToCart(item)}
                   disabled={loadingItems.has(item.id)}
-                  className="flex items-center space-x-2 px-4 py-2 bg-stone-900 text-white hover:bg-stone-800 transition-colors text-sm rounded disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex-1 sm:flex-none flex items-center justify-center space-x-2 px-4 py-2 bg-stone-900 text-white hover:bg-stone-800 transition-colors text-sm rounded disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {loadingItems.has(item.id) ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Adding...</span>
+                    </>
                   ) : (
-                    <ShoppingBag className="w-4 h-4" />
+                    <>
+                      <ShoppingBag className="w-4 h-4" />
+                      <span>Add to Cart</span>
+                    </>
                   )}
-                  <span>{loadingItems.has(item.id) ? 'Adding...' : 'Add to Cart'}</span>
                 </button>
-                <button className="p-2 border border-stone-300 text-stone-700 hover:bg-stone-50 transition-colors rounded">
+                <button className="p-2 border border-stone-300 text-stone-700 hover:bg-stone-50 transition-colors rounded flex items-center justify-center">
                   <Eye className="w-4 h-4" />
                 </button>
                 <button
                   onClick={() => removeFromWishlist(item.id)}
-                  className="p-2 border border-stone-300 text-red-600 hover:bg-red-50 transition-colors rounded"
+                  className="p-2 border border-stone-300 text-red-600 hover:bg-red-50 transition-colors rounded flex items-center justify-center"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -783,13 +782,8 @@ const Wishlist = () => {
         </motion.div>
 
         {/* Wishlist Items */}
-        {sortedItems.length === 0 ? (
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="text-center py-24"
-          >
+          {sortedItems.length === 0 ? (
+          <div className="text-center py-24">
             <div className="w-24 h-24 mx-auto mb-8 bg-stone-200 rounded-full flex items-center justify-center">
               <Heart className="w-12 h-12 text-stone-400" />
             </div>
@@ -810,7 +804,7 @@ const Wishlist = () => {
           <div className={
             viewMode === "grid" 
               ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8"
-              : "space-y-6"
+              : "flex flex-col space-y-6"
           }>
             {sortedItems.map((item, index) => 
               viewMode === "grid" 
