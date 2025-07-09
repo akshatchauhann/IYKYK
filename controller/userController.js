@@ -1,6 +1,6 @@
 const User = require("../models/userModel");
 const jwt = require("jsonwebtoken");
-const { sendOtpEmail } = require("../services/notificationService");
+const { sendOtpEmail, sendEmail } = require("../services/notificationService");
 const otpStore = require("../utils/otpStore");
 const connectedUsers = require("../services/connectedUsers");
 
@@ -12,7 +12,7 @@ const generateToken = (user) => {
     { expiresIn: "1d" }
   );
 };
-
+``
 // 📩 Step 1: Send OTP to Email
 exports.sendOtp = async (req, res) => {
   try {
@@ -63,6 +63,18 @@ exports.verifyOtpAndRegister = async (req, res) => {
     await user.save();
     otpStore.remove(email);
 
+    // ✅ Notify Admin
+    await sendEmail({
+      to: process.env.ADMIN_EMAIL,
+      subject: "👤 New User Registered",
+      html: `
+        <h3>New User Registered</h3>
+        <p><strong>Name:</strong> ${user.name}</p>
+        <p><strong>Email:</strong> ${user.email}</p>
+        <p><strong>Registered At:</strong> ${new Date().toLocaleString()}</p>
+      `,
+    });
+
     const token = generateToken(user);
 
     // Send token as HttpOnly cookie
@@ -90,6 +102,7 @@ exports.verifyOtpAndRegister = async (req, res) => {
         role: user.role,
       },
     });
+
   } catch (err) {
     res
       .status(500)
@@ -146,9 +159,10 @@ exports.logout = (req, res) => {
   }
 };
 
+// 🔧 Update profile
 exports.updateProfile = async (req, res) => {
   try {
-    const userId = req.user._id; // Populated via auth middleware
+    const userId = req.user._id;
     const { name, email, phone, password } = req.body;
 
     const user = await User.findById(userId);
@@ -157,7 +171,7 @@ exports.updateProfile = async (req, res) => {
     if (name) user.name = name;
     if (email) user.email = email;
     if (phone) user.phone = phone;
-    if (password) user.password = password; // Password hashing handled in model pre-save
+    if (password) user.password = password;
 
     await user.save();
 
@@ -178,9 +192,10 @@ exports.updateProfile = async (req, res) => {
   }
 };
 
+// 📄 Get logged-in user profile
 exports.getMe = async (req, res) => {
   try {
-    const user = req.user; // Populated by auth middleware
+    const user = req.user;
 
     res.json({
       success: true,

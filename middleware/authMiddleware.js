@@ -15,6 +15,9 @@ const authMiddleware = async (req, res, next) => {
     }
 
     req.user = user;
+    req.userId = user._id;           // ✅ add this line
+    req.userRole = user.role || "";  // ✅ optional: for admin check if needed
+
     next();
   } catch (err) {
     return res.status(403).json({ message: "Invalid or expired token" });

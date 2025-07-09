@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const {
+  updateOrderStatus,
   initOrder,
   addShipping,
   createOrder,
@@ -22,5 +23,8 @@ router.post("/init", authMiddleware, initOrder);
 
 // Add shipping to order
 router.patch("/:orderId/shipping", authMiddleware, addShipping);
+
+router.patch("/:id", authMiddleware, updateOrderStatus);
+
 
 module.exports = router;
