@@ -81,7 +81,7 @@ const FloatingCircularText = () => {
       className="fixed bottom-6 right-6 z-50 pointer-events-auto"
     >
       <CircularText 
-        text="KALASWATI • ART • GALLERY • "
+        text="GURUGRAM • GALLERY • OF • ART •"
         spinDuration={spinDuration}
         scrollDirection={scrollDirection}
         onHover="speedUp"
