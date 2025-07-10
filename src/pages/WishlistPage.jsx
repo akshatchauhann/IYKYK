@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useCallback } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   Heart,
   ShoppingBag,
@@ -394,7 +395,12 @@ const Wishlist = () => {
   }, []);
 
   const GridItem = ({ item, index }) => (
-    <div className="bg-white border border-stone-200 hover:border-stone-300 transition-all duration-300 group hover:shadow-lg">
+    <motion.div
+      initial={{ opacity: 0, y: 30 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.6, delay: index * 0.1 }}
+      className="bg-white border border-stone-200 hover:border-stone-300 transition-all duration-300 group hover:shadow-lg"
+    >
       <div className="relative">
         <img src={item.image} alt={item.title} className="w-full h-64 object-cover" />
         
@@ -506,11 +512,16 @@ const Wishlist = () => {
           </button>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 
   const ListItem = ({ item, index }) => (
-    <div className="bg-white border border-stone-200 hover:border-stone-300 transition-all duration-300 group hover:shadow-lg rounded">
+    <motion.div
+      initial={{ opacity: 0, y: 30 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.6, delay: index * 0.1 }}
+      className="bg-white border border-stone-200 hover:border-stone-300 transition-all duration-300 group hover:shadow-lg rounded"
+    >
       <div className="p-6">
         <div className="flex flex-col sm:flex-row items-start sm:items-center space-y-4 sm:space-y-0 sm:space-x-6">
           <div className="flex-shrink-0 w-full sm:w-48 h-48 bg-stone-100 rounded overflow-hidden">
@@ -595,7 +606,7 @@ const Wishlist = () => {
           </div>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 
   return (
@@ -626,21 +637,36 @@ const Wishlist = () => {
       {/* Hero Section */}
       <section className="relative py-24 bg-gradient-to-br from-stone-100 via-amber-50/10 to-stone-200">
         <div className="container mx-auto px-4 max-w-6xl">
-          <div className="text-center">
-            <div className="h-px bg-amber-600 mx-auto mb-8 w-20"></div>
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1 }}
+            className="text-center"
+          >
+            <motion.div
+              initial={{ width: 0 }}
+              animate={{ width: "80px" }}
+              transition={{ duration: 0.8, delay: 0.3 }}
+              className="h-px bg-amber-600 mx-auto mb-8"
+            />
             <h1 className="font-serif text-5xl md:text-6xl font-light mb-6 text-stone-800 tracking-wide">
               My Wishlist
             </h1>
             <p className="text-lg text-stone-600 font-light max-w-2xl mx-auto leading-relaxed">
               Curated artworks you've saved for future consideration
             </p>
-          </div>
+          </motion.div>
         </div>
       </section>
 
       <div className="container mx-auto px-4 max-w-7xl py-20">
         {/* Header Controls */}
-        <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 mb-12">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 mb-12"
+        >
           <div>
             <h2 className="font-serif text-2xl text-stone-800 mb-2">Saved Artworks</h2>
             <p className="text-stone-600 font-light">
@@ -692,10 +718,15 @@ const Wishlist = () => {
               </button>
             </div>
           </div>
-        </div>
+        </motion.div>
 
         {/* Filters and Sort */}
-        <div className="bg-white border border-stone-200 p-6 mb-8 rounded">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.1 }}
+          className="bg-white border border-stone-200 p-6 mb-8 rounded"
+        >
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div className="flex flex-wrap items-center gap-4">
               <button
@@ -721,30 +752,48 @@ const Wishlist = () => {
             </div>
           </div>
 
-          {showFilters && (
-            <div className="mt-6 pt-6 border-t border-stone-200">
-              <div className="flex flex-wrap gap-3">
-                {categories.map(category => (
-                  <button
-                    key={category.id}
-                    onClick={() => setFilterCategory(category.id)}
-                    className={`px-4 py-2 text-sm transition-colors rounded ${
-                      filterCategory === category.id
-                        ? "bg-stone-800 text-white"
-                        : "border border-stone-300 text-stone-700 hover:bg-stone-50"
-                    }`}
-                  >
-                    {category.name} ({category.count})
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
+          <AnimatePresence>
+            {showFilters && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.3 }}
+                className="mt-6 pt-6 border-t border-stone-200"
+              >
+                <div className="flex flex-wrap gap-3">
+                  {categories.map(category => (
+                    <button
+                      key={category.id}
+                      onClick={() => setFilterCategory(category.id)}
+                      className={`px-4 py-2 text-sm transition-colors rounded ${
+                        filterCategory === category.id
+                          ? "bg-stone-800 text-white"
+                          : "border border-stone-300 text-stone-700 hover:bg-stone-50"
+                      }`}
+                    >
+                      {category.name} ({category.count})
+                    </button>
+                  ))}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </motion.div>
 
         {/* Wishlist Items */}
+<<<<<<< HEAD
           {sortedItems.length === 0 ? (
           <div className="text-center py-24">
+=======
+        {sortedItems.length === 0 ? (
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+            className="text-center py-24"
+          >
+>>>>>>> d6a7a306bc9bef2bcc6910994c2df54a892fb3ae
             <div className="w-24 h-24 mx-auto mb-8 bg-stone-200 rounded-full flex items-center justify-center">
               <Heart className="w-12 h-12 text-stone-400" />
             </div>
@@ -760,7 +809,7 @@ const Wishlist = () => {
             <button className="inline-flex items-center space-x-3 px-8 py-4 bg-stone-900 text-white hover:bg-stone-800 transition-colors rounded">
               <span>Discover Art</span>
             </button>
-          </div>
+          </motion.div>
         ) : (
           <div className={
             viewMode === "grid" 
@@ -777,7 +826,12 @@ const Wishlist = () => {
 
         {/* Trust Section */}
         {sortedItems.length > 0 && (
-          <div className="mt-24 pt-16 border-t border-stone-200">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.3 }}
+            className="mt-24 pt-16 border-t border-stone-200"
+          >
             <div className="text-center mb-12">
               <h3 className="font-serif text-2xl text-stone-800 mb-4">Why Save to Wishlist?</h3>
               <p className="text-stone-600 max-w-2xl mx-auto">
@@ -803,53 +857,73 @@ const Wishlist = () => {
                   description: "Share your curated wishlist with friends and family"
                 }
               ].map((feature, index) => (
-                <div key={index} className="text-center">
+                <motion.div
+                  key={index}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.6, delay: 0.4 + index * 0.1 }}
+                  className="text-center"
+                >
                   <div className="w-16 h-16 mx-auto mb-6 bg-stone-100 rounded-full flex items-center justify-center">
                     <feature.icon className="w-8 h-8 text-stone-600" />
                   </div>
                   <h4 className="font-medium text-stone-800 mb-3">{feature.title}</h4>
                   <p className="text-sm text-stone-600 leading-relaxed">{feature.description}</p>
-                </div>
+                </motion.div>
               ))}
             </div>
-          </div>
+          </motion.div>
         )}
       </div>
 
       {/* Share Modal */}
-      {showShareModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={() => setShowShareModal(false)}>
-          <div className="bg-white max-w-md w-full p-8 rounded-lg" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between mb-6">
-              <h3 className="font-serif text-xl text-stone-800">Share Your Wishlist</h3>
-              <button
-                onClick={() => setShowShareModal(false)}
-                className="p-2 hover:bg-stone-100 transition-colors rounded"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            
-            <div className="grid grid-cols-2 gap-4">
-              {[
-                { platform: 'facebook', name: 'Facebook', color: 'bg-blue-600' },
-                { platform: 'twitter', name: 'Twitter', color: 'bg-sky-500' },
-                { platform: 'email', name: 'Email', color: 'bg-stone-600' },
-                { platform: 'copy', name: 'Copy Link', color: 'bg-amber-600' },
-              ].map(({ platform, name, color }) => (
+      <AnimatePresence>
+        {showShareModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
+            onClick={() => setShowShareModal(false)}
+          >
+            <motion.div
+              initial={{ scale: 0.9, y: 20 }}
+              animate={{ scale: 1, y: 0 }}
+              exit={{ scale: 0.9, y: 20 }}
+              className="bg-white max-w-md w-full p-8 rounded-lg"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between mb-6">
+                <h3 className="font-serif text-xl text-stone-800">Share Your Wishlist</h3>
                 <button
-                  key={platform}
-                  onClick={() => shareWishlist(platform)}
-                  className="flex items-center space-x-3 p-4 border border-stone-200 hover:bg-stone-50 transition-colors rounded"
+                  onClick={() => setShowShareModal(false)}
+                  className="p-2 hover:bg-stone-100 transition-colors rounded"
                 >
-                  <div className={`w-8 h-8 ${color} rounded-full`}></div>
-                  <span className="font-medium">{name}</span>
+                  <X className="w-5 h-5" />
                 </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
+              </div>
+              
+              <div className="grid grid-cols-2 gap-4">
+                {[
+                  { platform: 'facebook', name: 'Facebook', color: 'bg-blue-600' },
+                  { platform: 'twitter', name: 'Twitter', color: 'bg-sky-500' },
+                  { platform: 'email', name: 'Email', color: 'bg-stone-600' },
+                  { platform: 'copy', name: 'Copy Link', color: 'bg-amber-600' },
+                ].map(({ platform, name, color }) => (
+                  <button
+                    key={platform}
+                    onClick={() => shareWishlist(platform)}
+                    className="flex items-center space-x-3 p-4 border border-stone-200 hover:bg-stone-50 transition-colors rounded"
+                  >
+                    <div className={`w-8 h-8 ${color} rounded-full`}></div>
+                    <span className="font-medium">{name}</span>
+                  </button>
+                ))}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <style jsx>{`
         @keyframes slide-in {

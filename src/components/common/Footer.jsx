@@ -93,8 +93,24 @@ const Footer = () => {
           {/* Brand Section */}
           <motion.div variants={itemVariants}>
             <Link to="/" className="mb-6 block group">
-              <span className="font-cormorant text-2xl tracking-widest transition-colors duration-300 group-hover:text-gray-900">
-                KALASWATI
+              <motion.img 
+                src="../../images/logo.png" // Replace with your logo path
+                alt="Gurugram Gallery of Art Logo"
+                className="h-10 w-auto transition-all duration-300 group-hover:scale-105 group-hover:opacity-90"
+                whileHover={{ scale: 1.05 }}
+                transition={{ duration: 0.3 }}
+                onError={(e) => {
+                  // Fallback to text if image fails to load
+                  e.target.style.display = 'none';
+                  e.target.nextSibling.style.display = 'block';
+                }}
+              />
+              {/* Fallback text (hidden by default) */}
+              <span 
+                className="font-cormorant text-2xl tracking-widest transition-colors duration-300 group-hover:text-gray-900"
+                style={{ display: 'none' }}
+              >
+                Gurugram Gallery of Art
               </span>
             </Link>
             <motion.p 
@@ -200,7 +216,7 @@ const Footer = () => {
             animate={{ opacity: 1 }}
             transition={{ delay: 1.2 }}
           >
-            &copy; {new Date().getFullYear()} KALASWATI. All rights reserved.
+            &copy; {new Date().getFullYear()} Gurugram Gallery of Art. All rights reserved.
           </motion.p>
           <motion.div 
             className="flex space-x-6 mt-4 md:mt-0"

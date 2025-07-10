@@ -118,13 +118,13 @@ const About = () => {
                 <h1 className="font-cormorant text-4xl md:text-5xl lg:text-6xl font-light mb-6 text-stone-800 leading-tight">
                   The Story of
                   <br />
-                  <em className="text-amber-700">Kalaswati</em>
+                  <em className="text-amber-700">Gurugram Gallery of Art</em>
                 </h1>
               </div>
 
               <div className="space-y-4 text-lg text-stone-600 leading-relaxed">
                 <p>
-                  Born from a profound love for artistic heritage, Kalaswati has
+                  Born from a profound love for artistic heritage, Gurugram Gallery of Art has
                   been the guardian of cultural treasures for nearly three
                   decades.
                 </p>
@@ -163,7 +163,7 @@ const About = () => {
               <div className="aspect-[4/5] overflow-hidden">
                 <motion.img
                   src="/images/About_img.jpg"
-                  alt="Kalaswati Gallery"
+                  alt="Gurugram Gallery of Art Gallery"
                   className="w-full h-full object-cover"
                   initial={{ filter: "grayscale(100%)" }}
                   animate={{ filter: "grayscale(0%)" }}
@@ -181,7 +181,7 @@ const About = () => {
                   "Every piece tells a story. Every story enriches a soul."
                 </p>
                 <p className="text-sm mt-2 opacity-80">
-                  - Kalaswati Philosophy
+                  - Gurugram Gallery of Art Philosophy
                 </p>
               </motion.div>
             </motion.div>
@@ -347,7 +347,7 @@ const About = () => {
               </p>
 
               <p>
-                At Kalaswati, we believe that every antique map tells the story
+                At Gurugram Gallery of Art, we believe that every antique map tells the story
                 of brave explorers, every vintage poster captures the zeitgeist
                 of its era, and every painting holds the soul of its creator. We
                 are not just collectors; we are storytellers, guardians of
