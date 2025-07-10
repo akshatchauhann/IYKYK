@@ -5,6 +5,7 @@ import Gallery from "../components/sections/Gallery";
 import TextCarousel from "../components/sections/TextCarousel";
 import Shop from "../components/sections/Shop";
 import BrandStory from "../components/sections/BrandStory";
+import CategorySection from "../components/sections/CategorySection";
 
 const Home = () => {
   const collectionsRef = useRef(null);
@@ -22,6 +23,8 @@ const Home = () => {
 
       {/* Shop Section */}
       <Shop />
+
+      <CategorySection/>
 
       {/* Brand Story Section */}
       <BrandStory />
