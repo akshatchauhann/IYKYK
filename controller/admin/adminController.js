@@ -1,4 +1,6 @@
-const User = require("../../models/userModel"); // ✅ MUST be the user model
+const User = require("../../models/userModel");
+const Order = require("../../models/orderModel");
+const Address = require("../../models/addressModel");
 
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
@@ -85,7 +87,9 @@ exports.loginAdmin = async (req, res) => {
     console.log("Login attempt with email:", email);
 
     if (!email || !password) {
-      return res.status(400).json({ message: "Email and password are required" });
+      return res
+        .status(400)
+        .json({ message: "Email and password are required" });
     }
 
     const user = await User.findOne({ email }).select("+password");
@@ -134,5 +138,54 @@ exports.loginAdmin = async (req, res) => {
       message: "Server error during admin login",
       error: err.message,
     });
+  }
+};
+
+exports.getUserProfileByAdmin = async (req, res) => {
+  try {
+    const { id } = req.params;
+    console.log("📥 Admin requested profile for userId:", id);
+
+    if (!req.admin || req.admin.role !== "admin") {
+      return res.status(403).json({ message: "Access denied" });
+    }
+
+    const user = await User.findById(id).select("-password");
+    if (!user) {
+      console.log("❌ User not found");
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    console.log("✅ Found user:", user.email);
+
+    const addresses = await Address.find({ user: user._id });
+    console.log("🏠 Addresses:", addresses.length);
+
+    const orders = await Order.find({ user: user._id });
+    console.log("🛒 Orders:", orders.length);
+
+    res.json({
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        phone: user.phone,
+        createdAt: user.createdAt,
+      },
+      addresses,
+      orders: orders.map((order) => ({
+        id: order._id,
+        items: order.items,
+        total: order.totalAmount || order.total,
+        status: order.status,
+        paymentStatus: order.paymentStatus,
+        createdAt: order.createdAt,
+      })),
+    });
+  } catch (err) {
+    console.error("🔥 Internal server error in getUserProfileByAdmin:", err);
+    res
+      .status(500)
+      .json({ message: "Failed to fetch user profile", error: err.message });
   }
 };
