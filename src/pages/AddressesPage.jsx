@@ -1,10 +1,24 @@
 import React, { useEffect, useState } from "react";
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { MapPin, Phone, Home, Edit3, Trash2, Plus, Check } from "lucide-react";
 =======
 import { motion, AnimatePresence } from "framer-motion";
 import { MapPin, Phone, Home, Edit3, Trash2, Plus, Check, X } from "lucide-react";
 >>>>>>> d6a7a306bc9bef2bcc6910994c2df54a892fb3ae
+=======
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  MapPin,
+  Phone,
+  Home,
+  Edit3,
+  Trash2,
+  Plus,
+  Check,
+  X,
+} from "lucide-react";
+>>>>>>> a64b85310ed0e73fb9ccfe645d85a52d2cb900f1
 
 const defaultFormData = {
   type: "home",
@@ -103,6 +117,7 @@ const AddressesPage = () => {
   };
 
   return (
+<<<<<<< HEAD
 <<<<<<< HEAD
     
     <div className="pt-20 min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
@@ -397,6 +412,8 @@ const AddressesPage = () => {
           )}
         </div>
 =======
+=======
+>>>>>>> a64b85310ed0e73fb9ccfe645d85a52d2cb900f1
     <main className="min-h-screen bg-stone-50">
       {/* Hero Section */}
       <section className="relative py-24 bg-gradient-to-br from-stone-100 via-amber-50/10 to-stone-200">
@@ -432,9 +449,13 @@ const AddressesPage = () => {
           className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 mb-12"
         >
           <div>
-            <h2 className="font-serif text-2xl text-stone-800 mb-2">Saved Addresses</h2>
+            <h2 className="font-serif text-2xl text-stone-800 mb-2">
+              Saved Addresses
+            </h2>
             <p className="text-stone-600 font-light">
-              {addresses.length} {addresses.length === 1 ? 'address' : 'addresses'} in your collection
+              {addresses.length}{" "}
+              {addresses.length === 1 ? "address" : "addresses"} in your
+              collection
             </p>
           </div>
 
@@ -457,180 +478,196 @@ const AddressesPage = () => {
               transition={{ duration: 0.4 }}
               className="mb-16"
             >
-            <div className="bg-white border border-stone-200 rounded-lg shadow-lg overflow-hidden">
-              <div className="bg-gradient-to-r from-stone-900 to-stone-800 px-8 py-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="font-serif text-2xl font-light text-white">
-                      {isEditing ? "Edit Address" : "New Address"}
-                    </h3>
-                    <p className="text-stone-300 mt-1 font-light">
-                      Complete the form below to save your address
-                    </p>
-                  </div>
-                  <button
-                    onClick={resetForm}
-                    className="p-2 text-stone-300 hover:text-white hover:bg-stone-700 transition-colors rounded"
-                  >
-                    <X className="w-5 h-5" />
-                  </button>
-                </div>
-              </div>
-              
-              <div className="p-8 space-y-8">
-                {/* Primary Information */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-stone-700 uppercase tracking-wider">
-                      Full Name
-                    </label>
-                    <input
-                      type="text"
-                      name="name"
-                      value={formData.name}
-                      onChange={handleChange}
-                      required
-                      className="w-full px-4 py-3 border border-stone-300 rounded focus:ring-2 focus:ring-stone-800 focus:border-transparent transition-all duration-200 bg-stone-50 focus:bg-white"
-                    />
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-stone-700 uppercase tracking-wider">
-                      Phone Number
-                    </label>
-                    <div className="relative">
-                      <Phone className="absolute left-3 top-3.5 h-4 w-4 text-stone-400" />
-                      <input
-                        type="text"
-                        name="phone"
-                        value={formData.phone}
-                        onChange={handleChange}
-                        className="w-full pl-10 pr-4 py-3 border border-stone-300 rounded focus:ring-2 focus:ring-stone-800 focus:border-transparent transition-all duration-200 bg-stone-50 focus:bg-white"
-                      />
+              <div className="bg-white border border-stone-200 rounded-lg shadow-lg overflow-hidden">
+                <div className="bg-gradient-to-r from-stone-900 to-stone-800 px-8 py-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="font-serif text-2xl font-light text-white">
+                        {isEditing ? "Edit Address" : "New Address"}
+                      </h3>
+                      <p className="text-stone-300 mt-1 font-light">
+                        Complete the form below to save your address
+                      </p>
                     </div>
+                    <button
+                      onClick={resetForm}
+                      className="p-2 text-stone-300 hover:text-white hover:bg-stone-700 transition-colors rounded"
+                    >
+                      <X className="w-5 h-5" />
+                    </button>
                   </div>
                 </div>
 
-                {/* Address Information */}
-                <div className="space-y-6">
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-stone-700 uppercase tracking-wider">
-                      Street Address
-                    </label>
-                    <input
-                      type="text"
-                      name="street"
-                      value={formData.street}
-                      onChange={handleChange}
-                      className="w-full px-4 py-3 border border-stone-300 rounded focus:ring-2 focus:ring-stone-800 focus:border-transparent transition-all duration-200 bg-stone-50 focus:bg-white"
-                    />
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-stone-700 uppercase tracking-wider">
-                      Apartment, Suite, etc.
-                    </label>
-                    <input
-                      type="text"
-                      name="apartment"
-                      value={formData.apartment}
-                      onChange={handleChange}
-                      placeholder="Optional"
-                      className="w-full px-4 py-3 border border-stone-300 rounded focus:ring-2 focus:ring-stone-800 focus:border-transparent transition-all duration-200 bg-stone-50 focus:bg-white"
-                    />
-                  </div>
-                  
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="p-8 space-y-8">
+                  {/* Primary Information */}
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     <div className="space-y-2">
                       <label className="text-sm font-medium text-stone-700 uppercase tracking-wider">
-                        City
+                        Full Name
                       </label>
                       <input
                         type="text"
-                        name="city"
-                        value={formData.city}
+                        name="name"
+                        value={formData.name}
+                        onChange={handleChange}
+                        required
+                        className="w-full px-4 py-3 border border-stone-300 rounded focus:ring-2 focus:ring-stone-800 focus:border-transparent transition-all duration-200 bg-stone-50 focus:bg-white"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium text-stone-700 uppercase tracking-wider">
+                        Phone Number
+                      </label>
+                      <div className="relative">
+                        <Phone className="absolute left-3 top-3.5 h-4 w-4 text-stone-400" />
+                        <input
+                          type="text"
+                          name="phone"
+                          value={formData.phone}
+                          onChange={handleChange}
+                          className="w-full pl-10 pr-4 py-3 border border-stone-300 rounded focus:ring-2 focus:ring-stone-800 focus:border-transparent transition-all duration-200 bg-stone-50 focus:bg-white"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Address Information */}
+                  <div className="space-y-6">
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium text-stone-700 uppercase tracking-wider">
+                        Street Address
+                      </label>
+                      <input
+                        type="text"
+                        name="street"
+                        value={formData.street}
                         onChange={handleChange}
                         className="w-full px-4 py-3 border border-stone-300 rounded focus:ring-2 focus:ring-stone-800 focus:border-transparent transition-all duration-200 bg-stone-50 focus:bg-white"
                       />
                     </div>
-                    
+
                     <div className="space-y-2">
                       <label className="text-sm font-medium text-stone-700 uppercase tracking-wider">
-                        ZIP Code
+                        Apartment, Suite, etc.
                       </label>
                       <input
                         type="text"
-                        name="zip"
-                        value={formData.zip}
+                        name="apartment"
+                        value={formData.apartment}
+                        onChange={handleChange}
+                        placeholder="Optional"
+                        className="w-full px-4 py-3 border border-stone-300 rounded focus:ring-2 focus:ring-stone-800 focus:border-transparent transition-all duration-200 bg-stone-50 focus:bg-white"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-stone-700 uppercase tracking-wider">
+                          City
+                        </label>
+                        <input
+                          type="text"
+                          name="city"
+                          value={formData.city}
+                          onChange={handleChange}
+                          className="w-full px-4 py-3 border border-stone-300 rounded focus:ring-2 focus:ring-stone-800 focus:border-transparent transition-all duration-200 bg-stone-50 focus:bg-white"
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-stone-700 uppercase tracking-wider">
+                          State
+                        </label>
+                        <input
+                          type="text"
+                          name="state"
+                          value={formData.state}
+                          onChange={handleChange}
+                          className="w-full px-4 py-3 border border-stone-300 rounded focus:ring-2 focus:ring-stone-800 focus:border-transparent transition-all duration-200 bg-stone-50 focus:bg-white"
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-stone-700 uppercase tracking-wider">
+                          ZIP Code
+                        </label>
+                        <input
+                          type="text"
+                          name="zip"
+                          value={formData.zip}
+                          onChange={handleChange}
+                          className="w-full px-4 py-3 border border-stone-300 rounded focus:ring-2 focus:ring-stone-800 focus:border-transparent transition-all duration-200 bg-stone-50 focus:bg-white"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium text-stone-700 uppercase tracking-wider">
+                        Country
+                      </label>
+                      <input
+                        type="text"
+                        name="country"
+                        value={formData.country}
                         onChange={handleChange}
                         className="w-full px-4 py-3 border border-stone-300 rounded focus:ring-2 focus:ring-stone-800 focus:border-transparent transition-all duration-200 bg-stone-50 focus:bg-white"
                       />
                     </div>
                   </div>
-                  
+
+                  {/* Delivery Instructions */}
                   <div className="space-y-2">
                     <label className="text-sm font-medium text-stone-700 uppercase tracking-wider">
-                      Country
+                      Delivery Instructions
                     </label>
-                    <input
-                      type="text"
-                      name="country"
-                      value={formData.country}
+                    <textarea
+                      name="instructions"
+                      value={formData.instructions}
                       onChange={handleChange}
-                      className="w-full px-4 py-3 border border-stone-300 rounded focus:ring-2 focus:ring-stone-800 focus:border-transparent transition-all duration-200 bg-stone-50 focus:bg-white"
+                      rows={3}
+                      placeholder="Optional delivery notes..."
+                      className="w-full px-4 py-3 border border-stone-300 rounded focus:ring-2 focus:ring-stone-800 focus:border-transparent transition-all duration-200 bg-stone-50 focus:bg-white resize-none"
                     />
                   </div>
-                </div>
 
-                {/* Delivery Instructions */}
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-stone-700 uppercase tracking-wider">
-                    Delivery Instructions
-                  </label>
-                  <textarea
-                    name="instructions"
-                    value={formData.instructions}
-                    onChange={handleChange}
-                    rows={3}
-                    placeholder="Optional delivery notes..."
-                    className="w-full px-4 py-3 border border-stone-300 rounded focus:ring-2 focus:ring-stone-800 focus:border-transparent transition-all duration-200 bg-stone-50 focus:bg-white resize-none"
-                  />
-                </div>
+                  {/* Default Address Toggle */}
+                  <div className="flex items-center space-x-3">
+                    <input
+                      type="checkbox"
+                      id="isDefault"
+                      name="isDefault"
+                      checked={formData.isDefault}
+                      onChange={handleChange}
+                      className="w-4 h-4 text-stone-800 border-stone-300 rounded focus:ring-stone-800"
+                    />
+                    <label
+                      htmlFor="isDefault"
+                      className="text-sm font-medium text-stone-700"
+                    >
+                      Set as default address
+                    </label>
+                  </div>
 
-                {/* Default Address Toggle */}
-                <div className="flex items-center space-x-3">
-                  <input
-                    type="checkbox"
-                    id="isDefault"
-                    name="isDefault"
-                    checked={formData.isDefault}
-                    onChange={handleChange}
-                    className="w-4 h-4 text-stone-800 border-stone-300 rounded focus:ring-stone-800"
-                  />
-                  <label htmlFor="isDefault" className="text-sm font-medium text-stone-700">
-                    Set as default address
-                  </label>
+                  {/* Form Actions */}
+                  <div className="flex items-center justify-end space-x-4 pt-6 border-t border-stone-200">
+                    <button
+                      type="button"
+                      onClick={resetForm}
+                      className="px-6 py-3 text-stone-700 bg-stone-100 hover:bg-stone-200 rounded transition-all duration-200 font-medium"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleSubmit}
+                      className="flex items-center gap-2 px-6 py-3 bg-stone-900 hover:bg-stone-800 text-white rounded transition-all duration-200 font-medium shadow-lg hover:shadow-xl"
+                    >
+                      <Check size={18} />
+                      {isEditing ? "Update Address" : "Save Address"}
+                    </button>
+                  </div>
                 </div>
-
-                {/* Form Actions */}
-                <div className="flex items-center justify-end space-x-4 pt-6 border-t border-stone-200">
-                  <button
-                    type="button"
-                    onClick={resetForm}
-                    className="px-6 py-3 text-stone-700 bg-stone-100 hover:bg-stone-200 rounded transition-all duration-200 font-medium"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleSubmit}
-                    className="flex items-center gap-2 px-6 py-3 bg-stone-900 hover:bg-stone-800 text-white rounded transition-all duration-200 font-medium shadow-lg hover:shadow-xl"
-                  >
-                    <Check size={18} />
-                    {isEditing ? "Update Address" : "Save Address"}
-                  </button>
-                </div>
-              </div>
               </div>
             </motion.div>
           )}
@@ -648,11 +685,13 @@ const AddressesPage = () => {
               <div className="w-24 h-24 mx-auto mb-8 bg-stone-200 rounded-full flex items-center justify-center">
                 <MapPin className="w-12 h-12 text-stone-400" />
               </div>
-              <h3 className="font-serif text-3xl text-stone-800 mb-4">No addresses yet</h3>
+              <h3 className="font-serif text-3xl text-stone-800 mb-4">
+                No addresses yet
+              </h3>
               <p className="text-stone-600 mb-8 max-w-md mx-auto leading-relaxed">
                 Add your first address to get started with seamless deliveries
               </p>
-              <button 
+              <button
                 onClick={() => setIsFormVisible(true)}
                 className="inline-flex items-center space-x-3 px-8 py-4 bg-stone-900 text-white hover:bg-stone-800 transition-colors rounded"
               >
@@ -678,7 +717,9 @@ const AddressesPage = () => {
                             <Home className="h-5 w-5 text-stone-600" />
                           </div>
                           <div>
-                            <h3 className="font-serif text-xl text-stone-800 mb-1">{addr.name}</h3>
+                            <h3 className="font-serif text-xl text-stone-800 mb-1">
+                              {addr.name}
+                            </h3>
                             {addr.isDefault && (
                               <span className="inline-flex items-center gap-1 px-3 py-1 bg-amber-100 text-amber-800 text-xs font-medium rounded-full">
                                 <Check size={12} />
@@ -687,10 +728,15 @@ const AddressesPage = () => {
                             )}
                           </div>
                         </div>
-                        
+
                         <div className="space-y-1 text-stone-600 font-light leading-relaxed mb-4">
-                          <p className="text-base">{addr.street}{addr.apartment && `, ${addr.apartment}`}</p>
-                          <p className="text-base">{addr.city}, {addr.state} {addr.zip}</p>
+                          <p className="text-base">
+                            {addr.street}
+                            {addr.apartment && `, ${addr.apartment}`}
+                          </p>
+                          <p className="text-base">
+                            {addr.city}, {addr.state} {addr.zip}
+                          </p>
                           <p className="text-base">{addr.country}</p>
                           {addr.phone && (
                             <p className="flex items-center gap-2 text-sm mt-2 text-stone-500">
@@ -700,12 +746,15 @@ const AddressesPage = () => {
                           )}
                           {addr.instructions && (
                             <p className="text-sm italic text-stone-500 mt-3 bg-stone-50 p-3 rounded">
-                              <span className="font-medium not-italic">Instructions:</span> "{addr.instructions}"
+                              <span className="font-medium not-italic">
+                                Instructions:
+                              </span>{" "}
+                              "{addr.instructions}"
                             </p>
                           )}
                         </div>
                       </div>
-                      
+
                       <div className="flex items-center gap-3 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
                         <button
                           onClick={() => startEdit(addr)}
@@ -734,9 +783,12 @@ const AddressesPage = () => {
         {addresses.length > 0 && (
           <div className="mt-24 pt-16 border-t border-stone-200">
             <div className="text-center mb-12">
-              <h3 className="font-serif text-2xl text-stone-800 mb-4">Delivery Made Simple</h3>
+              <h3 className="font-serif text-2xl text-stone-800 mb-4">
+                Delivery Made Simple
+              </h3>
               <p className="text-stone-600 max-w-2xl mx-auto">
-                Manage multiple addresses for seamless deliveries to home, office, or anywhere you need
+                Manage multiple addresses for seamless deliveries to home,
+                office, or anywhere you need
               </p>
             </div>
 
@@ -745,31 +797,41 @@ const AddressesPage = () => {
                 {
                   icon: Home,
                   title: "Multiple Locations",
-                  description: "Save addresses for home, work, and other frequently used locations"
+                  description:
+                    "Save addresses for home, work, and other frequently used locations",
                 },
                 {
                   icon: MapPin,
                   title: "Precise Delivery",
-                  description: "Add detailed instructions to ensure accurate and smooth deliveries"
+                  description:
+                    "Add detailed instructions to ensure accurate and smooth deliveries",
                 },
                 {
                   icon: Check,
                   title: "Default Settings",
-                  description: "Set your most-used address as default for faster checkout"
-                }
+                  description:
+                    "Set your most-used address as default for faster checkout",
+                },
               ].map((feature, index) => (
                 <div key={index} className="text-center">
                   <div className="w-16 h-16 mx-auto mb-6 bg-stone-100 rounded-full flex items-center justify-center">
                     <feature.icon className="w-8 h-8 text-stone-600" />
                   </div>
-                  <h4 className="font-medium text-stone-800 mb-3">{feature.title}</h4>
-                  <p className="text-sm text-stone-600 leading-relaxed">{feature.description}</p>
+                  <h4 className="font-medium text-stone-800 mb-3">
+                    {feature.title}
+                  </h4>
+                  <p className="text-sm text-stone-600 leading-relaxed">
+                    {feature.description}
+                  </p>
                 </div>
               ))}
             </div>
           </div>
         )}
+<<<<<<< HEAD
 >>>>>>> d6a7a306bc9bef2bcc6910994c2df54a892fb3ae
+=======
+>>>>>>> a64b85310ed0e73fb9ccfe645d85a52d2cb900f1
       </div>
     </main>
   );
