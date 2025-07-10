@@ -5,7 +5,7 @@ const morgan = require("morgan");
 const cookieParser = require("cookie-parser");
 const http = require("http");
 const rateLimit = require("express-rate-limit");
-
+const socketio = require("socket.io");
 const connectDB = require("./connection/mongodb");
 const initSocket = require("./services/socketService");
 const adminSocketService = require("./services/adminSocketService");
@@ -54,6 +54,7 @@ const io = require("socket.io")(server, {
   },
 });
 
+
 // 🔥 Initialize sockets
 initSocket(io);
 const { notifyAdmins } = adminSocketService(io);
@@ -84,7 +85,6 @@ app.use((err, req, res, next) => {
     .status(err.status || 500)
     .json({ message: err.message || "Server Error" });
 });
-
 // 🚀 Start server
 const PORT = process.env.PORT || 5005;
 server.listen(PORT, () => {
