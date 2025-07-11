@@ -73,7 +73,10 @@ exports.verifyOtpAndRegister = async (req, res) => {
     const notifyAdmins = req.app.get("notifyAdmins");
     notifyAdmins({
       type: "user",
-      message: `👤 New user registered: ${user.name}`
+      message: `👤 New user registered: ${user.name}`,
+      userId: user._id,
+      userName: user.name,
+      userEmail: user.email,
     });
 
     // Generate JWT token

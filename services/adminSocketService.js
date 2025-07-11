@@ -25,7 +25,13 @@ module.exports = function (io) {
 
   // Admin connected
   adminNamespace.on("connection", (socket) => {
-    const adminId = socket.admin._id;
+    const adminId = socket.admin?.id;
+
+    if (!adminId) {
+      console.error("Admin ID is undefined on socket connection");
+      socket.disconnect(true);
+      return;
+    }
 
     setAdminSocketId(adminId, socket.id);
 
@@ -50,9 +56,8 @@ module.exports = function (io) {
 
   // Utility: Notify all connected admins
   const notifyAdmins = (data) => {
-    for (const socketId of getAllAdminSocketIds()) {
-      adminNamespace.to(socketId).emit("receive-notification", data);
-    }
+    console.log("🔔 notifyAdmins called with data:", data);
+    adminNamespace.emit("admin-notification", data);
   };
 
   return {

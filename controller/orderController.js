@@ -9,7 +9,10 @@ exports.createOrder = async (req, res) => {
   try {
     const { items, shippingAddress } = req.body;
 
+    console.log("createOrder called with items:", items, "and shippingAddress:", shippingAddress);
+
     if (!items || items.length === 0) {
+      console.log("No items in order");
       return res.status(400).json({ message: "No items in order" });
     }
 
@@ -20,13 +23,15 @@ exports.createOrder = async (req, res) => {
     for (const item of items) {
       const product = await Product.findById(item.product);
       if (!product) {
+        console.log(`Product not found: ${item.product}`);
         return res.status(404).json({ message: `Product not found: ${item.product}` });
       }
 
       // ✅ Check if enough stock
       if (product.stock < item.quantity) {
+        console.log(`Not enough stock for ${product.name}. Only ${product.stock} left.`);
         return res.status(400).json({
-          message: `Not enough stock for ${product.title}. Only ${product.stock} left.`,
+          message: `Not enough stock for ${product.name}. Only ${product.stock} left.`,
         });
       }
 
@@ -38,20 +43,24 @@ exports.createOrder = async (req, res) => {
 
       // ⚠️ Notify admin if stock low
       if (product.stock < 3) {
+        console.log(`Low stock alert for product: ${product.name}, stock left: ${product.stock}`);
         await sendEmail({
           to: process.env.ADMIN_EMAIL,
           subject: "⚠️ Low Stock Alert",
           html: `
             <h3>Artwork Running Low</h3>
-            <p><strong>Title:</strong> ${product.title}</p>
+            <p><strong>Title:</strong> ${product.name}</p>
             <p><strong>Remaining Stock:</strong> ${product.stock}</p>
           `,
         });
 
-        notifyAdmins({
-          type: "stock",
-          message: `⚠️ Low stock: ${product.title} has only ${product.stock} left`,
-        });
+      notifyAdmins({
+        type: "stock",
+        message: `⚠️ Low stock: ${product.name} has only ${product.stock} left`,
+        productId: product._id,
+        productName: product.name,
+        stock: product.stock,
+      });
       }
     }
 
@@ -64,6 +73,8 @@ exports.createOrder = async (req, res) => {
     });
 
     await order.save();
+
+    console.log("Order created:", order);
 
     // ✅ Notify admin of new order
     const user = await User.findById(req.userId);
@@ -80,13 +91,19 @@ exports.createOrder = async (req, res) => {
       `,
     });
 
+    console.log("Sending admin notification for new order");
+
     notifyAdmins({
       type: "order",
       message: `🛒 New order by ${user.name} — ₹${order.totalAmount}`,
+      orderId: order._id,
+      user: user.name,
+      address: order.shippingAddress?.address || "-",
     });
 
     res.status(201).json({ message: "Order created successfully", order });
   } catch (err) {
+    console.error("Error creating order:", err);
     res.status(500).json({ message: "Error creating order", error: err.message });
   }
 };
