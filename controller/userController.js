@@ -12,7 +12,7 @@ const generateToken = (user) => {
     { expiresIn: "1d" }
   );
 };
-``
+``;
 // 📩 Step 1: Send OTP to Email
 exports.sendOtp = async (req, res) => {
   try {
@@ -80,7 +80,7 @@ exports.verifyOtpAndRegister = async (req, res) => {
     // Send token as HttpOnly cookie
     res.cookie("accessToken", token, {
       httpOnly: true,
-      secure: false,
+      secure: true,
       sameSite: "Lax",
       maxAge: 24 * 60 * 60 * 1000, // 1 day
     });
@@ -102,7 +102,6 @@ exports.verifyOtpAndRegister = async (req, res) => {
         role: user.role,
       },
     });
-
   } catch (err) {
     res
       .status(500)
@@ -125,7 +124,7 @@ exports.login = async (req, res) => {
 
     res.cookie("accessToken", token, {
       httpOnly: true,
-      secure: false,
+      secure: true,
       sameSite: "Lax",
       maxAge: 24 * 60 * 60 * 1000, // 1 day
     });
