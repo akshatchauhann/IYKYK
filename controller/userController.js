@@ -12,7 +12,11 @@ const generateToken = (user) => {
     { expiresIn: "1d" }
   );
 };
+<<<<<<< HEAD
+
+=======
 ``;
+>>>>>>> 5b9ec98c9102807a7011c4c1330bccbbcf08295b
 // 📩 Step 1: Send OTP to Email
 exports.sendOtp = async (req, res) => {
   try {
@@ -21,9 +25,7 @@ exports.sendOtp = async (req, res) => {
 
     const existingUser = await User.findOne({ email });
     if (existingUser) {
-      return res
-        .status(400)
-        .json({ message: "User already exists. Please login." });
+      return res.status(400).json({ message: "User already exists. Please login." });
     }
 
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
@@ -31,9 +33,7 @@ exports.sendOtp = async (req, res) => {
 
     const result = await sendOtpEmail(email, otp);
     if (!result.success) {
-      return res
-        .status(500)
-        .json({ message: "Failed to send OTP", error: result.error });
+      return res.status(500).json({ message: "Failed to send OTP", error: result.error });
     }
 
     res.json({ message: "OTP sent to email" });
@@ -46,24 +46,22 @@ exports.sendOtp = async (req, res) => {
 exports.verifyOtpAndRegister = async (req, res) => {
   try {
     const { email, otp, name, password } = req.body;
-
     const isValid = otpStore.isValid(email, otp);
+
     if (!isValid) {
       return res.status(400).json({ message: "Invalid or expired OTP" });
     }
 
     const existingUser = await User.findOne({ email });
     if (existingUser) {
-      return res
-        .status(400)
-        .json({ message: "User already exists. Please login." });
+      return res.status(400).json({ message: "User already exists. Please login." });
     }
 
     const user = new User({ email, name, password, addresses: [] });
     await user.save();
     otpStore.remove(email);
 
-    // ✅ Notify Admin
+    // ✅ Notify Admin via Email
     await sendEmail({
       to: process.env.ADMIN_EMAIL,
       subject: "👤 New User Registered",
@@ -72,19 +70,30 @@ exports.verifyOtpAndRegister = async (req, res) => {
         <p><strong>Name:</strong> ${user.name}</p>
         <p><strong>Email:</strong> ${user.email}</p>
         <p><strong>Registered At:</strong> ${new Date().toLocaleString()}</p>
-      `,
+      `
     });
 
+    // ✅ Notify Admin via WebSocket
+    const notifyAdmins = req.app.get("notifyAdmins");
+    notifyAdmins({
+      type: "user",
+      message: `👤 New user registered: ${user.name}`,
+      userId: user._id,
+      userName: user.name,
+      userEmail: user.email,
+    });
+
+    // Generate JWT token
     const token = generateToken(user);
 
-    // Send token as HttpOnly cookie
     res.cookie("accessToken", token, {
       httpOnly: true,
       secure: false,
       sameSite: "Lax",
-      maxAge: 24 * 60 * 60 * 1000, // 1 day
+      maxAge: 24 * 60 * 60 * 1000,
     });
 
+    // Notify the user via socket if connected
     const io = req.app.get("io");
     const socketId = connectedUsers.getSocketId(user._id);
     if (socketId) {
@@ -103,9 +112,7 @@ exports.verifyOtpAndRegister = async (req, res) => {
       },
     });
   } catch (err) {
-    res
-      .status(500)
-      .json({ message: "Registration failed", error: err.message });
+    res.status(500).json({ message: "Registration failed", error: err.message });
   }
 };
 
@@ -158,7 +165,6 @@ exports.logout = (req, res) => {
   }
 };
 
-// 🔧 Update profile
 exports.updateProfile = async (req, res) => {
   try {
     const userId = req.user._id;
@@ -185,13 +191,10 @@ exports.updateProfile = async (req, res) => {
       },
     });
   } catch (err) {
-    res
-      .status(500)
-      .json({ message: "Profile update failed", error: err.message });
+    res.status(500).json({ message: "Profile update failed", error: err.message });
   }
 };
 
-// 📄 Get logged-in user profile
 exports.getMe = async (req, res) => {
   try {
     const user = req.user;
@@ -215,9 +218,9 @@ exports.getMe = async (req, res) => {
 
 exports.getAll = async (req, res) => {
   try {
-    const users = await User.find({ role: "user" }).select("-password");
-    res.json(users);
+    const users = await User.find();
+    res.json({ users });
   } catch (err) {
-    res.status(500).json({ message: "Failed to fetch users" });
+    res.status(500).json({ message: "Error fetching users" });
   }
 };
