@@ -27,8 +27,111 @@ import {
   Menu,
   X,
 } from "lucide-react";
+import io from "socket.io-client";
 
 const BASE_URL = "http://localhost:5005";
+
+// Enhanced TabsList Component with Perfect Responsiveness
+const ResponsiveTabsList = ({ children, className = "" }) => {
+  const [showMobileMenu, setShowMobileMenu] = useState(false);
+
+  return (
+    <div className="w-full mb-6 sm:mb-8">
+      {/* Mobile Dropdown Menu (xs to sm) */}
+      <div className="block sm:hidden">
+        <div className="relative">
+          <button
+            onClick={() => setShowMobileMenu(!showMobileMenu)}
+            className="w-full flex items-center justify-between px-4 py-3 bg-white border border-stone-300 rounded-xl shadow-sm text-stone-700 hover:bg-stone-50 transition-colors"
+          >
+            <span className="text-sm font-medium">Dashboard Menu</span>
+            {showMobileMenu ? (
+              <X className="w-4 h-4" />
+            ) : (
+              <Menu className="w-4 h-4" />
+            )}
+          </button>
+
+          {showMobileMenu && (
+            <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-stone-200 rounded-xl shadow-lg z-50 py-2">
+              <div className="grid grid-cols-1 gap-1">
+                {React.Children.map(children, (child) =>
+                  React.cloneElement(child, {
+                    ...child.props,
+                    setShowMobileMenu,
+                  })
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Tablet and Desktop Tabs (sm and up) */}
+      <div className="hidden sm:block">
+        <div className="bg-white rounded-2xl p-1.5 shadow-lg border border-stone-200/50 backdrop-blur-sm overflow-x-auto">
+          <div className="flex gap-1 min-w-max sm:min-w-0 sm:flex-wrap">
+            {children}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Enhanced TabsTrigger Component
+const ResponsiveTabsTrigger = ({
+  value,
+  children,
+  activeTab,
+  setActiveTab,
+  setShowMobileMenu,
+}) => {
+  const isActive = activeTab === value;
+
+  return (
+    <>
+      {/* Mobile Version - Full width dropdown items */}
+      <button
+        onClick={() => {
+          setActiveTab(value);
+          // Close mobile menu after selection
+          if (setShowMobileMenu) {
+            setShowMobileMenu(false);
+          }
+        }}
+        className={`
+          sm:hidden w-full flex items-center px-4 py-3 text-left rounded-lg transition-all duration-200 mx-2
+          ${
+            isActive
+              ? "bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-md"
+              : "text-stone-700 hover:bg-stone-50"
+          }
+        `}
+      >
+        {children}
+      </button>
+
+      {/* Tablet and Desktop Version */}
+      <button
+        onClick={() => setActiveTab(value)}
+        className={`
+          hidden sm:flex items-center justify-center px-2 sm:px-3 lg:px-4 py-2 sm:py-2.5 rounded-xl font-medium transition-all duration-300 ease-out
+          text-xs sm:text-sm lg:text-base whitespace-nowrap
+          flex-1 sm:flex-initial min-w-0
+          
+          ${
+            isActive
+              ? "bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg transform scale-105 border-2 border-amber-400"
+              : "bg-stone-50 text-stone-700 hover:bg-stone-100 hover:text-stone-900 border-2 border-transparent hover:border-stone-200"
+          }
+        `}
+      >
+        {children}
+      </button>
+    </>
+  );
+};
 
 const AdminDashboard = () => {
   const [products, setProducts] = useState([]);
@@ -43,6 +146,8 @@ const AdminDashboard = () => {
   const [previewUrls, setPreviewUrls] = useState([]);
   const [selectedCustomer, setSelectedCustomer] = useState(null);
   const [loadingProfile, setLoadingProfile] = useState(false);
+  const [activeTab, setActiveTab] = useState("addProduct");
+  const socketRef = useRef(null);
 
   const fileInputRef = useRef();
 
@@ -71,6 +176,72 @@ const AdminDashboard = () => {
     };
 
     fetchData();
+  }, []);
+
+  // Connect to admin socket and listen for notifications
+  useEffect(() => {
+    // Get token from localStorage instead of cookies
+    let token = localStorage.getItem("accessToken");
+    if (!token) {
+      console.log("No token found in localStorage for admin socket connection");
+      return;
+    }
+    console.log("AdminDashboard socket token from localStorage:", token);
+
+    const socket = io("http://localhost:5005/admin", {
+      auth: { token },
+      withCredentials: true,
+    });
+
+    socketRef.current = socket;
+
+    socket.on("connect", () => {
+      console.log("✅ Admin socket connected:", socket.id);
+    });
+
+    socket.on("admin-notification", (data) => {
+      console.log("🔔 Received admin-notification:", data);
+
+      const now = new Date();
+      const time = now.toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+      const date = now.toLocaleDateString();
+
+      const newNotif = {
+        id: Date.now(),
+        title:
+          data.type === "order"
+            ? "New Order Placed"
+            : data.type === "user"
+            ? "New User Registered"
+            : data.type === "stock"
+            ? "Low Stock Alert"
+            : data.type === "payment"
+            ? "Payment Completed"
+            : "Notification",
+        message: data.message,
+        type: data.type,
+        time,
+        date,
+        user: data.user || "Unknown",
+        orderId: data.orderId || "-",
+        address: data.address || "-",
+        productName: data.productName || undefined,
+        stock: data.stock || undefined,
+        userName: data.userName || "N/A",
+        userEmail: data.userEmail || "N/A",
+      };
+
+      setNotifications((prev) => [newNotif, ...prev]);
+    });
+
+    socket.on("connect_error", (err) => {
+      console.error("Admin socket connection error:", err.message);
+    });
+
+    return () => socket.disconnect();
   }, []);
 
   const handleImageChange = (e) => {
@@ -280,572 +451,857 @@ const AdminDashboard = () => {
           </div>
         </div>
 
-        <Tabs defaultTab="addProduct">
-          {/* Enhanced responsive TabsList */}
-          <TabsList>
-            <TabsTrigger value="addProduct">
-              <Plus className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
-              <span className="hidden xs:inline text-xs sm:text-sm">Add Artwork</span>
-              <span className="xs:hidden text-xs">Add</span>
-            </TabsTrigger>
-            <TabsTrigger value="orders">
-              <ClipboardList className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
-              <span className="text-xs sm:text-sm">Orders</span>
-            </TabsTrigger>
-            <TabsTrigger value="notifications">
-              <Bell className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
-              <span className="hidden sm:inline text-xs sm:text-sm">Notifications</span>
-              <span className="sm:hidden text-xs">Notif</span>
-            </TabsTrigger>
-            <TabsTrigger value="customers">
-              <Users className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
-              <span className="hidden sm:inline text-xs sm:text-sm">Customers</span>
-              <span className="sm:hidden text-xs">Users</span>
-            </TabsTrigger>
-            <TabsTrigger value="analytics">
-              <BarChart className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
-              <span className="hidden sm:inline text-xs sm:text-sm">Analytics</span>
-              <span className="sm:hidden text-xs">Stats</span>
-            </TabsTrigger>
-            <TabsTrigger value="settings">
-              <Settings className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
-              <span className="hidden sm:inline text-xs sm:text-sm">Settings</span>
-              <span className="sm:hidden text-xs">Set</span>
-            </TabsTrigger>
-          </TabsList>
+        {/* Enhanced Responsive Tab Navigation */}
+        <ResponsiveTabsList>
+          <ResponsiveTabsTrigger
+            value="addProduct"
+            activeTab={activeTab}
+            setActiveTab={setActiveTab}
+          >
+            <Plus className="w-3 h-3 sm:w-4 sm:h-4 mr-2 flex-shrink-0" />
+            {/* Full label on mobile, adaptive on desktop */}
+            <span className="sm:hidden">Add Artwork</span>
+            <span className="hidden sm:inline lg:hidden xl:inline">
+              Add Artwork
+            </span>
+            <span className="hidden lg:inline xl:hidden">Add</span>
+          </ResponsiveTabsTrigger>
 
-          {/* Add Product - Enhanced responsive form */}
-          <TabsContent value="addProduct">
-            <Card>
-              <CardContent>
-                <div className="mb-4 sm:mb-6">
-                  <h2 className="text-lg sm:text-xl lg:text-2xl font-light text-stone-800 mb-1 sm:mb-2 tracking-wide">
-                    Add New Artwork
-                  </h2>
-                  <p className="text-stone-600 text-sm sm:text-base">
-                    Curate masterpieces for your gallery collection
-                  </p>
-                </div>
+          <ResponsiveTabsTrigger
+            value="orders"
+            activeTab={activeTab}
+            setActiveTab={setActiveTab}
+          >
+            <ClipboardList className="w-3 h-3 sm:w-4 sm:h-4 mr-2 flex-shrink-0" />
+            <span className="sm:hidden">Orders</span>
+            <span className="hidden sm:inline">Orders</span>
+          </ResponsiveTabsTrigger>
 
-                <form
-                  onSubmit={handleAddProduct}
-                  className="space-y-4 sm:space-y-6"
-                >
-                  {/* Enhanced responsive grid */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-                    <div className="space-y-2">
-                      <label className="text-sm font-medium text-stone-700">
-                        Product Name
-                      </label>
-                      <Input
-                        name="name"
-                        placeholder="Enter Product Name"
-                        required
-                        className="text-sm sm:text-base"
-                      />
-                    </div>
+          <ResponsiveTabsTrigger
+            value="notifications"
+            activeTab={activeTab}
+            setActiveTab={setActiveTab}
+          >
+            <Bell className="w-3 h-3 sm:w-4 sm:h-4 mr-2 flex-shrink-0" />
+            <span className="sm:hidden">Notifications</span>
+            <span className="hidden sm:inline lg:hidden xl:inline">
+              Notifications
+            </span>
+            <span className="hidden lg:inline xl:hidden">Notif</span>
+          </ResponsiveTabsTrigger>
 
-                    <div className="space-y-2">
-                      <label className="text-sm font-medium text-stone-700">
-                        Artist Name
-                      </label>
-                      <Input
-                        name="artist"
-                        placeholder="Enter artist name"
-                        required
-                        className="text-sm sm:text-base"
-                      />
-                    </div>
+          <ResponsiveTabsTrigger
+            value="customers"
+            activeTab={activeTab}
+            setActiveTab={setActiveTab}
+          >
+            <Users className="w-3 h-3 sm:w-4 sm:h-4 mr-2 flex-shrink-0" />
+            <span className="sm:hidden">Customers</span>
+            <span className="hidden sm:inline lg:hidden xl:inline">
+              Customers
+            </span>
+            <span className="hidden lg:inline xl:hidden">Users</span>
+          </ResponsiveTabsTrigger>
 
-                    <div className="space-y-2">
-                      <label className="text-sm font-medium text-stone-700">
-                        Price (₹)
-                      </label>
-                      <Input
-                        name="price"
-                        placeholder="0.00"
-                        type="number"
-                        step="0.01"
-                        required
-                        className="text-sm sm:text-base"
-                      />
-                    </div>
+          <ResponsiveTabsTrigger
+            value="analytics"
+            activeTab={activeTab}
+            setActiveTab={setActiveTab}
+          >
+            <BarChart className="w-3 h-3 sm:w-4 sm:h-4 mr-2 flex-shrink-0" />
+            <span className="sm:hidden">Analytics</span>
+            <span className="hidden sm:inline lg:hidden xl:inline">
+              Analytics
+            </span>
+            <span className="hidden lg:inline xl:hidden">Stats</span>
+          </ResponsiveTabsTrigger>
 
-                    <div className="space-y-2">
-                      <label className="text-sm font-medium text-stone-700">
-                        Discount (%)
-                      </label>
-                      <Input
-                        name="discount"
-                        placeholder="0"
-                        type="number"
-                        min="0"
-                        max="100"
-                        className="text-sm sm:text-base"
-                      />
-                    </div>
-                  </div>
+          <ResponsiveTabsTrigger
+            value="settings"
+            activeTab={activeTab}
+            setActiveTab={setActiveTab}
+          >
+            <Settings className="w-3 h-3 sm:w-4 sm:h-4 mr-2 flex-shrink-0" />
+            <span className="sm:hidden">Settings</span>
+            <span className="hidden sm:inline lg:hidden xl:inline">
+              Settings
+            </span>
+            <span className="hidden lg:inline xl:hidden">Set</span>
+          </ResponsiveTabsTrigger>
+        </ResponsiveTabsList>
 
-                  {/* Enhanced textarea */}
+        {/* Tab Content */}
+        {/* Add Product - Enhanced responsive form */}
+        {activeTab === "addProduct" && (
+          <Card>
+            <CardContent>
+              <div className="mb-4 sm:mb-6">
+                <h2 className="text-lg sm:text-xl lg:text-2xl font-light text-stone-800 mb-1 sm:mb-2 tracking-wide">
+                  Add New Artwork
+                </h2>
+                <p className="text-stone-600 text-sm sm:text-base">
+                  Curate masterpieces for your gallery collection
+                </p>
+              </div>
+
+              <form
+                onSubmit={handleAddProduct}
+                className="space-y-4 sm:space-y-6"
+              >
+                {/* Enhanced responsive grid */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                   <div className="space-y-2">
                     <label className="text-sm font-medium text-stone-700">
-                      Description
+                      Product Name
                     </label>
-                    <textarea
-                      name="description"
-                      placeholder="Describe the artwork, its inspiration, and unique qualities..."
+                    <Input
+                      name="name"
+                      placeholder="Enter Product Name"
                       required
-                      rows={3}
-                      className="w-full px-3 sm:px-4 py-2 sm:py-3 rounded-xl border border-stone-300/50 bg-white/80 backdrop-blur-sm text-stone-800 placeholder-stone-500 focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500 transition-all duration-300 ease-out hover:border-amber-400/50 hover:bg-white resize-none text-sm sm:text-base"
+                      className="text-sm sm:text-base"
                     />
                   </div>
 
-                  {/* Enhanced grid for category and stock */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-                    <div className="space-y-2">
-                      <label className="text-sm font-medium text-stone-700">
-                        Category <span className="text-red-500">*</span>
-                      </label>
-                      <Input
-                        name="category"
-                        placeholder="e.g., Abstract, Landscape, Portrait"
-                        required
-                        type="text"
-                        className="text-sm sm:text-base"
-                      />
-                    </div>
-
-                    <div className="space-y-2">
-                      <label className="text-sm font-medium text-stone-700">
-                        Stock Count <span className="text-red-500">*</span>
-                      </label>
-                      <Input
-                        name="stock"
-                        placeholder="e.g., 5"
-                        required
-                        type="number"
-                        min="1"
-                        className="text-sm sm:text-base"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Enhanced responsive image upload */}
-                  <div className="space-y-3 sm:space-y-4">
+                  <div className="space-y-2">
                     <label className="text-sm font-medium text-stone-700">
-                      Artwork Images
+                      Artist Name
                     </label>
-                    <div className="border-2 border-dashed border-stone-300 rounded-xl p-4 sm:p-6 lg:p-8 text-center hover:border-amber-500 transition-colors duration-300">
-                      <input
-                        type="file"
-                        accept=".jpg,.jpeg,.png,.webp"
-                        ref={fileInputRef}
-                        onChange={handleImageChange}
-                        className="hidden"
-                        multiple
-                      />
-
-                      {imageFiles.length > 0 ? (
-                        <div className="space-y-3 sm:space-y-4">
-                          <div className="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2 sm:gap-3 justify-items-center">
-                            {previewUrls.map((url, idx) => (
-                              <img
-                                key={idx}
-                                src={url}
-                                alt={`Preview ${idx}`}
-                                className="w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24 object-cover rounded-lg shadow"
-                              />
-                            ))}
-                          </div>
-                          <Button
-                            type="button"
-                            onClick={() => fileInputRef.current.click()}
-                            className="bg-stone-600 hover:bg-stone-700 text-white text-sm sm:text-base px-4 sm:px-6"
-                          >
-                            Change Images
-                          </Button>
-                        </div>
-                      ) : (
-                        <div className="space-y-3 sm:space-y-4">
-                          <div className="bg-stone-100 rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mx-auto">
-                            <Upload className="w-6 h-6 sm:w-8 sm:h-8 text-stone-500" />
-                          </div>
-                          <div>
-                            <p className="text-stone-700 font-medium mb-1 text-sm sm:text-base">
-                              Upload artwork images
-                            </p>
-                            <p className="text-stone-500 text-xs sm:text-sm">
-                              JPG, JPEG, PNG, or WEBP up to 10MB each
-                            </p>
-                          </div>
-                          <Button
-                            type="button"
-                            onClick={() => fileInputRef.current.click()}
-                            className="bg-stone-600 hover:bg-stone-700 text-white text-sm sm:text-base px-4 sm:px-6"
-                          >
-                            Choose Files
-                          </Button>
-                        </div>
-                      )}
-                    </div>
+                    <Input
+                      name="artist"
+                      placeholder="Enter artist name"
+                      required
+                      className="text-sm sm:text-base"
+                    />
                   </div>
 
-                  <div className="pt-2 sm:pt-4 flex justify-center">
-                    <Button
-                      type="submit"
-                      className="w-full sm:w-auto px-6 sm:px-8 py-2 sm:py-3 text-sm sm:text-base flex justify-center"
-                    >
-                      Add Product
-                    </Button>
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-stone-700">
+                      Price (₹)
+                    </label>
+                    <Input
+                      name="price"
+                      placeholder="0.00"
+                      type="number"
+                      step="0.01"
+                      required
+                      className="text-sm sm:text-base"
+                    />
                   </div>
-                </form>
-              </CardContent>
-            </Card>
-          </TabsContent>
 
-          {/* Orders - Enhanced responsive design */}
-          <TabsContent value="orders">
-            <Card>
-              <CardContent>
-                <div className="mb-4 sm:mb-6">
-                  <h2 className="text-lg sm:text-xl lg:text-2xl font-light text-stone-800 mb-1 sm:mb-2 tracking-wide">
-                    Active Orders
-                  </h2>
-                  <p className="text-stone-600 text-sm sm:text-base">
-                    Manage customer orders and fulfillment
-                  </p>
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-stone-700">
+                      Discount (%)
+                    </label>
+                    <Input
+                      name="discount"
+                      placeholder="0"
+                      type="number"
+                      min="0"
+                      max="100"
+                      className="text-sm sm:text-base"
+                    />
+                  </div>
                 </div>
 
-                {orders.length ? (
-                  <div className="space-y-3 sm:space-y-4">
-                    {orders.map((order) => (
-                      <div
-                        key={cust._id || cust.email}
-                        className="bg-gradient-to-r from-white to-blue-50/10 rounded-xl p-3 sm:p-4 lg:p-6 border border-blue-200/50 hover:shadow-md transition-all duration-300"
-                      >
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between space-y-3 sm:space-y-0">
-                          <div className="flex items-center space-x-3 sm:space-x-4 min-w-0 flex-1">
-                            <div className="bg-blue-100 rounded-full w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 flex items-center justify-center flex-shrink-0">
-                              <Users className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-blue-600" />
-                            </div>
-                            <div className="min-w-0 flex-1">
-                              <h3 className="font-semibold text-stone-800 text-sm sm:text-base truncate">
-                                {cust.name}
-                              </h3>
-                              <p className="text-stone-600 text-xs sm:text-sm truncate">
-                                {cust.email}
-                              </p>
-                            </div>
-                          </div>
-                          <Button
-                            onClick={() => fetchCustomerProfile(cust._id)}
-                            className="bg-blue-600 hover:bg-blue-700 text-white px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm flex-shrink-0 w-full sm:w-auto"
-                            disabled={loadingProfile}
-                          >
-                            {loadingProfile ? "Loading..." : "View Profile"}
-                          </Button>
-                        </div>
-                      </div>
-                    ))}
+                {/* Enhanced textarea */}
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-stone-700">
+                    Description
+                  </label>
+                  <textarea
+                    name="description"
+                    placeholder="Describe the artwork, its inspiration, and unique qualities..."
+                    required
+                    rows={3}
+                    className="w-full px-3 sm:px-4 py-2 sm:py-3 rounded-xl border border-stone-300/50 bg-white/80 backdrop-blur-sm text-stone-800 placeholder-stone-500 focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500 transition-all duration-300 ease-out hover:border-amber-400/50 hover:bg-white resize-none text-sm sm:text-base"
+                  />
+                </div>
+
+                {/* Enhanced grid for category and stock */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-stone-700">
+                      Category <span className="text-red-500">*</span>
+                    </label>
+                    <Input
+                      name="category"
+                      placeholder="e.g., Abstract, Landscape, Portrait"
+                      required
+                      type="text"
+                      className="text-sm sm:text-base"
+                    />
                   </div>
-                ) : (
-                  <div className="text-center py-8 sm:py-12">
-                    <div className="bg-stone-100 rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mx-auto mb-3 sm:mb-4">
-                      <Users className="w-6 h-6 sm:w-8 sm:h-8 text-stone-400" />
-                    </div>
-                    <p className="text-stone-600 text-sm sm:text-base">
-                      No customers registered yet
-                    </p>
+
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-stone-700">
+                      Stock Count <span className="text-red-500">*</span>
+                    </label>
+                    <Input
+                      name="stock"
+                      placeholder="e.g., 5"
+                      required
+                      type="number"
+                      min="1"
+                      className="text-sm sm:text-base"
+                    />
                   </div>
-                )}
+                </div>
 
-                {/* Enhanced responsive customer profile modal */}
-                {selectedCustomer && (
-                  <div className="mt-4 sm:mt-6 p-3 sm:p-4 lg:p-6 bg-white rounded-xl shadow-lg border border-stone-200">
-                    <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 space-y-2 sm:space-y-0">
-                      <h3 className="text-lg sm:text-xl font-semibold text-stone-800">
-                        Customer Profile
-                      </h3>
-                      <Button
-                        onClick={() => setSelectedCustomer(null)}
-                        className="bg-stone-200 hover:bg-stone-300 text-stone-700 px-3 py-1.5 text-sm w-full sm:w-auto"
-                      >
-                        Close
-                      </Button>
-                    </div>
+                {/* Enhanced responsive image upload */}
+                <div className="space-y-3 sm:space-y-4">
+                  <label className="text-sm font-medium text-stone-700">
+                    Artwork Images
+                  </label>
+                  <div className="border-2 border-dashed border-stone-300 rounded-xl p-4 sm:p-6 lg:p-8 text-center hover:border-amber-500 transition-colors duration-300">
+                    <input
+                      type="file"
+                      accept=".jpg,.jpeg,.png,.webp"
+                      ref={fileInputRef}
+                      onChange={handleImageChange}
+                      className="hidden"
+                      multiple
+                    />
 
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-                      {/* User Details */}
-                      <div className="space-y-3">
-                        <h4 className="font-semibold text-stone-800 text-sm sm:text-base mb-3">
-                          Personal Information
-                        </h4>
-                        <div className="space-y-2 text-sm sm:text-base">
-                          <p className="flex flex-col xs:flex-row xs:justify-between">
-                            <strong className="text-stone-700">Name:</strong> 
-                            <span className="text-stone-600">{selectedCustomer.user.name}</span>
+                    {imageFiles.length > 0 ? (
+                      <div className="space-y-3 sm:space-y-4">
+                        <div className="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2 sm:gap-3 justify-items-center">
+                          {previewUrls.map((url, idx) => (
+                            <img
+                              key={idx}
+                              src={url}
+                              alt={`Preview ${idx}`}
+                              className="w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24 object-cover rounded-lg shadow"
+                            />
+                          ))}
+                        </div>
+                        <Button
+                          type="button"
+                          onClick={() => fileInputRef.current.click()}
+                          className="bg-stone-600 hover:bg-stone-700 text-white text-sm sm:text-base px-4 sm:px-6"
+                        >
+                          Change Images
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="space-y-3 sm:space-y-4">
+                        <div className="bg-stone-100 rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mx-auto">
+                          <Upload className="w-6 h-6 sm:w-8 sm:h-8 text-stone-500" />
+                        </div>
+                        <div>
+                          <p className="text-stone-700 font-medium mb-1 text-sm sm:text-base">
+                            Upload artwork images
                           </p>
-                          <p className="flex flex-col xs:flex-row xs:justify-between">
-                            <strong className="text-stone-700">Email:</strong> 
-                            <span className="text-stone-600 break-all">{selectedCustomer.user.email}</span>
-                          </p>
-                          <p className="flex flex-col xs:flex-row xs:justify-between">
-                            <strong className="text-stone-700">Phone:</strong> 
-                            <span className="text-stone-600">{selectedCustomer.user.phone}</span>
-                          </p>
-                          <p className="flex flex-col xs:flex-row xs:justify-between">
-                            <strong className="text-stone-700">Registered:</strong> 
-                            <span className="text-stone-600 text-xs sm:text-sm">
-                              {new Date(selectedCustomer.user.createdAt).toLocaleDateString()}
-                            </span>
+                          <p className="text-stone-500 text-xs sm:text-sm">
+                            JPG, JPEG, PNG, or WEBP up to 10MB each
                           </p>
                         </div>
+                        <Button
+                          type="button"
+                          onClick={() => fileInputRef.current.click()}
+                          className="bg-stone-600 hover:bg-stone-700 text-white text-sm sm:text-base px-4 sm:px-6"
+                        >
+                          Choose Files
+                        </Button>
                       </div>
+                    )}
+                  </div>
+                </div>
 
-                      {/* Addresses */}
-                      <div className="space-y-3">
-                        <h4 className="font-semibold text-stone-800 text-sm sm:text-base mb-3">
-                          Addresses
-                        </h4>
-                        {selectedCustomer.addresses.length ? (
-                          <div className="space-y-3">
-                            {selectedCustomer.addresses.map((addr) => (
-                              <div 
-                                key={addr._id} 
-                                className="bg-stone-50 rounded-lg p-3 border border-stone-200"
-                              >
-                                <p className="text-xs sm:text-sm text-stone-700 leading-relaxed">
-                                  {addr.street}, {addr.city}, {addr.state} - {addr.pincode}
-                                </p>
-                                <p className="text-xs text-stone-500 mt-1">
-                                  Phone: {addr.phone}
-                                </p>
-                              </div>
-                            ))}
+                <div className="pt-2 sm:pt-4 flex justify-center">
+                  <Button
+                    type="submit"
+                    className="w-full sm:w-auto px-6 sm:px-8 py-2 sm:py-3 text-sm sm:text-base flex justify-center"
+                  >
+                    Add Product
+                  </Button>
+                </div>
+              </form>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Orders - Enhanced responsive design */}
+        {activeTab === "orders" && (
+          <Card>
+            <CardContent>
+              <div className="mb-4 sm:mb-6">
+                <h2 className="text-lg sm:text-xl lg:text-2xl font-light text-stone-800 mb-1 sm:mb-2 tracking-wide">
+                  Active Orders
+                </h2>
+                <p className="text-stone-600 text-sm sm:text-base">
+                  Manage customer orders and fulfillment
+                </p>
+              </div>
+
+              {orders.length ? (
+                <div className="space-y-3 sm:space-y-4">
+                  {orders.map((order) => (
+                    <div
+                      key={order._id || order.email}
+                      className="bg-gradient-to-r from-white to-blue-50/10 rounded-xl p-3 sm:p-4 lg:p-6 border border-blue-200/50 hover:shadow-md transition-all duration-300"
+                    >
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between space-y-3 sm:space-y-0">
+                        <div className="flex items-center space-x-3 sm:space-x-4 min-w-0 flex-1">
+                          <div className="bg-blue-100 rounded-full w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 flex items-center justify-center flex-shrink-0">
+                            <Users className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-blue-600" />
                           </div>
-                        ) : (
-                          <p className="text-sm text-stone-500 italic">
-                            No addresses found.
-                          </p>
-                        )}
+                          <div className="min-w-0 flex-1">
+                            <h3 className="font-semibold text-stone-800 text-sm sm:text-base truncate">
+                              {order.name}
+                            </h3>
+                            <p className="text-stone-600 text-xs sm:text-sm truncate">
+                              {order.email}
+                            </p>
+                          </div>
+                        </div>
+                        <Button
+                          onClick={() => fetchCustomerProfile(order._id)}
+                          className="bg-blue-600 hover:bg-blue-700 text-white px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm flex-shrink-0 w-full sm:w-auto"
+                          disabled={loadingProfile}
+                        >
+                          {loadingProfile ? "Loading..." : "View Profile"}
+                        </Button>
                       </div>
                     </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-8 sm:py-12">
+                  <div className="bg-stone-100 rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mx-auto mb-3 sm:mb-4">
+                    <ClipboardList className="w-6 h-6 sm:w-8 sm:h-8 text-stone-400" />
+                  </div>
+                  <p className="text-stone-600 text-sm sm:text-base">
+                    No orders found yet
+                  </p>
+                </div>
+              )}
 
-                    {/* Orders Section */}
-                    <div className="mt-4 sm:mt-6 pt-4 border-t border-stone-200">
+              {/* Enhanced responsive customer profile modal */}
+              {selectedCustomer && (
+                <div className="mt-4 sm:mt-6 p-3 sm:p-4 lg:p-6 bg-white rounded-xl shadow-lg border border-stone-200">
+                  <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 space-y-2 sm:space-y-0">
+                    <h3 className="text-lg sm:text-xl font-semibold text-stone-800">
+                      Customer Profile
+                    </h3>
+                    <Button
+                      onClick={() => setSelectedCustomer(null)}
+                      className="bg-stone-200 hover:bg-stone-300 text-stone-700 px-3 py-1.5 text-sm w-full sm:w-auto"
+                    >
+                      Close
+                    </Button>
+                  </div>
+
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+                    {/* User Details */}
+                    <div className="space-y-3">
                       <h4 className="font-semibold text-stone-800 text-sm sm:text-base mb-3">
-                        Order History
+                        Personal Information
                       </h4>
-                      {selectedCustomer.orders.length ? (
+                      <div className="space-y-2 text-sm sm:text-base">
+                        <p className="flex flex-col xs:flex-row xs:justify-between">
+                          <strong className="text-stone-700">Name:</strong>
+                          <span className="text-stone-600">
+                            {selectedCustomer.user.name}
+                          </span>
+                        </p>
+                        <p className="flex flex-col xs:flex-row xs:justify-between">
+                          <strong className="text-stone-700">Email:</strong>
+                          <span className="text-stone-600 break-all">
+                            {selectedCustomer.user.email}
+                          </span>
+                        </p>
+                        <p className="flex flex-col xs:flex-row xs:justify-between">
+                          <strong className="text-stone-700">Phone:</strong>
+                          <span className="text-stone-600">
+                            {selectedCustomer.user.phone}
+                          </span>
+                        </p>
+                        <p className="flex flex-col xs:flex-row xs:justify-between">
+                          <strong className="text-stone-700">
+                            Registered:
+                          </strong>
+                          <span className="text-stone-600 text-xs sm:text-sm">
+                            {new Date(
+                              selectedCustomer.user.createdAt
+                            ).toLocaleDateString()}
+                          </span>
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Addresses */}
+                    <div className="space-y-3">
+                      <h4 className="font-semibold text-stone-800 text-sm sm:text-base mb-3">
+                        Addresses
+                      </h4>
+                      {selectedCustomer.addresses.length ? (
                         <div className="space-y-3">
-                          {selectedCustomer.orders.map((order) => (
-                            <div 
-                              key={order.id} 
-                              className="bg-stone-50 rounded-lg p-3 sm:p-4 border border-stone-200"
+                          {selectedCustomer.addresses.map((addr) => (
+                            <div
+                              key={addr._id}
+                              className="bg-stone-50 rounded-lg p-3 border border-stone-200"
                             >
-                              <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start space-y-1 sm:space-y-0">
-                                <div className="flex-1">
-                                  <p className="font-medium text-stone-800 text-sm sm:text-base">
-                                    Order #{order.id}
-                                  </p>
-                                  <p className="text-xs sm:text-sm text-stone-600">
-                                    Amount: ₹{order.total} • Status: {order.status} • Payment: {order.paymentStatus}
-                                  </p>
-                                </div>
-                                <span className="text-xs text-stone-500 sm:ml-4 flex-shrink-0">
-                                  {new Date(order.createdAt).toLocaleDateString()}
-                                </span>
-                              </div>
+                              <p className="text-xs sm:text-sm text-stone-700 leading-relaxed">
+                                {addr.street}, {addr.city}, {addr.state} -{" "}
+                                {addr.pincode}
+                              </p>
+                              <p className="text-xs text-stone-500 mt-1">
+                                Phone: {addr.phone}
+                              </p>
                             </div>
                           ))}
                         </div>
                       ) : (
                         <p className="text-sm text-stone-500 italic">
-                          No orders found.
+                          No addresses found.
                         </p>
                       )}
                     </div>
                   </div>
-                )}
-              </CardContent>
-            </Card>
-          </TabsContent>
 
-          {/* Analytics - Enhanced responsive design */}
-          <TabsContent value="analytics">
-            <Card>
-              <CardContent>
-                <div className="mb-4 sm:mb-6">
-                  <h2 className="text-lg sm:text-xl lg:text-2xl font-light text-stone-800 mb-1 sm:mb-2 tracking-wide">
-                    Gallery Analytics
-                  </h2>
+                  {/* Orders Section */}
+                  <div className="mt-4 sm:mt-6 pt-4 border-t border-stone-200">
+                    <h4 className="font-semibold text-stone-800 text-sm sm:text-base mb-3">
+                      Order History
+                    </h4>
+                    {selectedCustomer.orders.length ? (
+                      <div className="space-y-3">
+                        {selectedCustomer.orders.map((order) => (
+                          <div
+                            key={order.id}
+                            className="bg-stone-50 rounded-lg p-3 sm:p-4 border border-stone-200"
+                          >
+                            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start space-y-1 sm:space-y-0">
+                              <div className="flex-1">
+                                <p className="font-medium text-stone-800 text-sm sm:text-base">
+                                  Order #{order.id}
+                                </p>
+                                <p className="text-xs sm:text-sm text-stone-600">
+                                  Amount: ₹{order.total} • Status:{" "}
+                                  {order.status} • Payment:{" "}
+                                  {order.paymentStatus}
+                                </p>
+                              </div>
+                              <span className="text-xs text-stone-500 sm:ml-4 flex-shrink-0">
+                                {new Date(order.createdAt).toLocaleDateString()}
+                              </span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-sm text-stone-500 italic">
+                        No orders found.
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Notifications */}
+        {activeTab === "notifications" && (
+          <Card>
+            <CardContent>
+              <div className="mb-4 sm:mb-6">
+                <h2 className="text-lg sm:text-xl lg:text-2xl font-light text-stone-800 mb-1 sm:mb-2 tracking-wide">
+                  Notifications
+                </h2>
+                <p className="text-stone-600 text-sm sm:text-base">
+                  Stay updated with gallery activities and alerts
+                </p>
+              </div>
+
+              {notifications.length ? (
+                <div className="space-y-3 sm:space-y-4">
+                  {notifications.map((notif) => (
+                    <div
+                      key={notif.id}
+                      className="flex items-start space-x-3 sm:space-x-4"
+                    >
+                      <div className="bg-amber-100 rounded-full p-1.5 sm:p-2 flex-shrink-0">
+                        <Bell className="w-4 h-4 sm:w-5 sm:h-5 text-amber-600" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <h3 className="font-semibold text-stone-800 text-sm sm:text-base">
+                          {notif.type === "order" &&
+                            `New Order #${notif.orderId}`}
+                          {notif.type === "user" &&
+                            `New User: ${notif.userName ?? "N/A"}`}
+                          {notif.type === "stock" &&
+                            `Low Stock: ${notif.productName || "N/A"}`}
+                          {notif.type === "payment" &&
+                            `Payment Completed for Order #${notif.orderId}`}
+                          {!["order", "user", "stock", "payment"].includes(
+                            notif.type
+                          ) && "Notification"}
+                        </h3>
+
+                        {notif.type === "order" && (
+                          <>
+                            <p className="text-stone-600 mt-1 text-xs sm:text-sm truncate">
+                              Customer: {notif.user}
+                            </p>
+                            <p className="text-stone-600 text-xs sm:text-sm truncate">
+                              Delivery Address: {notif.address}
+                            </p>
+                          </>
+                        )}
+
+                        {notif.type === "user" && (
+                          <p className="text-stone-600 mt-1 text-xs sm:text-sm truncate">
+                            Email: {notif.userEmail}
+                          </p>
+                        )}
+
+                        {notif.type === "stock" && (
+                          <p className="text-stone-600 mt-1 text-xs sm:text-sm truncate">
+                            Stock Left: {notif.stock ?? "N/A"}
+                          </p>
+                        )}
+
+                        {notif.type === "payment" && (
+                          <p className="text-stone-600 mt-1 text-xs sm:text-sm truncate">
+                            Amount: ₹{notif.amount}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-8 sm:py-12">
+                  <div className="bg-stone-100 rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mx-auto mb-3 sm:mb-4">
+                    <Bell className="w-6 h-6 sm:w-8 sm:h-8 text-stone-400" />
+                  </div>
                   <p className="text-stone-600 text-sm sm:text-base">
-                    Insights into your art business performance
+                    No notifications yet
+                  </p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Customers */}
+        {activeTab === "customers" && (
+          <Card>
+            <CardContent>
+              <div className="mb-4 sm:mb-6">
+                <h2 className="text-lg sm:text-xl lg:text-2xl font-light text-stone-800 mb-1 sm:mb-2 tracking-wide">
+                  Gallery Customers
+                </h2>
+                <p className="text-stone-600 text-sm sm:text-base">
+                  Manage your art enthusiast community
+                </p>
+              </div>
+
+              {customers.length ? (
+                <div className="space-y-3 sm:space-y-4">
+                  {customers.map((cust) => (
+                    <div
+                      key={cust._id || cust.email}
+                      className="bg-gradient-to-r from-white to-blue-50/10 rounded-xl p-3 sm:p-4 lg:p-6 border border-blue-200/50 hover:shadow-md transition-all duration-300"
+                    >
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between space-y-3 sm:space-y-0">
+                        <div className="flex items-center space-x-3 sm:space-x-4 min-w-0 flex-1">
+                          <div className="bg-blue-100 rounded-full w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 flex items-center justify-center flex-shrink-0">
+                            <Users className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-blue-600" />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <h3 className="font-semibold text-stone-800 text-sm sm:text-base truncate">
+                              {cust.name}
+                            </h3>
+                            <p className="text-stone-600 text-xs sm:text-sm truncate">
+                              {cust.email}
+                            </p>
+                          </div>
+                        </div>
+                        <Button
+                          onClick={() => fetchCustomerProfile(cust._id)}
+                          className="bg-blue-600 hover:bg-blue-700 text-white px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm flex-shrink-0 w-full sm:w-auto"
+                          disabled={loadingProfile}
+                        >
+                          {loadingProfile ? "Loading..." : "View Profile"}
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-8 sm:py-12">
+                  <div className="bg-stone-100 rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mx-auto mb-3 sm:mb-4">
+                    <Users className="w-6 h-6 sm:w-8 sm:h-8 text-stone-400" />
+                  </div>
+                  <p className="text-stone-600 text-sm sm:text-base">
+                    No customers registered yet
+                  </p>
+                </div>
+              )}
+
+              {/* ✅ Selected Customer Profile Panel */}
+              {selectedCustomer && (
+                <div className="mt-8 p-4 rounded-lg border border-stone-300 bg-white shadow-sm">
+                  <h3 className="text-lg font-semibold text-stone-800 mb-2">
+                    👤 Customer Profile
+                  </h3>
+                  <p>
+                    <strong>Name:</strong> {selectedCustomer.user.name}
+                  </p>
+                  <p>
+                    <strong>Email:</strong> {selectedCustomer.user.email}
+                  </p>
+                  <p>
+                    <strong>Phone:</strong>{" "}
+                    {selectedCustomer.user.phone || "N/A"}
+                  </p>
+                  <p>
+                    <strong>Joined:</strong>{" "}
+                    {new Date(
+                      selectedCustomer.user.createdAt
+                    ).toLocaleDateString()}
+                  </p>
+
+                  <h4 className="mt-4 font-semibold text-stone-700">
+                    📦 Orders
+                  </h4>
+                  {selectedCustomer.orders.length > 0 ? (
+                    <ul className="mt-2 space-y-2">
+                      {selectedCustomer.orders.map((order) => (
+                        <li
+                          key={order.id}
+                          className="border rounded p-2 bg-stone-50"
+                        >
+                          <p>
+                            <strong>Order ID:</strong> {order.id}
+                          </p>
+                          <p>
+                            <strong>Total:</strong> ₹{order.total}
+                          </p>
+                          <p>
+                            <strong>Status:</strong> {order.status}
+                          </p>
+                          <p>
+                            <strong>Payment:</strong> {order.paymentStatus}
+                          </p>
+                          <p>
+                            <strong>Date:</strong>{" "}
+                            {new Date(order.createdAt).toLocaleString()}
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-sm text-stone-500 mt-1">
+                      No orders found.
+                    </p>
+                  )}
+
+                  <h4 className="mt-4 font-semibold text-stone-700">
+                    🏠 Addresses
+                  </h4>
+                  {selectedCustomer.addresses.length > 0 ? (
+                    <ul className="mt-2 space-y-1">
+                      {selectedCustomer.addresses.map((addr, i) => (
+                        <li key={i} className="text-sm">
+                          {addr.line1}, {addr.city}, {addr.state} - {addr.zip}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-sm text-stone-500 mt-1">
+                      No addresses found.
+                    </p>
+                  )}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Analytics - Enhanced responsive design */}
+        {activeTab === "analytics" && (
+          <Card>
+            <CardContent>
+              <div className="mb-4 sm:mb-6">
+                <h2 className="text-lg sm:text-xl lg:text-2xl font-light text-stone-800 mb-1 sm:mb-2 tracking-wide">
+                  Gallery Analytics
+                </h2>
+                <p className="text-stone-600 text-sm sm:text-base">
+                  Insights into your art business performance
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+                <div className="bg-gradient-to-br from-emerald-50 to-white rounded-xl p-4 sm:p-6 border border-emerald-200/50">
+                  <div className="flex items-center justify-between mb-3 sm:mb-4">
+                    <h3 className="font-semibold text-stone-800 text-sm sm:text-base">
+                      Total Orders
+                    </h3>
+                    <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-600" />
+                  </div>
+                  <p className="text-xl sm:text-2xl lg:text-3xl font-bold text-emerald-600">
+                    {analytics.totalOrders || 0}
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-                  <div className="bg-gradient-to-br from-emerald-50 to-white rounded-xl p-4 sm:p-6 border border-emerald-200/50">
-                    <div className="flex items-center justify-between mb-3 sm:mb-4">
-                      <h3 className="font-semibold text-stone-800 text-sm sm:text-base">
-                        Total Orders
-                      </h3>
-                      <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-600" />
-                    </div>
-                    <p className="text-xl sm:text-2xl lg:text-3xl font-bold text-emerald-600">
-                      {analytics.totalOrders || 0}
-                    </p>
-                  </div>
-
-                  <div className="bg-gradient-to-br from-amber-50 to-white rounded-xl p-4 sm:p-6 border border-amber-200/50">
-                    <div className="flex items-center justify-between mb-3 sm:mb-4">
-                      <h3 className="font-semibold text-stone-800 text-sm sm:text-base">
-                        Total Revenue
-                      </h3>
-                      <BarChart className="w-4 h-4 sm:w-5 sm:h-5 text-amber-600" />
-                    </div>
-                    <p className="text-xl sm:text-2xl lg:text-3xl font-bold text-amber-600">
-                      ₹{analytics.totalRevenue || 0}
-                    </p>
-                  </div>
-
-                  <div className="bg-gradient-to-br from-purple-50 to-white rounded-xl p-4 sm:p-6 border border-purple-200/50 sm:col-span-2 lg:col-span-1">
-                    <div className="flex items-center justify-between mb-3 sm:mb-4">
-                      <h3 className="font-semibold text-stone-800 text-sm sm:text-base">
-                        Featured Artist
-                      </h3>
-                      <ImageIcon className="w-4 h-4 sm:w-5 sm:h-5 text-purple-600" />
-                    </div>
-                    <p className="text-lg sm:text-xl font-bold text-purple-600 truncate">
-                      {analytics.topArtist || "N/A"}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Additional Analytics Cards */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 mt-6">
-                  <div className="bg-gradient-to-br from-blue-50 to-white rounded-xl p-4 sm:p-6 border border-blue-200/50">
-                    <h3 className="font-semibold text-stone-800 text-sm sm:text-base mb-4">
-                      Monthly Performance
+                <div className="bg-gradient-to-br from-amber-50 to-white rounded-xl p-4 sm:p-6 border border-amber-200/50">
+                  <div className="flex items-center justify-between mb-3 sm:mb-4">
+                    <h3 className="font-semibold text-stone-800 text-sm sm:text-base">
+                      Total Revenue
                     </h3>
-                    <div className="space-y-2">
-                      <div className="flex justify-between text-sm">
-                        <span className="text-stone-600">This Month</span>
-                        <span className="font-medium text-stone-800">₹{analytics.monthlyRevenue || 0}</span>
-                      </div>
-                      <div className="flex justify-between text-sm">
-                        <span className="text-stone-600">Orders</span>
-                        <span className="font-medium text-stone-800">{analytics.monthlyOrders || 0}</span>
-                      </div>
-                    </div>
+                    <BarChart className="w-4 h-4 sm:w-5 sm:h-5 text-amber-600" />
                   </div>
-
-                  <div className="bg-gradient-to-br from-rose-50 to-white rounded-xl p-4 sm:p-6 border border-rose-200/50">
-                    <h3 className="font-semibold text-stone-800 text-sm sm:text-base mb-4">
-                      Customer Insights
-                    </h3>
-                    <div className="space-y-2">
-                      <div className="flex justify-between text-sm">
-                        <span className="text-stone-600">Total Customers</span>
-                        <span className="font-medium text-stone-800">{customers.length}</span>
-                      </div>
-                      <div className="flex justify-between text-sm">
-                        <span className="text-stone-600">New This Month</span>
-                        <span className="font-medium text-stone-800">{analytics.newCustomers || 0}</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          {/* Settings - Enhanced responsive design */}
-          <TabsContent value="settings">
-            <Card>
-              <CardContent>
-                <div className="mb-4 sm:mb-6">
-                  <h2 className="text-lg sm:text-xl lg:text-2xl font-light text-stone-800 mb-1 sm:mb-2 tracking-wide">
-                    Admin Settings
-                  </h2>
-                  <p className="text-stone-600 text-sm sm:text-base">
-                    Manage your gallery administration preferences
+                  <p className="text-xl sm:text-2xl lg:text-3xl font-bold text-amber-600">
+                    ₹{analytics.totalRevenue || 0}
                   </p>
                 </div>
 
-                <div className="space-y-4 sm:space-y-6">
-                  {/* Session Management */}
-                  <div className="bg-gradient-to-r from-red-50 to-white rounded-xl p-4 sm:p-6 border border-red-200/50">
-                    <h3 className="font-semibold text-stone-800 mb-3 sm:mb-4 text-sm sm:text-base">
-                      Session Management
+                <div className="bg-gradient-to-br from-purple-50 to-white rounded-xl p-4 sm:p-6 border border-purple-200/50 sm:col-span-2 lg:col-span-1">
+                  <div className="flex items-center justify-between mb-3 sm:mb-4">
+                    <h3 className="font-semibold text-stone-800 text-sm sm:text-base">
+                      Featured Artist
                     </h3>
-                    <p className="text-xs sm:text-sm text-stone-600 mb-4">
-                      Logout from the admin dashboard and return to the main site.
-                    </p>
-                    <Button className="bg-red-600 hover:bg-red-700 text-white text-sm sm:text-base px-4 sm:px-6 w-full sm:w-auto">
-                      Logout from Dashboard
-                    </Button>
+                    <ImageIcon className="w-4 h-4 sm:w-5 sm:h-5 text-purple-600" />
                   </div>
+                  <p className="text-lg sm:text-xl font-bold text-purple-600 truncate">
+                    {analytics.topArtist || "N/A"}
+                  </p>
+                </div>
+              </div>
 
-                  {/* Account Settings */}
-                  <div className="bg-gradient-to-r from-blue-50 to-white rounded-xl p-4 sm:p-6 border border-blue-200/50">
-                    <h3 className="font-semibold text-stone-800 mb-3 sm:mb-4 text-sm sm:text-base">
-                      Account Settings
-                    </h3>
-                    <div className="space-y-3">
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <Button className="bg-blue-600 hover:bg-blue-700 text-white text-sm px-4 py-2 w-full">
-                          Change Password
-                        </Button>
-                        <Button className="bg-stone-600 hover:bg-stone-700 text-white text-sm px-4 py-2 w-full">
-                          Update Profile
-                        </Button>
-                      </div>
+              {/* Additional Analytics Cards */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 mt-6">
+                <div className="bg-gradient-to-br from-blue-50 to-white rounded-xl p-4 sm:p-6 border border-blue-200/50">
+                  <h3 className="font-semibold text-stone-800 text-sm sm:text-base mb-4">
+                    Monthly Performance
+                  </h3>
+                  <div className="space-y-2">
+                    <div className="flex justify-between text-sm">
+                      <span className="text-stone-600">This Month</span>
+                      <span className="font-medium text-stone-800">
+                        ₹{analytics.monthlyRevenue || 0}
+                      </span>
                     </div>
-                  </div>
-
-                  {/* Gallery Settings */}
-                  <div className="bg-gradient-to-r from-amber-50 to-white rounded-xl p-4 sm:p-6 border border-amber-200/50">
-                    <h3 className="font-semibold text-stone-800 mb-3 sm:mb-4 text-sm sm:text-base">
-                      Gallery Configuration
-                    </h3>
-                    <div className="space-y-3">
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <Button className="bg-amber-600 hover:bg-amber-700 text-white text-sm px-4 py-2 w-full">
-                          Gallery Settings
-                        </Button>
-                        <Button className="bg-purple-600 hover:bg-purple-700 text-white text-sm px-4 py-2 w-full">
-                          Featured Artists
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* System Information */}
-                  <div className="bg-gradient-to-r from-stone-50 to-white rounded-xl p-4 sm:p-6 border border-stone-200/50">
-                    <h3 className="font-semibold text-stone-800 mb-3 sm:mb-4 text-sm sm:text-base">
-                      System Information
-                    </h3>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-                      <div>
-                        <p className="text-stone-600">Dashboard Version</p>
-                        <p className="font-medium text-stone-800">v2.1.0</p>
-                      </div>
-                      <div>
-                        <p className="text-stone-600">Last Updated</p>
-                        <p className="font-medium text-stone-800">Dec 2024</p>
-                      </div>
+                    <div className="flex justify-between text-sm">
+                      <span className="text-stone-600">Orders</span>
+                      <span className="font-medium text-stone-800">
+                        {analytics.monthlyOrders || 0}
+                      </span>
                     </div>
                   </div>
                 </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
+
+                <div className="bg-gradient-to-br from-rose-50 to-white rounded-xl p-4 sm:p-6 border border-rose-200/50">
+                  <h3 className="font-semibold text-stone-800 text-sm sm:text-base mb-4">
+                    Customer Insights
+                  </h3>
+                  <div className="space-y-2">
+                    <div className="flex justify-between text-sm">
+                      <span className="text-stone-600">Total Customers</span>
+                      <span className="font-medium text-stone-800">
+                        {customers.length}
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-sm">
+                      <span className="text-stone-600">New This Month</span>
+                      <span className="font-medium text-stone-800">
+                        {analytics.newCustomers || 0}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Settings - Enhanced responsive design */}
+        {activeTab === "settings" && (
+          <Card>
+            <CardContent>
+              <div className="mb-4 sm:mb-6">
+                <h2 className="text-lg sm:text-xl lg:text-2xl font-light text-stone-800 mb-1 sm:mb-2 tracking-wide">
+                  Admin Settings
+                </h2>
+                <p className="text-stone-600 text-sm sm:text-base">
+                  Manage your gallery administration preferences
+                </p>
+              </div>
+
+              <div className="space-y-4 sm:space-y-6">
+                {/* Session Management */}
+                <div className="bg-gradient-to-r from-red-50 to-white rounded-xl p-4 sm:p-6 border border-red-200/50">
+                  <h3 className="font-semibold text-stone-800 mb-3 sm:mb-4 text-sm sm:text-base">
+                    Session Management
+                  </h3>
+                  <p className="text-xs sm:text-sm text-stone-600 mb-4">
+                    Logout from the admin dashboard and return to the main site.
+                  </p>
+                  <Button className="bg-red-600 hover:bg-red-700 text-white text-sm sm:text-base px-4 sm:px-6 w-full sm:w-auto">
+                    Logout from Dashboard
+                  </Button>
+                </div>
+
+                {/* Account Settings */}
+                <div className="bg-gradient-to-r from-blue-50 to-white rounded-xl p-4 sm:p-6 border border-blue-200/50">
+                  <h3 className="font-semibold text-stone-800 mb-3 sm:mb-4 text-sm sm:text-base">
+                    Account Settings
+                  </h3>
+                  <div className="space-y-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <Button className="bg-blue-600 hover:bg-blue-700 text-white text-sm px-4 py-2 w-full">
+                        Change Password
+                      </Button>
+                      <Button className="bg-stone-600 hover:bg-stone-700 text-white text-sm px-4 py-2 w-full">
+                        Update Profile
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Gallery Settings */}
+                <div className="bg-gradient-to-r from-amber-50 to-white rounded-xl p-4 sm:p-6 border border-amber-200/50">
+                  <h3 className="font-semibold text-stone-800 mb-3 sm:mb-4 text-sm sm:text-base">
+                    Gallery Configuration
+                  </h3>
+                  <div className="space-y-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <Button className="bg-amber-600 hover:bg-amber-700 text-white text-sm px-4 py-2 w-full">
+                        Gallery Settings
+                      </Button>
+                      <Button className="bg-purple-600 hover:bg-purple-700 text-white text-sm px-4 py-2 w-full">
+                        Featured Artists
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* System Information */}
+                <div className="bg-gradient-to-r from-stone-50 to-white rounded-xl p-4 sm:p-6 border border-stone-200/50">
+                  <h3 className="font-semibold text-stone-800 mb-3 sm:mb-4 text-sm sm:text-base">
+                    System Information
+                  </h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                    <div>
+                      <p className="text-stone-600">Dashboard Version</p>
+                      <p className="font-medium text-stone-800">v2.1.0</p>
+                    </div>
+                    <div>
+                      <p className="text-stone-600">Last Updated</p>
+                      <p className="font-medium text-stone-800">Dec 2024</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
       </div>
     </div>
   );
 };
 
 export default AdminDashboard;
-                        
