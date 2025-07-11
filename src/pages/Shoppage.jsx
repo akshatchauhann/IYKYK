@@ -30,7 +30,7 @@ const Shop = () => {
   const [favorites, setFavorites] = useState(new Set());
   const [loadingItems, setLoadingItems] = useState(new Set());
   const [notifications, setNotifications] = useState([]);
-  const [itemsToShow, setItemsToShow] = useState(6);
+  const [itemsToShow, setItemsToShow] = useState(8); // Changed from 6 to 8 for 4-column layout
 
   // New state variables for fetched artworks, loading and error
   const [artworks, setArtworks] = useState([]);
@@ -39,7 +39,7 @@ const Shop = () => {
 
   // Pagination state
   const [offset, setOffset] = useState(0);
-  const limit = 6;
+  const limit = 8; // Changed from 6 to 8
 
   const location = useLocation();
   const navigate = useNavigate();
@@ -247,7 +247,7 @@ const Shop = () => {
   };
 
   const handleLoadMore = () => {
-    setItemsToShow(prev => prev + 6);
+    setItemsToShow(prev => prev + 8); // Changed from 6 to 8
   };
 
   useEffect(() => {
@@ -525,16 +525,21 @@ const Shop = () => {
               </div>
             </motion.div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-4">
               {sortedArtworks.slice(0, itemsToShow).map((artwork, index) => (
                 <motion.div
                   key={artwork.id}
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.6, delay: index * 0.1 }}
+                  onClick={() =>
+                    navigate(`/product/${artwork.id}`, {
+                      state: { artwork },
+                    })
+                  }
                   className="group cursor-pointer bg-white rounded-lg overflow-hidden shadow-sm hover:shadow-lg transition-shadow duration-300"
                 >
-                  <div className="relative w-full h-64 overflow-hidden bg-stone-100">
+                  <div className="relative w-full h-48 overflow-hidden bg-stone-100">
                     <img
                       src={artwork.images[0]}
                       alt={artwork.title}
@@ -547,9 +552,9 @@ const Shop = () => {
                       </div>
                     )}
 
-                    {artwork.originalPrice && (
+                    {artwork.discount && artwork.discount > 0 && (
                       <div className="absolute top-2 right-2 bg-red-600 text-white px-2 py-1 text-xs tracking-wider">
-                        SALE
+                        {artwork.discount}% OFF
                       </div>
                     )}
 
@@ -560,7 +565,10 @@ const Shop = () => {
                         <motion.button
                           whileHover={{ scale: 1.1 }}
                           whileTap={{ scale: 0.9 }}
-                          onClick={() => toggleFavorite(artwork.id)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toggleFavorite(artwork.id);
+                          }}
                           className="p-2 bg-white rounded-full shadow-lg hover:shadow-xl transition-shadow"
                         >
                           <Heart
@@ -575,6 +583,9 @@ const Shop = () => {
                         <motion.button
                           whileHover={{ scale: 1.1 }}
                           whileTap={{ scale: 0.9 }}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                          }}
                           className="p-2 bg-white rounded-full shadow-lg hover:shadow-xl transition-shadow"
                         >
                           <Eye className="w-3 h-3 text-stone-600" />
@@ -583,7 +594,10 @@ const Shop = () => {
                         <motion.button
                           whileHover={{ scale: 1.1 }}
                           whileTap={{ scale: 0.9 }}
-                          onClick={() => handleAddToCart(artwork)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleAddToCart(artwork);
+                          }}
                           disabled={loadingItems.has(artwork.id)}
                           className="p-2 bg-stone-800 rounded-full shadow-lg hover:shadow-xl transition-shadow disabled:opacity-50 disabled:cursor-not-allowed"
                         >
@@ -597,68 +611,54 @@ const Shop = () => {
                     </div>
                   </div>
 
-                  <div className="p-4 space-y-4">
-                    {/* Product Name - Largest text */}
+                  <div className="p-3 space-y-2">
+                    {/* Product Name - Reduced size */}
                     <div>
-                      <h3 className="font-serif text-xl text-stone-800 mb-3 group-hover:text-amber-700 transition-colors line-clamp-2 leading-tight font-medium">
+                      <h3 className="font-serif text-lg text-stone-800 mb-1 group-hover:text-amber-700 transition-colors line-clamp-1 leading-tight font-medium">
                         {artwork.name || artwork.title}
                       </h3>
                     </div>
 
-                    {/* Artist Name */}
+                    {/* Artist Name - Reduced size */}
                     <div>
-                      <p className="text-stone-600 text-base mb-2 line-clamp-1 font-light">
+                      <p className="text-stone-600 text-sm mb-1 line-clamp-1 font-light">
                         by {artwork.artist}
                       </p>
                     </div>
 
                     {/* Category Badge */}
-                    <div className="mb-3">
+                    <div className="mb-2">
                       <span className="inline-block px-2 py-1 text-xs bg-amber-100 text-amber-800 rounded-full font-medium">
                         {artwork.category}
                       </span>
                     </div>
 
-                    {/* Price - No discount since originalPrice doesn't exist in schema */}
-                    <div className="mb-3">
-                      <span className="text-lg font-semibold text-stone-800">
-                        ${artwork.price.toLocaleString()}
-                      </span>
-                      {/* Stock indicator */}
-                      <div className="mt-1">
-                        {artwork.stock > 0 ? (
-                          <span className="text-xs text-green-600 font-medium">
-                            {artwork.stock > 10 ? 'In Stock' : `Only ${artwork.stock} left`}
+                    {/* Price */}
+                    <div className="mb-2">
+                      {artwork.discount && artwork.discount > 0 ? (
+                        <div className="flex items-center space-x-2">
+                          <span className="text-base font-semibold text-stone-800">
+                            ${(artwork.price * (1 - artwork.discount / 100)).toFixed(0).toLocaleString()}
                           </span>
-                        ) : (
-                          <span className="text-xs text-red-600 font-medium">
-                            Out of Stock
+                          <span className="text-sm text-stone-500 line-through">
+                            ${artwork.price.toLocaleString()}
                           </span>
-                        )}
-                      </div>
+                          <span className="text-xs bg-red-100 text-red-700 px-2 py-1 rounded-full font-medium">
+                            -{artwork.discount}%
+                          </span>
+                        </div>
+                      ) : (
+                        <span className="text-base font-semibold text-stone-800">
+                          ${artwork.price.toLocaleString()}
+                        </span>
+                      )}
                     </div>
 
-                    {/* Description */}
-                    <div className="mb-4">
-                      <p className="text-sm text-stone-600 line-clamp-3 leading-relaxed">
+                    {/* Description - Reduced lines */}
+                    <div className="mb-2">
+                      <p className="text-xs text-stone-600 line-clamp-2 leading-relaxed">
                         {artwork.description || artwork.medium || "Beautiful artwork perfect for any collection."}
                       </p>
-                    </div>
-
-                    {/* View Button */}
-                    <div className="pt-2 border-t border-stone-100">
-                      <motion.button
-                        whileHover={{ scale: 1.02 }}
-                        whileTap={{ scale: 0.98 }}
-                        className="w-full text-center py-2 text-sm text-amber-700 hover:text-amber-800 border border-amber-200 hover:border-amber-300 hover:bg-amber-50 transition-all duration-200 rounded"
-                        onClick={() =>
-                          navigate(`/product/${artwork.id}`, {
-                            state: { artwork },
-                          })
-                        }
-                      >
-                        View Details
-                      </motion.button>
                     </div>
                   </div>
                 </motion.div>
@@ -712,6 +712,13 @@ const Shop = () => {
           overflow: hidden;
           display: -webkit-box;
           -webkit-line-clamp: 1;
+          -webkit-box-orient: vertical;
+        }
+
+        .line-clamp-2 {
+          overflow: hidden;
+          display: -webkit-box;
+          -webkit-line-clamp: 2;
           -webkit-box-orient: vertical;
         }
 
