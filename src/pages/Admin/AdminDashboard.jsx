@@ -41,6 +41,8 @@ const AdminDashboard = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [imageFiles, setImageFiles] = useState([]);
   const [previewUrls, setPreviewUrls] = useState([]);
+  const [selectedCustomer, setSelectedCustomer] = useState(null);
+  const [loadingProfile, setLoadingProfile] = useState(false);
 
   const fileInputRef = useRef();
 
@@ -48,20 +50,20 @@ const AdminDashboard = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [ordersRes, notifRes, analyticsRes, custRes] = await Promise.all([
-          fetch(`${BASE_URL}/orders`).then((res) => res.json()),
-          fetch(`${BASE_URL}/notifications`).then((res) => res.json()),
+        const [custRes] = await Promise.all([
+          // fetch(`${BASE_URL}/orders`).then((res) => res.json()),
+          // fetch(`${BASE_URL}/notifications`).then((res) => res.json()),
           fetch(`${BASE_URL}/users/getAll`, {
             method: "GET",
             credentials: "include",
           }).then((res) => res.json()),
-          fetch(`${BASE_URL}/analytics`).then((res) => res.json()),
+          // fetch(`${BASE_URL}/analytics`).then((res) => res.json()),
         ]);
 
-        setOrders(ordersRes);
-        setNotifications(notifRes);
+        // setOrders(ordersRes);
+        // setNotifications(notifRes);
         setCustomers(custRes);
-        setAnalytics(analyticsRes);
+        // setAnalytics(analyticsRes);
       } catch (err) {
         console.error("Failed to fetch:", err);
         setError("Failed to load dashboard data.");
@@ -126,6 +128,25 @@ const AdminDashboard = () => {
     } catch (err) {
       console.error(err);
       setError("Could not save product.");
+    }
+  };
+
+  const fetchCustomerProfile = async (userId) => {
+    try {
+      setLoadingProfile(true);
+      const res = await fetch(`${BASE_URL}/admin/profile/${userId}`, {
+        credentials: "include",
+      });
+
+      if (!res.ok) throw new Error("Failed to fetch profile");
+
+      const data = await res.json();
+      setSelectedCustomer(data);
+    } catch (err) {
+      console.error(err);
+      alert("Failed to load user profile.");
+    } finally {
+      setLoadingProfile(false);
     }
   };
 
@@ -595,7 +616,6 @@ const AdminDashboard = () => {
                     Manage your art collectors and enthusiasts
                   </p>
                 </div>
-
                 {customers.length ? (
                   <div className="space-y-3 sm:space-y-4">
                     {customers.map((cust) => (
@@ -617,7 +637,10 @@ const AdminDashboard = () => {
                               </p>
                             </div>
                           </div>
-                          <Button className="bg-blue-600 hover:bg-blue-700 text-white px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm flex-shrink-0">
+                          <Button
+                            onClick={() => fetchCustomerProfile(cust._id)}
+                            className="bg-blue-600 hover:bg-blue-700 text-white px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm flex-shrink-0"
+                          >
                             View Profile
                           </Button>
                         </div>
@@ -632,6 +655,86 @@ const AdminDashboard = () => {
                     <p className="text-stone-600 text-sm sm:text-base">
                       No customers registered yet
                     </p>
+                  </div>
+                )}{" "}
+                {selectedCustomer && (
+                  <div className="mt-6 p-4 sm:p-6 bg-white rounded-xl shadow-lg border border-stone-200">
+                    <div className="flex justify-between items-center mb-4">
+                      <h3 className="text-xl font-semibold text-stone-800">
+                        Customer Profile
+                      </h3>
+                      <Button
+                        onClick={() => setSelectedCustomer(null)}
+                        className="bg-stone-200 hover:bg-stone-300 text-stone-700 px-3 py-1.5 text-sm"
+                      >
+                        Close
+                      </Button>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
+                        <p>
+                          <strong>Name:</strong> {selectedCustomer.user.name}
+                        </p>
+                        <p>
+                          <strong>Email:</strong> {selectedCustomer.user.email}
+                        </p>
+                        <p>
+                          <strong>Phone:</strong> {selectedCustomer.user.phone}
+                        </p>
+                        <p>
+                          <strong>Registered On:</strong>{" "}
+                          {new Date(
+                            selectedCustomer.user.createdAt
+                          ).toLocaleString()}
+                        </p>
+                      </div>
+
+                      <div>
+                        <h4 className="font-semibold mt-2 mb-1">Addresses:</h4>
+                        {selectedCustomer.addresses.length ? (
+                          <ul className="list-disc list-inside text-sm text-stone-700">
+                            {selectedCustomer.addresses.map((addr) => (
+                              <li key={addr._id}>
+                                {addr.street}, {addr.city}, {addr.state} -{" "}
+                                {addr.pincode} ({addr.phone})
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <p className="text-sm text-stone-500">
+                            No addresses found.
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="mt-4">
+                      <h4 className="font-semibold mb-2">Orders:</h4>
+                      {selectedCustomer.orders.length ? (
+                        <ul className="divide-y divide-stone-200">
+                          {selectedCustomer.orders.map((order) => (
+                            <li
+                              key={order.id}
+                              className="py-2 text-sm text-stone-700"
+                            >
+                              <strong>Order #{order.id}</strong> – ₹
+                              {order.total} – {order.status},{" "}
+                              {order.paymentStatus}
+                              <br />
+                              <span className="text-xs text-stone-500">
+                                Placed on{" "}
+                                {new Date(order.createdAt).toLocaleString()}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="text-sm text-stone-500">
+                          No orders found.
+                        </p>
+                      )}
+                    </div>
                   </div>
                 )}
               </CardContent>
