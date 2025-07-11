@@ -125,6 +125,7 @@ exports.loginAdmin = async (req, res) => {
 
     return res.json({
       message: "Admin login successful",
+      token,  // include token in response body
       user: {
         id: user._id,
         name: user.name,

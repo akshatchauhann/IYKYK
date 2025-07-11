@@ -2,44 +2,69 @@ const Order = require("../models/orderModel");
 const Product = require("../models/productModel");
 const User = require("../models/userModel");
 const { sendEmail } = require("../services/notificationService");
+const connectedUsers = require("../services/connectedUsers");
 
 // ✅ Create a new order
 exports.createOrder = async (req, res) => {
   try {
     const { items, shippingAddress } = req.body;
 
+    console.log("createOrder called with items:", items, "and shippingAddress:", shippingAddress);
+
     if (!items || items.length === 0) {
+      console.log("No items in order");
       return res.status(400).json({ message: "No items in order" });
     }
 
-    // ✅ Calculate total and check stock
+    const notifyAdmins = req.app.get("notifyAdmins");
     let total = 0;
+
+    // 🔁 Check stock + calculate total
     for (const item of items) {
       const product = await Product.findById(item.product);
       if (!product) {
-        return res.status(404).json({ message: `Product ${item.product} not found` });
+        console.log(`Product not found: ${item.product}`);
+        return res.status(404).json({ message: `Product not found: ${item.product}` });
+      }
+
+      // ✅ Check if enough stock
+      if (product.stock < item.quantity) {
+        console.log(`Not enough stock for ${product.name}. Only ${product.stock} left.`);
+        return res.status(400).json({
+          message: `Not enough stock for ${product.name}. Only ${product.stock} left.`,
+        });
       }
 
       total += product.price * item.quantity;
 
-      // 🔁 Reduce stock
+      // ✅ Reduce stock
       product.stock -= item.quantity;
       await product.save();
 
-      // ✅ Notify admin if stock < 3
+      // ⚠️ Notify admin if stock low
       if (product.stock < 3) {
+        console.log(`Low stock alert for product: ${product.name}, stock left: ${product.stock}`);
         await sendEmail({
           to: process.env.ADMIN_EMAIL,
           subject: "⚠️ Low Stock Alert",
           html: `
             <h3>Artwork Running Low</h3>
-            <p><strong>Title:</strong> ${product.title}</p>
+            <p><strong>Title:</strong> ${product.name}</p>
             <p><strong>Remaining Stock:</strong> ${product.stock}</p>
           `,
         });
+
+      notifyAdmins({
+        type: "stock",
+        message: `⚠️ Low stock: ${product.name} has only ${product.stock} left`,
+        productId: product._id,
+        productName: product.name,
+        stock: product.stock,
+      });
       }
     }
 
+    // ✅ Create order
     const order = new Order({
       user: req.userId,
       items,
@@ -49,8 +74,11 @@ exports.createOrder = async (req, res) => {
 
     await order.save();
 
+    console.log("Order created:", order);
+
     // ✅ Notify admin of new order
     const user = await User.findById(req.userId);
+
     await sendEmail({
       to: process.env.ADMIN_EMAIL,
       subject: "🛒 New Order Placed",
@@ -63,12 +91,22 @@ exports.createOrder = async (req, res) => {
       `,
     });
 
+    console.log("Sending admin notification for new order");
+
+    notifyAdmins({
+      type: "order",
+      message: `🛒 New order by ${user.name} — ₹${order.totalAmount}`,
+      orderId: order._id,
+      user: user.name,
+      address: order.shippingAddress?.address || "-",
+    });
+
     res.status(201).json({ message: "Order created successfully", order });
   } catch (err) {
+    console.error("Error creating order:", err);
     res.status(500).json({ message: "Error creating order", error: err.message });
   }
 };
-
 // ✅ Get logged-in user's orders
 exports.getMyOrders = async (req, res) => {
   try {
@@ -129,6 +167,7 @@ exports.updateOrderStatus = async (req, res) => {
     await order.save();
 
     // ✅ Notify admin on successful payment
+    const notifyAdmins = req.app.get("notifyAdmins");
     if (paymentStatus === "paid") {
       const user = await User.findById(order.user);
       await sendEmail({
@@ -142,6 +181,11 @@ exports.updateOrderStatus = async (req, res) => {
           <p><strong>Paid At:</strong> ${new Date().toLocaleString()}</p>
         `,
       });
+
+      notifyAdmins({
+        type: "payment",
+        message: `✅ Payment completed for Order ${order._id} (₹${order.totalAmount})`
+      });
     }
 
     res.json({ message: "Order updated", order });
@@ -150,7 +194,7 @@ exports.updateOrderStatus = async (req, res) => {
   }
 };
 
-// ✅ Create empty order token (e.g. Razorpay flow)
+// ✅ Create empty order token (Razorpay)
 exports.initOrder = async (req, res) => {
   try {
     const order = new Order({
