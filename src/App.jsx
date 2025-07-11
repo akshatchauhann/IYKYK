@@ -20,6 +20,7 @@ import Notifications from "./pages/NotificationsPage";
 import Checkout from "./pages/CheckoutPage";
 import PaymentsPage from "./pages/PaymentsPage";
 import Settings from "./pages/SettingsPage";
+import ReviewPage from "./pages/ReviewPage"
 
 // Admin Components
 import AdminSignup from "./pages/Admin/AdminSignup";
@@ -128,6 +129,8 @@ const App = () => {
               <Route path="/checkout" element={<Checkout />} />
               <Route path="/payments" element={<PaymentsPage />} />
               <Route path="/settings" element={<Settings />} />
+              <Route path="/review" element={<ReviewPage />} />
+
 
               {/* Category routes for shop filtering */}
               <Route path="/shop/category/:category" element={<Shop />} />

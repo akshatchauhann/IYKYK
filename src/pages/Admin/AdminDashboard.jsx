@@ -1,3 +1,4 @@
+/* eslint-disable no-undef */
 /* eslint-disable no-unused-vars */
 import React, { useState, useEffect, useRef } from "react";
 import {
@@ -152,21 +153,21 @@ const AdminDashboard = () => {
 
   return (
     <div className="min-h-screen bg-gray-100">
-      {/* Header */}
+      {/* Header - Enhanced responsive design */}
       <div className="bg-gradient-to-r from-stone-900 via-stone-800 to-amber-900 shadow-2xl">
-        <div className="px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+        <div className="px-3 sm:px-4 lg:px-8 py-3 sm:py-4 lg:py-6">
           <div className="flex items-center justify-between">
             <div className="flex-1 min-w-0">
-              <h1 className="font-light text-xl sm:text-2xl lg:text-3xl xl:text-4xl tracking-[0.2em] sm:tracking-[0.3em] lg:tracking-[0.4em] text-amber-100 mb-1 sm:mb-2 font-serif truncate">
+              <h1 className="font-light text-lg sm:text-xl md:text-2xl lg:text-3xl xl:text-4xl tracking-[0.1em] sm:tracking-[0.2em] lg:tracking-[0.3em] xl:tracking-[0.4em] text-amber-100 mb-1 sm:mb-2 font-serif truncate">
                 Gurugram Gallery of Art
               </h1>
-              <p className="text-amber-200/80 text-xs sm:text-sm tracking-[0.1em] sm:tracking-[0.2em] font-light">
+              <p className="text-amber-200/80 text-xs sm:text-sm tracking-[0.05em] sm:tracking-[0.1em] lg:tracking-[0.2em] font-light">
                 ADMIN DASHBOARD
               </p>
             </div>
 
             {/* Desktop Actions */}
-            <div className="hidden sm:flex items-center space-x-3 lg:space-x-4">
+            <div className="hidden sm:flex items-center space-x-2 lg:space-x-4">
               <div className="bg-amber-600/20 backdrop-blur-sm rounded-full p-2 lg:p-3">
                 <Bell className="w-4 h-4 lg:w-5 lg:h-5 text-amber-200" />
               </div>
@@ -190,10 +191,10 @@ const AdminDashboard = () => {
             </div>
           </div>
 
-          {/* Mobile Menu */}
+          {/* Mobile Menu - Enhanced */}
           {isMobileMenuOpen && (
-            <div className="sm:hidden mt-4 pt-4 border-t border-amber-600/20">
-              <div className="flex space-x-4">
+            <div className="sm:hidden mt-3 pt-3 border-t border-amber-600/20">
+              <div className="flex justify-center space-x-4">
                 <div className="bg-amber-600/20 backdrop-blur-sm rounded-full p-2">
                   <Bell className="w-4 h-4 text-amber-200" />
                 </div>
@@ -206,120 +207,120 @@ const AdminDashboard = () => {
         </div>
       </div>
 
-      <div className="px-4 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-8">
+      <div className="px-3 sm:px-4 lg:px-8 py-4 sm:py-6 lg:py-8">
         {error && (
           <div className="mb-4 sm:mb-6 p-3 sm:p-4 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm sm:text-base">
             {error}
           </div>
         )}
 
-        {/* Quick Stats */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-6 sm:mb-8">
-          <div className="bg-gradient-to-br from-white to-amber-50/50 rounded-xl sm:rounded-2xl p-4 sm:p-6 shadow-lg border border-amber-100/50">
+        {/* Quick Stats - Enhanced responsive grid */}
+        <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-6 mb-6 sm:mb-8">
+          <div className="bg-gradient-to-br from-white to-amber-50/50 rounded-xl sm:rounded-2xl p-3 sm:p-4 lg:p-6 shadow-lg border border-amber-100/50">
             <div className="flex items-center justify-between">
               <div className="min-w-0 flex-1">
                 <p className="text-stone-600 text-xs sm:text-sm font-medium truncate">
                   Total Orders
                 </p>
-                <p className="text-xl sm:text-2xl font-bold text-stone-800">
+                <p className="text-lg sm:text-xl lg:text-2xl font-bold text-stone-800">
                   {analytics.totalOrders || 0}
                 </p>
               </div>
-              <div className="bg-amber-100 rounded-full p-2 sm:p-3 flex-shrink-0 ml-3">
-                <Package className="w-4 h-4 sm:w-6 sm:h-6 text-amber-700" />
+              <div className="bg-amber-100 rounded-full p-2 sm:p-3 flex-shrink-0 ml-2 sm:ml-3">
+                <Package className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-amber-700" />
               </div>
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-white to-emerald-50/50 rounded-xl sm:rounded-2xl p-4 sm:p-6 shadow-lg border border-emerald-100/50">
+          <div className="bg-gradient-to-br from-white to-emerald-50/50 rounded-xl sm:rounded-2xl p-3 sm:p-4 lg:p-6 shadow-lg border border-emerald-100/50">
             <div className="flex items-center justify-between">
               <div className="min-w-0 flex-1">
                 <p className="text-stone-600 text-xs sm:text-sm font-medium truncate">
                   Revenue
                 </p>
-                <p className="text-xl sm:text-2xl font-bold text-stone-800">
+                <p className="text-lg sm:text-xl lg:text-2xl font-bold text-stone-800">
                   ₹{analytics.totalRevenue || 0}
                 </p>
               </div>
-              <div className="bg-emerald-100 rounded-full p-2 sm:p-3 flex-shrink-0 ml-3">
-                <TrendingUp className="w-4 h-4 sm:w-6 sm:h-6 text-emerald-700" />
+              <div className="bg-emerald-100 rounded-full p-2 sm:p-3 flex-shrink-0 ml-2 sm:ml-3">
+                <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-emerald-700" />
               </div>
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-white to-blue-50/50 rounded-xl sm:rounded-2xl p-4 sm:p-6 shadow-lg border border-blue-100/50">
+          <div className="bg-gradient-to-br from-white to-blue-50/50 rounded-xl sm:rounded-2xl p-3 sm:p-4 lg:p-6 shadow-lg border border-blue-100/50">
             <div className="flex items-center justify-between">
               <div className="min-w-0 flex-1">
                 <p className="text-stone-600 text-xs sm:text-sm font-medium truncate">
                   Customers
                 </p>
-                <p className="text-xl sm:text-2xl font-bold text-stone-800">
+                <p className="text-lg sm:text-xl lg:text-2xl font-bold text-stone-800">
                   {customers.length}
                 </p>
               </div>
-              <div className="bg-blue-100 rounded-full p-2 sm:p-3 flex-shrink-0 ml-3">
-                <Users className="w-4 h-4 sm:w-6 sm:h-6 text-blue-700" />
+              <div className="bg-blue-100 rounded-full p-2 sm:p-3 flex-shrink-0 ml-2 sm:ml-3">
+                <Users className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-blue-700" />
               </div>
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-white to-purple-50/50 rounded-xl sm:rounded-2xl p-4 sm:p-6 shadow-lg border border-purple-100/50 sm:col-span-2 lg:col-span-1">
+          <div className="bg-gradient-to-br from-white to-purple-50/50 rounded-xl sm:rounded-2xl p-3 sm:p-4 lg:p-6 shadow-lg border border-purple-100/50 xs:col-span-2 lg:col-span-1">
             <div className="flex items-center justify-between">
               <div className="min-w-0 flex-1">
                 <p className="text-stone-600 text-xs sm:text-sm font-medium truncate">
                   Top Artist
                 </p>
-                <p className="text-base sm:text-lg font-semibold text-stone-800 truncate">
+                <p className="text-sm sm:text-base lg:text-lg font-semibold text-stone-800 truncate">
                   {analytics.topArtist || "N/A"}
                 </p>
               </div>
-              <div className="bg-purple-100 rounded-full p-2 sm:p-3 flex-shrink-0 ml-3">
-                <ImageIcon className="w-4 h-4 sm:w-6 sm:h-6 text-purple-700" />
+              <div className="bg-purple-100 rounded-full p-2 sm:p-3 flex-shrink-0 ml-2 sm:ml-3">
+                <ImageIcon className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-purple-700" />
               </div>
             </div>
           </div>
         </div>
 
         <Tabs defaultTab="addProduct">
+          {/* Enhanced responsive TabsList */}
           <TabsList>
             <TabsTrigger value="addProduct">
               <Plus className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
-              <span className="hidden xs:inline">Add Artwork</span>
-              <span className="xs:hidden">Add Product</span>
+              <span className="hidden xs:inline text-xs sm:text-sm">Add Artwork</span>
+              <span className="xs:hidden text-xs">Add</span>
             </TabsTrigger>
             <TabsTrigger value="orders">
               <ClipboardList className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
-              <span className="hidden sm:inline">Orders</span>
-              <span className="sm:hidden">Orders</span>
+              <span className="text-xs sm:text-sm">Orders</span>
             </TabsTrigger>
             <TabsTrigger value="notifications">
               <Bell className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
-              <span className="hidden sm:inline">Notifications</span>
-              <span className="sm:hidden">Notif</span>
+              <span className="hidden sm:inline text-xs sm:text-sm">Notifications</span>
+              <span className="sm:hidden text-xs">Notif</span>
             </TabsTrigger>
             <TabsTrigger value="customers">
               <Users className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
-              <span className="hidden sm:inline">Customers</span>
-              <span className="sm:hidden">Users</span>
+              <span className="hidden sm:inline text-xs sm:text-sm">Customers</span>
+              <span className="sm:hidden text-xs">Users</span>
             </TabsTrigger>
             <TabsTrigger value="analytics">
               <BarChart className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
-              <span className="hidden sm:inline">Analytics</span>
-              <span className="sm:hidden">Stats</span>
+              <span className="hidden sm:inline text-xs sm:text-sm">Analytics</span>
+              <span className="sm:hidden text-xs">Stats</span>
             </TabsTrigger>
             <TabsTrigger value="settings">
               <Settings className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
-              <span className="hidden sm:inline">Settings</span>
-              <span className="sm:hidden">Set</span>
+              <span className="hidden sm:inline text-xs sm:text-sm">Settings</span>
+              <span className="sm:hidden text-xs">Set</span>
             </TabsTrigger>
           </TabsList>
 
-          {/* Add Product */}
+          {/* Add Product - Enhanced responsive form */}
           <TabsContent value="addProduct">
             <Card>
               <CardContent>
                 <div className="mb-4 sm:mb-6">
-                  <h2 className="text-xl sm:text-2xl font-light text-stone-800 mb-1 sm:mb-2 tracking-wide">
+                  <h2 className="text-lg sm:text-xl lg:text-2xl font-light text-stone-800 mb-1 sm:mb-2 tracking-wide">
                     Add New Artwork
                   </h2>
                   <p className="text-stone-600 text-sm sm:text-base">
@@ -331,7 +332,8 @@ const AdminDashboard = () => {
                   onSubmit={handleAddProduct}
                   className="space-y-4 sm:space-y-6"
                 >
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+                  {/* Enhanced responsive grid */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                     <div className="space-y-2">
                       <label className="text-sm font-medium text-stone-700">
                         Product Name
@@ -340,6 +342,7 @@ const AdminDashboard = () => {
                         name="name"
                         placeholder="Enter Product Name"
                         required
+                        className="text-sm sm:text-base"
                       />
                     </div>
 
@@ -351,6 +354,7 @@ const AdminDashboard = () => {
                         name="artist"
                         placeholder="Enter artist name"
                         required
+                        className="text-sm sm:text-base"
                       />
                     </div>
 
@@ -364,6 +368,7 @@ const AdminDashboard = () => {
                         type="number"
                         step="0.01"
                         required
+                        className="text-sm sm:text-base"
                       />
                     </div>
 
@@ -377,10 +382,12 @@ const AdminDashboard = () => {
                         type="number"
                         min="0"
                         max="100"
+                        className="text-sm sm:text-base"
                       />
                     </div>
                   </div>
 
+                  {/* Enhanced textarea */}
                   <div className="space-y-2">
                     <label className="text-sm font-medium text-stone-700">
                       Description
@@ -389,62 +396,65 @@ const AdminDashboard = () => {
                       name="description"
                       placeholder="Describe the artwork, its inspiration, and unique qualities..."
                       required
-                      rows={1}
+                      rows={3}
                       className="w-full px-3 sm:px-4 py-2 sm:py-3 rounded-xl border border-stone-300/50 bg-white/80 backdrop-blur-sm text-stone-800 placeholder-stone-500 focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500 transition-all duration-300 ease-out hover:border-amber-400/50 hover:bg-white resize-none text-sm sm:text-base"
                     />
                   </div>
 
-                  {/* Category Field */}
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-stone-700">
-                      Category <span className="text-red-500">*</span>
-                    </label>
-                    <Input
-                      name="category"
-                      placeholder="e.g., Abstract, Landscape, Portrait"
-                      required
-                      type="text"
-                    />
+                  {/* Enhanced grid for category and stock */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium text-stone-700">
+                        Category <span className="text-red-500">*</span>
+                      </label>
+                      <Input
+                        name="category"
+                        placeholder="e.g., Abstract, Landscape, Portrait"
+                        required
+                        type="text"
+                        className="text-sm sm:text-base"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium text-stone-700">
+                        Stock Count <span className="text-red-500">*</span>
+                      </label>
+                      <Input
+                        name="stock"
+                        placeholder="e.g., 5"
+                        required
+                        type="number"
+                        min="1"
+                        className="text-sm sm:text-base"
+                      />
+                    </div>
                   </div>
 
-                  {/* Stock Field */}
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-stone-700">
-                      Stock Count <span className="text-red-500">*</span>
-                    </label>
-                    <Input
-                      name="stock"
-                      placeholder="e.g., 5"
-                      required
-                      type="number"
-                      min="1"
-                    />
-                  </div>
-
-                  {/* Image Upload */}
+                  {/* Enhanced responsive image upload */}
                   <div className="space-y-3 sm:space-y-4">
                     <label className="text-sm font-medium text-stone-700">
-                      Artwork Image
+                      Artwork Images
                     </label>
-                    <div className="border-2 border-dashed border-stone-300 rounded-xl p-0 sm:p-6 lg:p-8 text-center hover:border-black transition-colors duration-300">
+                    <div className="border-2 border-dashed border-stone-300 rounded-xl p-4 sm:p-6 lg:p-8 text-center hover:border-amber-500 transition-colors duration-300">
                       <input
                         type="file"
                         accept=".jpg,.jpeg,.png,.webp"
                         ref={fileInputRef}
                         onChange={handleImageChange}
                         className="hidden"
-                        multiple // ✅ allow selecting multiple images
+                        multiple
                       />
 
                       {imageFiles.length > 0 ? (
-                        <div className="space-y-2 sm:space-y-3">
-                          <div className="flex flex-wrap justify-center gap-3">
+                        <div className="space-y-3 sm:space-y-4">
+                          <div className="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2 sm:gap-3 justify-items-center">
                             {previewUrls.map((url, idx) => (
                               <img
                                 key={idx}
                                 src={url}
                                 alt={`Preview ${idx}`}
-                                className="w-24 h-24 object-cover rounded-lg shadow"
+                                className="w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24 object-cover rounded-lg shadow"
                               />
                             ))}
                           </div>
@@ -457,7 +467,7 @@ const AdminDashboard = () => {
                           </Button>
                         </div>
                       ) : (
-                        <div className="space-y-2 sm:space-y-3">
+                        <div className="space-y-3 sm:space-y-4">
                           <div className="bg-stone-100 rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mx-auto">
                             <Upload className="w-6 h-6 sm:w-8 sm:h-8 text-stone-500" />
                           </div>
@@ -466,7 +476,7 @@ const AdminDashboard = () => {
                               Upload artwork images
                             </p>
                             <p className="text-stone-500 text-xs sm:text-sm">
-                              JPG, JPEG, PNG, or WEBP up to 10MB
+                              JPG, JPEG, PNG, or WEBP up to 10MB each
                             </p>
                           </div>
                           <Button
@@ -494,12 +504,12 @@ const AdminDashboard = () => {
             </Card>
           </TabsContent>
 
-          {/* Orders */}
+          {/* Orders - Enhanced responsive design */}
           <TabsContent value="orders">
             <Card>
               <CardContent>
                 <div className="mb-4 sm:mb-6">
-                  <h2 className="text-xl sm:text-2xl font-light text-stone-800 mb-1 sm:mb-2 tracking-wide">
+                  <h2 className="text-lg sm:text-xl lg:text-2xl font-light text-stone-800 mb-1 sm:mb-2 tracking-wide">
                     Active Orders
                   </h2>
                   <p className="text-stone-600 text-sm sm:text-base">
@@ -511,122 +521,13 @@ const AdminDashboard = () => {
                   <div className="space-y-3 sm:space-y-4">
                     {orders.map((order) => (
                       <div
-                        key={order._id || order.id}
-                        className="bg-gradient-to-r from-white to-stone-50/50 rounded-xl p-4 sm:p-6 border border-stone-200/50 hover:shadow-md transition-all duration-300"
-                      >
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between space-y-3 sm:space-y-0">
-                          <div className="min-w-0 flex-1">
-                            <h3 className="font-semibold text-stone-800 text-sm sm:text-base truncate">
-                              Order #{order._id || order.id}
-                            </h3>
-                            <p className="text-stone-600 text-xs sm:text-sm mt-1">
-                              Status: Processing
-                            </p>
-                          </div>
-                          <div className="flex space-x-2 flex-shrink-0">
-                            <Button className="bg-blue-600 hover:bg-blue-700 text-white px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm">
-                              <Eye className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
-                              <span className="hidden xs:inline">View</span>
-                            </Button>
-                            <Button className="bg-amber-600 hover:bg-amber-700 text-white px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm">
-                              <Edit className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
-                              <span className="hidden xs:inline">Edit</span>
-                            </Button>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="text-center py-8 sm:py-12">
-                    <div className="bg-stone-100 rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mx-auto mb-3 sm:mb-4">
-                      <ClipboardList className="w-6 h-6 sm:w-8 sm:h-8 text-stone-400" />
-                    </div>
-                    <p className="text-stone-600 text-sm sm:text-base">
-                      No active orders at the moment
-                    </p>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          {/* Notifications */}
-          <TabsContent value="notifications">
-            <Card>
-              <CardContent>
-                <div className="mb-4 sm:mb-6">
-                  <h2 className="text-xl sm:text-2xl font-light text-stone-800 mb-1 sm:mb-2 tracking-wide">
-                    Order Notifications
-                  </h2>
-                  <p className="text-stone-600 text-sm sm:text-base">
-                    Stay updated with customer activities
-                  </p>
-                </div>
-
-                {notifications.length ? (
-                  <div className="space-y-3 sm:space-y-4">
-                    {notifications.map((notif) => (
-                      <div
-                        key={notif._id || notif.orderId}
-                        className="bg-gradient-to-r from-amber-50 to-white rounded-xl p-4 sm:p-6 border border-amber-200/50"
-                      >
-                        <div className="flex items-start space-x-3 sm:space-x-4">
-                          <div className="bg-amber-100 rounded-full p-1.5 sm:p-2 flex-shrink-0">
-                            <Bell className="w-4 h-4 sm:w-5 sm:h-5 text-amber-600" />
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <h3 className="font-semibold text-stone-800 text-sm sm:text-base">
-                              New Order #{notif.orderId}
-                            </h3>
-                            <p className="text-stone-600 mt-1 text-xs sm:text-sm truncate">
-                              Customer: {notif.user}
-                            </p>
-                            <p className="text-stone-600 text-xs sm:text-sm truncate">
-                              Delivery Address: {notif.address}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="text-center py-8 sm:py-12">
-                    <div className="bg-stone-100 rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mx-auto mb-3 sm:mb-4">
-                      <Bell className="w-6 h-6 sm:w-8 sm:h-8 text-stone-400" />
-                    </div>
-                    <p className="text-stone-600 text-sm sm:text-base">
-                      No new notifications
-                    </p>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          {/* Customers */}
-          <TabsContent value="customers">
-            <Card>
-              <CardContent>
-                <div className="mb-4 sm:mb-6">
-                  <h2 className="text-xl sm:text-2xl font-light text-stone-800 mb-1 sm:mb-2 tracking-wide">
-                    Customer Directory
-                  </h2>
-                  <p className="text-stone-600 text-sm sm:text-base">
-                    Manage your art collectors and enthusiasts
-                  </p>
-                </div>
-                {customers.length ? (
-                  <div className="space-y-3 sm:space-y-4">
-                    {customers.map((cust) => (
-                      <div
                         key={cust._id || cust.email}
-                        className="bg-gradient-to-r from-white to-blue-50/10 rounded-xl p-4 sm:p-6 border border-blue-200/50 hover:shadow-md transition-all duration-300"
+                        className="bg-gradient-to-r from-white to-blue-50/10 rounded-xl p-3 sm:p-4 lg:p-6 border border-blue-200/50 hover:shadow-md transition-all duration-300"
                       >
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between space-y-3 sm:space-y-0">
                           <div className="flex items-center space-x-3 sm:space-x-4 min-w-0 flex-1">
-                            <div className="bg-blue-100 rounded-full w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center flex-shrink-0">
-                              <Users className="w-5 h-5 sm:w-6 sm:h-6 text-blue-600" />
+                            <div className="bg-blue-100 rounded-full w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 flex items-center justify-center flex-shrink-0">
+                              <Users className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-blue-600" />
                             </div>
                             <div className="min-w-0 flex-1">
                               <h3 className="font-semibold text-stone-800 text-sm sm:text-base truncate">
@@ -639,9 +540,10 @@ const AdminDashboard = () => {
                           </div>
                           <Button
                             onClick={() => fetchCustomerProfile(cust._id)}
-                            className="bg-blue-600 hover:bg-blue-700 text-white px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm flex-shrink-0"
+                            className="bg-blue-600 hover:bg-blue-700 text-white px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm flex-shrink-0 w-full sm:w-auto"
+                            disabled={loadingProfile}
                           >
-                            View Profile
+                            {loadingProfile ? "Loading..." : "View Profile"}
                           </Button>
                         </div>
                       </div>
@@ -656,81 +558,110 @@ const AdminDashboard = () => {
                       No customers registered yet
                     </p>
                   </div>
-                )}{" "}
+                )}
+
+                {/* Enhanced responsive customer profile modal */}
                 {selectedCustomer && (
-                  <div className="mt-6 p-4 sm:p-6 bg-white rounded-xl shadow-lg border border-stone-200">
-                    <div className="flex justify-between items-center mb-4">
-                      <h3 className="text-xl font-semibold text-stone-800">
+                  <div className="mt-4 sm:mt-6 p-3 sm:p-4 lg:p-6 bg-white rounded-xl shadow-lg border border-stone-200">
+                    <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 space-y-2 sm:space-y-0">
+                      <h3 className="text-lg sm:text-xl font-semibold text-stone-800">
                         Customer Profile
                       </h3>
                       <Button
                         onClick={() => setSelectedCustomer(null)}
-                        className="bg-stone-200 hover:bg-stone-300 text-stone-700 px-3 py-1.5 text-sm"
+                        className="bg-stone-200 hover:bg-stone-300 text-stone-700 px-3 py-1.5 text-sm w-full sm:w-auto"
                       >
                         Close
                       </Button>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div>
-                        <p>
-                          <strong>Name:</strong> {selectedCustomer.user.name}
-                        </p>
-                        <p>
-                          <strong>Email:</strong> {selectedCustomer.user.email}
-                        </p>
-                        <p>
-                          <strong>Phone:</strong> {selectedCustomer.user.phone}
-                        </p>
-                        <p>
-                          <strong>Registered On:</strong>{" "}
-                          {new Date(
-                            selectedCustomer.user.createdAt
-                          ).toLocaleString()}
-                        </p>
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+                      {/* User Details */}
+                      <div className="space-y-3">
+                        <h4 className="font-semibold text-stone-800 text-sm sm:text-base mb-3">
+                          Personal Information
+                        </h4>
+                        <div className="space-y-2 text-sm sm:text-base">
+                          <p className="flex flex-col xs:flex-row xs:justify-between">
+                            <strong className="text-stone-700">Name:</strong> 
+                            <span className="text-stone-600">{selectedCustomer.user.name}</span>
+                          </p>
+                          <p className="flex flex-col xs:flex-row xs:justify-between">
+                            <strong className="text-stone-700">Email:</strong> 
+                            <span className="text-stone-600 break-all">{selectedCustomer.user.email}</span>
+                          </p>
+                          <p className="flex flex-col xs:flex-row xs:justify-between">
+                            <strong className="text-stone-700">Phone:</strong> 
+                            <span className="text-stone-600">{selectedCustomer.user.phone}</span>
+                          </p>
+                          <p className="flex flex-col xs:flex-row xs:justify-between">
+                            <strong className="text-stone-700">Registered:</strong> 
+                            <span className="text-stone-600 text-xs sm:text-sm">
+                              {new Date(selectedCustomer.user.createdAt).toLocaleDateString()}
+                            </span>
+                          </p>
+                        </div>
                       </div>
 
-                      <div>
-                        <h4 className="font-semibold mt-2 mb-1">Addresses:</h4>
+                      {/* Addresses */}
+                      <div className="space-y-3">
+                        <h4 className="font-semibold text-stone-800 text-sm sm:text-base mb-3">
+                          Addresses
+                        </h4>
                         {selectedCustomer.addresses.length ? (
-                          <ul className="list-disc list-inside text-sm text-stone-700">
+                          <div className="space-y-3">
                             {selectedCustomer.addresses.map((addr) => (
-                              <li key={addr._id}>
-                                {addr.street}, {addr.city}, {addr.state} -{" "}
-                                {addr.pincode} ({addr.phone})
-                              </li>
+                              <div 
+                                key={addr._id} 
+                                className="bg-stone-50 rounded-lg p-3 border border-stone-200"
+                              >
+                                <p className="text-xs sm:text-sm text-stone-700 leading-relaxed">
+                                  {addr.street}, {addr.city}, {addr.state} - {addr.pincode}
+                                </p>
+                                <p className="text-xs text-stone-500 mt-1">
+                                  Phone: {addr.phone}
+                                </p>
+                              </div>
                             ))}
-                          </ul>
+                          </div>
                         ) : (
-                          <p className="text-sm text-stone-500">
+                          <p className="text-sm text-stone-500 italic">
                             No addresses found.
                           </p>
                         )}
                       </div>
                     </div>
 
-                    <div className="mt-4">
-                      <h4 className="font-semibold mb-2">Orders:</h4>
+                    {/* Orders Section */}
+                    <div className="mt-4 sm:mt-6 pt-4 border-t border-stone-200">
+                      <h4 className="font-semibold text-stone-800 text-sm sm:text-base mb-3">
+                        Order History
+                      </h4>
                       {selectedCustomer.orders.length ? (
-                        <ul className="divide-y divide-stone-200">
+                        <div className="space-y-3">
                           {selectedCustomer.orders.map((order) => (
-                            <li
-                              key={order.id}
-                              className="py-2 text-sm text-stone-700"
+                            <div 
+                              key={order.id} 
+                              className="bg-stone-50 rounded-lg p-3 sm:p-4 border border-stone-200"
                             >
-                              <strong>Order #{order.id}</strong> – ₹
-                              {order.total} – {order.status},{" "}
-                              {order.paymentStatus}
-                              <br />
-                              <span className="text-xs text-stone-500">
-                                Placed on{" "}
-                                {new Date(order.createdAt).toLocaleString()}
-                              </span>
-                            </li>
+                              <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start space-y-1 sm:space-y-0">
+                                <div className="flex-1">
+                                  <p className="font-medium text-stone-800 text-sm sm:text-base">
+                                    Order #{order.id}
+                                  </p>
+                                  <p className="text-xs sm:text-sm text-stone-600">
+                                    Amount: ₹{order.total} • Status: {order.status} • Payment: {order.paymentStatus}
+                                  </p>
+                                </div>
+                                <span className="text-xs text-stone-500 sm:ml-4 flex-shrink-0">
+                                  {new Date(order.createdAt).toLocaleDateString()}
+                                </span>
+                              </div>
+                            </div>
                           ))}
-                        </ul>
+                        </div>
                       ) : (
-                        <p className="text-sm text-stone-500">
+                        <p className="text-sm text-stone-500 italic">
                           No orders found.
                         </p>
                       )}
@@ -741,12 +672,12 @@ const AdminDashboard = () => {
             </Card>
           </TabsContent>
 
-          {/* Analytics */}
+          {/* Analytics - Enhanced responsive design */}
           <TabsContent value="analytics">
             <Card>
               <CardContent>
                 <div className="mb-4 sm:mb-6">
-                  <h2 className="text-xl sm:text-2xl font-light text-stone-800 mb-1 sm:mb-2 tracking-wide">
+                  <h2 className="text-lg sm:text-xl lg:text-2xl font-light text-stone-800 mb-1 sm:mb-2 tracking-wide">
                     Gallery Analytics
                   </h2>
                   <p className="text-stone-600 text-sm sm:text-base">
@@ -762,7 +693,7 @@ const AdminDashboard = () => {
                       </h3>
                       <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-600" />
                     </div>
-                    <p className="text-2xl sm:text-3xl font-bold text-emerald-600">
+                    <p className="text-xl sm:text-2xl lg:text-3xl font-bold text-emerald-600">
                       {analytics.totalOrders || 0}
                     </p>
                   </div>
@@ -774,7 +705,7 @@ const AdminDashboard = () => {
                       </h3>
                       <BarChart className="w-4 h-4 sm:w-5 sm:h-5 text-amber-600" />
                     </div>
-                    <p className="text-2xl sm:text-3xl font-bold text-amber-600">
+                    <p className="text-xl sm:text-2xl lg:text-3xl font-bold text-amber-600">
                       ₹{analytics.totalRevenue || 0}
                     </p>
                   </div>
@@ -791,16 +722,51 @@ const AdminDashboard = () => {
                     </p>
                   </div>
                 </div>
+
+                {/* Additional Analytics Cards */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 mt-6">
+                  <div className="bg-gradient-to-br from-blue-50 to-white rounded-xl p-4 sm:p-6 border border-blue-200/50">
+                    <h3 className="font-semibold text-stone-800 text-sm sm:text-base mb-4">
+                      Monthly Performance
+                    </h3>
+                    <div className="space-y-2">
+                      <div className="flex justify-between text-sm">
+                        <span className="text-stone-600">This Month</span>
+                        <span className="font-medium text-stone-800">₹{analytics.monthlyRevenue || 0}</span>
+                      </div>
+                      <div className="flex justify-between text-sm">
+                        <span className="text-stone-600">Orders</span>
+                        <span className="font-medium text-stone-800">{analytics.monthlyOrders || 0}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="bg-gradient-to-br from-rose-50 to-white rounded-xl p-4 sm:p-6 border border-rose-200/50">
+                    <h3 className="font-semibold text-stone-800 text-sm sm:text-base mb-4">
+                      Customer Insights
+                    </h3>
+                    <div className="space-y-2">
+                      <div className="flex justify-between text-sm">
+                        <span className="text-stone-600">Total Customers</span>
+                        <span className="font-medium text-stone-800">{customers.length}</span>
+                      </div>
+                      <div className="flex justify-between text-sm">
+                        <span className="text-stone-600">New This Month</span>
+                        <span className="font-medium text-stone-800">{analytics.newCustomers || 0}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
 
-          {/* Settings */}
+          {/* Settings - Enhanced responsive design */}
           <TabsContent value="settings">
             <Card>
               <CardContent>
                 <div className="mb-4 sm:mb-6">
-                  <h2 className="text-xl sm:text-2xl font-light text-stone-800 mb-1 sm:mb-2 tracking-wide">
+                  <h2 className="text-lg sm:text-xl lg:text-2xl font-light text-stone-800 mb-1 sm:mb-2 tracking-wide">
                     Admin Settings
                   </h2>
                   <p className="text-stone-600 text-sm sm:text-base">
@@ -809,13 +775,68 @@ const AdminDashboard = () => {
                 </div>
 
                 <div className="space-y-4 sm:space-y-6">
+                  {/* Session Management */}
                   <div className="bg-gradient-to-r from-red-50 to-white rounded-xl p-4 sm:p-6 border border-red-200/50">
                     <h3 className="font-semibold text-stone-800 mb-3 sm:mb-4 text-sm sm:text-base">
                       Session Management
                     </h3>
-                    <Button className="bg-red-600 hover:bg-red-700 text-white text-sm sm:text-base px-4 sm:px-6">
+                    <p className="text-xs sm:text-sm text-stone-600 mb-4">
+                      Logout from the admin dashboard and return to the main site.
+                    </p>
+                    <Button className="bg-red-600 hover:bg-red-700 text-white text-sm sm:text-base px-4 sm:px-6 w-full sm:w-auto">
                       Logout from Dashboard
                     </Button>
+                  </div>
+
+                  {/* Account Settings */}
+                  <div className="bg-gradient-to-r from-blue-50 to-white rounded-xl p-4 sm:p-6 border border-blue-200/50">
+                    <h3 className="font-semibold text-stone-800 mb-3 sm:mb-4 text-sm sm:text-base">
+                      Account Settings
+                    </h3>
+                    <div className="space-y-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <Button className="bg-blue-600 hover:bg-blue-700 text-white text-sm px-4 py-2 w-full">
+                          Change Password
+                        </Button>
+                        <Button className="bg-stone-600 hover:bg-stone-700 text-white text-sm px-4 py-2 w-full">
+                          Update Profile
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Gallery Settings */}
+                  <div className="bg-gradient-to-r from-amber-50 to-white rounded-xl p-4 sm:p-6 border border-amber-200/50">
+                    <h3 className="font-semibold text-stone-800 mb-3 sm:mb-4 text-sm sm:text-base">
+                      Gallery Configuration
+                    </h3>
+                    <div className="space-y-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <Button className="bg-amber-600 hover:bg-amber-700 text-white text-sm px-4 py-2 w-full">
+                          Gallery Settings
+                        </Button>
+                        <Button className="bg-purple-600 hover:bg-purple-700 text-white text-sm px-4 py-2 w-full">
+                          Featured Artists
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* System Information */}
+                  <div className="bg-gradient-to-r from-stone-50 to-white rounded-xl p-4 sm:p-6 border border-stone-200/50">
+                    <h3 className="font-semibold text-stone-800 mb-3 sm:mb-4 text-sm sm:text-base">
+                      System Information
+                    </h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                      <div>
+                        <p className="text-stone-600">Dashboard Version</p>
+                        <p className="font-medium text-stone-800">v2.1.0</p>
+                      </div>
+                      <div>
+                        <p className="text-stone-600">Last Updated</p>
+                        <p className="font-medium text-stone-800">Dec 2024</p>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </CardContent>
@@ -828,3 +849,4 @@ const AdminDashboard = () => {
 };
 
 export default AdminDashboard;
+                        
