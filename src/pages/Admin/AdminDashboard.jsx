@@ -1,5 +1,6 @@
 /* eslint-disable no-unused-vars */
 import React, { useState, useEffect, useRef } from "react";
+import io from "socket.io-client";
 import {
   Tabs,
   TabsList,
@@ -138,6 +139,7 @@ const AdminDashboard = () => {
   const [selectedCustomer, setSelectedCustomer] = useState(null);
   const [loadingProfile, setLoadingProfile] = useState(false);
   const [activeTab, setActiveTab] = useState("addProduct");
+  const socketRef = useRef(null);
 
   const fileInputRef = useRef();
 
@@ -167,6 +169,74 @@ const AdminDashboard = () => {
 
     fetchData();
   }, []);
+
+// Connect to admin socket and listen for notifications
+  useEffect(() => {
+    // Get token from localStorage instead of cookies
+    let token = localStorage.getItem("accessToken");
+    if (!token) {
+      console.log("No token found in localStorage for admin socket connection");
+      return;
+    }
+    console.log("AdminDashboard socket token from localStorage:", token);
+
+    const socket = io("http://localhost:5005/admin", {
+      auth: { token },
+      withCredentials: true,
+    });
+
+    socketRef.current = socket;
+
+    socket.on("connect", () => {
+      console.log("✅ Admin socket connected:", socket.id);
+    });
+
+    socket.on("admin-notification", (data) => {
+      console.log("🔔 Received admin-notification:", data);
+
+      const now = new Date();
+      const time = now.toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+      const date = now.toLocaleDateString();
+
+      const newNotif = {
+        id: Date.now(),
+        title:
+          data.type === "order"
+            ? "New Order Placed"
+            : data.type === "user"
+            ? "New User Registered"
+            : data.type === "stock"
+            ? "Low Stock Alert"
+            : data.type === "payment"
+            ? "Payment Completed"
+            : "Notification",
+        message: data.message,
+        type: data.type,
+        time,
+        date,
+        user: data.user || "Unknown",
+        orderId: data.orderId || "-",
+        address: data.address || "-",
+        productName: data.productName || undefined,
+        stock: data.stock || undefined,
+        userName: data.userName || "N/A",
+        userEmail: data.userEmail || "N/A",
+      };
+
+      setNotifications((prev) => [newNotif, ...prev]);
+    });
+
+    socket.on("connect_error", (err) => {
+      console.error("Admin socket connection error:", err.message);
+    });
+
+    return () => socket.disconnect();
+  }, []);
+
+
 
   const handleImageChange = (e) => {
     const files = Array.from(e.target.files);
@@ -791,42 +861,70 @@ const AdminDashboard = () => {
                 </p>
               </div>
 
-              {notifications.length ? (
-                <div className="space-y-3 sm:space-y-4">
-                  {notifications.map((notif) => (
-                    <div
-                      key={notif._id}
-                      className="bg-gradient-to-r from-white to-amber-50/10 rounded-xl p-3 sm:p-4 lg:p-6 border border-amber-200/50 hover:shadow-md transition-all duration-300"
-                    >
-                      <div className="flex items-start space-x-3 sm:space-x-4">
-                        <div className="bg-amber-100 rounded-full w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center flex-shrink-0">
-                          <Bell className="w-4 h-4 sm:w-5 sm:h-5 text-amber-600" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <h3 className="font-semibold text-stone-800 text-sm sm:text-base mb-1">
-                            {notif.title}
-                          </h3>
-                          <p className="text-stone-600 text-xs sm:text-sm leading-relaxed">
-                            {notif.message}
-                          </p>
-                          <p className="text-xs text-stone-500 mt-2">
-                            {new Date(notif.createdAt).toLocaleDateString()}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="text-center py-8 sm:py-12">
-                  <div className="bg-stone-100 rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mx-auto mb-3 sm:mb-4">
-                    <Bell className="w-6 h-6 sm:w-8 sm:h-8 text-stone-400" />
-                  </div>
-                  <p className="text-stone-600 text-sm sm:text-base">
-                    No notifications yet
-                  </p>
-                </div>
-              )}
+                {notifications.length ? (
+                               <div className="space-y-3 sm:space-y-4">
+                                 {notifications.map((notif) => (
+                                   <div
+                                     key={notif.id}
+                                     className="flex items-start space-x-3 sm:space-x-4"
+                                   >
+                                     <div className="bg-amber-100 rounded-full p-1.5 sm:p-2 flex-shrink-0">
+                                       <Bell className="w-4 h-4 sm:w-5 sm:h-5 text-amber-600" />
+                                     </div>
+                                     <div className="flex-1 min-w-0">
+                                       <h3 className="font-semibold text-stone-800 text-sm sm:text-base">
+                                         {notif.type === "order" && `New Order #${notif.orderId}`}
+                                         {notif.type === "user" && `New User: ${notif.userName ?? "N/A"}`}
+                                         {notif.type === "stock" && `Low Stock: ${notif.productName || "N/A"}`}
+                                         {notif.type === "payment" && `Payment Completed for Order #${notif.orderId}`}
+                                         {!["order", "user", "stock", "payment"].includes(notif.type) && "Notification"}
+                                       </h3>
+                              
+                                       {notif.type === "order" && (
+                                         <>
+                                           <p className="text-stone-600 mt-1 text-xs sm:text-sm truncate">
+                                             Customer: {notif.user}
+                                           </p>
+                                           <p className="text-stone-600 text-xs sm:text-sm truncate">
+                                             Delivery Address: {notif.address}
+                                           </p>
+                                         </>
+                                       )}
+                              
+                                       {notif.type === "user" && (
+                                         <p className="text-stone-600 mt-1 text-xs sm:text-sm truncate">
+                                           Email: {notif.userEmail}
+                                         </p>
+                                       )}
+                              
+                                       {notif.type === "stock" && (
+                                         <p className="text-stone-600 mt-1 text-xs sm:text-sm truncate">
+                                           Stock Left: {notif.stock ?? "N/A"}
+                                         </p>
+                                       )}
+                              
+                                       {notif.type === "payment" && (
+                                         <p className="text-stone-600 mt-1 text-xs sm:text-sm truncate">
+                                           Amount: ₹{notif.amount}
+                                         </p>
+                                       )}
+                                     </div>
+                                   </div>
+                                 ))}
+                               </div>
+                               ) : (
+                                 <div className="text-center py-8 sm:py-12">
+                                   <div className="bg-stone-100 rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mx-auto mb-3 sm:mb-4">
+                                     <Bell className="w-6 h-6 sm:w-8 sm:h-8 text-stone-400" />
+                                   </div>
+                                   <p className="text-stone-600 text-sm sm:text-base">
+                                     No new notifications
+                                   </p>
+                                 </div>
+                               )}
+                               
+                          
+
             </CardContent>
           </Card>
         )}

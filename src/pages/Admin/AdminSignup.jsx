@@ -16,7 +16,7 @@ const AdminSignup = () => {
     setError("");
 
     try {
-      const res = await fetch("https://kalaswati.onrender.com", {
+      const res = await fetch("http://localhost:5005/users/register/send-otp", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -39,7 +39,7 @@ const AdminSignup = () => {
     setError("");
 
     try {
-      const res = await fetch("https://kalaswati.onrender.com", {
+      const res = await fetch("http://localhost:5005/admin/register", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
