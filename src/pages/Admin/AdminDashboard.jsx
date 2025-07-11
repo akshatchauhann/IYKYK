@@ -985,7 +985,7 @@ const AdminDashboard = () => {
           </Card>
         )}
 
-        {/* Customers */}
+{/* Customers */}
         {activeTab === "customers" && (
           <Card>
             <CardContent>
