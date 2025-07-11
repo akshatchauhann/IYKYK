@@ -1,10 +1,10 @@
-// cartService.js - Common Cart API Functions
+// Addtocart.jsx - Hook + Cart API with Cookie-based Auth
 import { useState } from "react";
 
-// API Configuration
-const API_BASE_URL = "http://localhost:5000/api"; // or your deployed backend
+// ✅ Backend URL
+const API_BASE_URL = "http://localhost:5000/cart";
 
-// Helper to handle API responses
+// ✅ Helper to handle all fetch responses
 const handleApiResponse = async (response) => {
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
@@ -15,12 +15,13 @@ const handleApiResponse = async (response) => {
   return await response.json();
 };
 
-// Main Cart Service
+// ✅ Cart Service with Cookie Auth (credentials: 'include')
 export const cartService = {
+  // Add single product to cart
   addToCart: async (productId, quantity = 1, options = {}) => {
-    const response = await fetch(`${API_BASE_URL}/cart/add`, {
+    const response = await fetch(`${API_BASE_URL}/add`, {
       method: "POST",
-      credentials: "include", // ✅ needed for cookie auth
+      credentials: "include",
       headers: {
         "Content-Type": "application/json",
       },
@@ -30,12 +31,12 @@ export const cartService = {
         ...options,
       }),
     });
-
     return await handleApiResponse(response);
   },
 
+  // Bulk add products to cart
   bulkAddToCart: async (items) => {
-    const response = await fetch(`${API_BASE_URL}/cart/bulk-add`, {
+    const response = await fetch(`${API_BASE_URL}/bulkadd`, {
       method: "POST",
       credentials: "include",
       headers: {
@@ -43,12 +44,12 @@ export const cartService = {
       },
       body: JSON.stringify({ items }),
     });
-
     return await handleApiResponse(response);
   },
 
+  // Update item quantity
   updateCartItem: async (productId, quantity) => {
-    const response = await fetch(`${API_BASE_URL}/cart/update`, {
+    const response = await fetch(`${API_BASE_URL}/update`, {
       method: "PUT",
       credentials: "include",
       headers: {
@@ -56,38 +57,38 @@ export const cartService = {
       },
       body: JSON.stringify({ productId, quantity }),
     });
-
     return await handleApiResponse(response);
   },
 
+  // Remove product from cart
   removeFromCart: async (productId) => {
-    const response = await fetch(`${API_BASE_URL}/cart/remove/${productId}`, {
+    const response = await fetch(`${API_BASE_URL}/remove/${productId}`, {
       method: "DELETE",
       credentials: "include",
     });
-
     return await handleApiResponse(response);
   },
 
+  // Get cart
   getCart: async () => {
-    const response = await fetch(`${API_BASE_URL}/cart`, {
+    const response = await fetch(`${API_BASE_URL}`, {
       credentials: "include",
     });
-
     return await handleApiResponse(response);
   },
 
+  // Clear cart
   clearCart: async () => {
-    const response = await fetch(`${API_BASE_URL}/cart/clear`, {
+    const response = await fetch(`${API_BASE_URL}/clear`, {
       method: "DELETE",
       credentials: "include",
     });
-
     return await handleApiResponse(response);
   },
 
+  // Apply coupon
   applyCoupon: async (couponCode) => {
-    const response = await fetch(`${API_BASE_URL}/cart/coupon`, {
+    const response = await fetch(`${API_BASE_URL}/coupon`, {
       method: "POST",
       credentials: "include",
       headers: {
@@ -95,20 +96,19 @@ export const cartService = {
       },
       body: JSON.stringify({ couponCode }),
     });
-
     return await handleApiResponse(response);
   },
 
+  // Get cart summary
   getCartSummary: async () => {
-    const response = await fetch(`${API_BASE_URL}/cart/summary`, {
+    const response = await fetch(`${API_BASE_URL}/summary`, {
       credentials: "include",
     });
-
     return await handleApiResponse(response);
   },
 };
 
-// React hook (unchanged except cookie-based now)
+// ✅ React Hook for using cart functionality
 export const useCart = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -119,7 +119,7 @@ export const useCart = () => {
 
     try {
       const result = await action();
-      if (successMessage) console.log(successMessage);
+      if (successMessage) console.log(successMessage); // You can use toast here
       return result;
     } catch (err) {
       setError(err.message);
@@ -132,37 +132,43 @@ export const useCart = () => {
   return {
     loading,
     error,
+
+    // Core functions
     addToCart: (productId, quantity, options) =>
       handleCartAction(
         () => cartService.addToCart(productId, quantity, options),
         "Item added to cart successfully!"
       ),
+
     bulkAddToCart: (items) =>
       handleCartAction(
         () => cartService.bulkAddToCart(items),
-        `${items.length} items added to cart successfully!`
+        `${items.length} items added to cart!`
       ),
+
     updateCartItem: (productId, quantity) =>
       handleCartAction(
         () => cartService.updateCartItem(productId, quantity),
         "Cart updated successfully!"
       ),
+
     removeFromCart: (productId) =>
       handleCartAction(
         () => cartService.removeFromCart(productId),
-        "Item removed from cart successfully!"
+        "Item removed from cart."
       ),
+
     getCart: () => cartService.getCart(),
+
     clearCart: () =>
-      handleCartAction(
-        () => cartService.clearCart(),
-        "Cart cleared successfully!"
-      ),
+      handleCartAction(() => cartService.clearCart(), "Cart cleared."),
+
     applyCoupon: (couponCode) =>
       handleCartAction(
         () => cartService.applyCoupon(couponCode),
-        "Coupon applied successfully!"
+        "Coupon applied!"
       ),
+
     getCartSummary: () => cartService.getCartSummary(),
   };
 };
