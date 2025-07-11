@@ -126,8 +126,8 @@ const AdminDashboard = () => {
       setImageFiles([]); // ✅ reset image list
       setPreviewUrls([]);
     } catch (err) {
-      console.error(err);
-      setError("Could not save product.");
+      console.error("Add product error:", err);
+      setError(err.message); // This will show the real error now
     }
   };
 

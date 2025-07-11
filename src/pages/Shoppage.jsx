@@ -563,7 +563,7 @@ const Shop = () => {
                 >
                   <div className="relative w-full h-64 overflow-hidden bg-stone-100">
                     <img
-                      src={artwork.image}
+                      src={artwork.images[0]}
                       alt={artwork.title}
                       className={`w-full h-full object-cover transform group-hover:scale-105 transition-all duration-[2000ms] ease-in-out ${
                         visibleImages.has(artwork.id)

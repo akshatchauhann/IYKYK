@@ -2,7 +2,19 @@
 import React, { useState, useEffect } from "react";
 import socketService from "../socket/socketConnection";
 import { motion, AnimatePresence } from "framer-motion";
-import { ShoppingBag, Trash2, Heart, ArrowLeft, Lock, ShoppingCart, Plus, Minus, Tag, X, Gift } from "lucide-react";
+import {
+  ShoppingBag,
+  Trash2,
+  Heart,
+  ArrowLeft,
+  Lock,
+  ShoppingCart,
+  Plus,
+  Minus,
+  Tag,
+  X,
+  Gift,
+} from "lucide-react";
 import { Link } from "react-router-dom";
 
 const Cart = () => {
@@ -58,7 +70,7 @@ const Cart = () => {
   const saveForLater = (item) => {
     setSavedItems((prev) => new Set([...prev, item.product._id]));
     removeItem(item.product._id);
-    showNotification(`${item.product.title} saved for later`, 'success');
+    showNotification(`${item.product.title} saved for later`, "success");
   };
 
   const applyPromoCode = () => {
@@ -68,23 +80,23 @@ const Cart = () => {
       setAppliedPromo(promo);
       setPromoCode("");
       setShowPromoInput(false);
-      showNotification(`Promo code applied: ${promo.description}`, 'success');
+      showNotification(`Promo code applied: ${promo.description}`, "success");
     } else {
-      showNotification("Invalid promo code", 'error');
+      showNotification("Invalid promo code", "error");
     }
   };
 
   const removePromoCode = () => {
     setAppliedPromo(null);
-    showNotification("Promo code removed", 'success');
+    showNotification("Promo code removed", "success");
   };
 
   // Notification system
-  const showNotification = (message, type = 'success') => {
+  const showNotification = (message, type = "success") => {
     const id = Date.now();
-    setNotifications(prev => [...prev, { id, message, type }]);
+    setNotifications((prev) => [...prev, { id, message, type }]);
     setTimeout(() => {
-      setNotifications(prev => prev.filter(n => n.id !== id));
+      setNotifications((prev) => prev.filter((n) => n.id !== id));
     }, 3000);
   };
 
@@ -135,9 +147,17 @@ const Cart = () => {
   const total = subtotal - promoDiscount + shipping + tax;
 
   const promoCodes = {
-    SAVE10: { type: "percentage", discount: 0.1, description: "10% off your order" },
+    SAVE10: {
+      type: "percentage",
+      discount: 0.1,
+      description: "10% off your order",
+    },
     FREESHIP: { type: "flat", discount: 50, description: "Free shipping" },
-    WELCOME20: { type: "percentage", discount: 0.2, description: "20% off for new customers" },
+    WELCOME20: {
+      type: "percentage",
+      discount: 0.2,
+      description: "20% off for new customers",
+    },
   };
 
   const handleCheckout = async () => {
@@ -160,11 +180,11 @@ const Cart = () => {
         localStorage.setItem("orderId", data.orderId);
         window.location.href = "/checkout";
       } else {
-        showNotification(data.message || "Failed to initiate order", 'error');
+        showNotification(data.message || "Failed to initiate order", "error");
       }
     } catch (err) {
       console.error("❌ Checkout error:", err.message);
-      showNotification("An error occurred while starting checkout.", 'error');
+      showNotification("An error occurred while starting checkout.", "error");
     }
   };
 
@@ -196,10 +216,11 @@ const Cart = () => {
             Your cart is empty
           </h2>
           <p className="text-stone-600 font-light leading-relaxed mb-6 text-sm">
-            Discover exceptional artworks and unique pieces to begin building your collection.
+            Discover exceptional artworks and unique pieces to begin building
+            your collection.
           </p>
         </motion.div>
-        
+
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -213,7 +234,7 @@ const Cart = () => {
             <ShoppingBag className="w-4 h-4" />
             <span>Discover Art</span>
           </Link>
-          
+
           <div className="flex items-center justify-center space-x-3">
             <Link
               to="/"
@@ -222,7 +243,7 @@ const Cart = () => {
               <ArrowLeft className="w-3 h-3" />
               <span>Home</span>
             </Link>
-            
+
             <Link
               to="/wishlist"
               className="inline-flex items-center space-x-1 px-4 py-2 border border-stone-300 text-stone-700 hover:bg-stone-50 transition-all duration-300 rounded font-light text-sm"
@@ -232,20 +253,22 @@ const Cart = () => {
             </Link>
           </div>
         </motion.div>
-        
+
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.6, delay: 0.8 }}
           className="mt-8 pt-6 border-t border-stone-200"
         >
-          <p className="text-xs text-stone-500 mb-3 font-light">Popular categories:</p>
+          <p className="text-xs text-stone-500 mb-3 font-light">
+            Popular categories:
+          </p>
           <div className="flex flex-wrap gap-2 justify-center">
             {[
               { name: "Paintings", category: "paintings" },
               { name: "Sculptures", category: "sculptures" },
               { name: "Fine Prints", category: "prints" },
-              { name: "Antique Maps", category: "maps" }
+              { name: "Antique Maps", category: "maps" },
             ].map(({ name, category }) => (
               <Link
                 key={category}
@@ -273,7 +296,7 @@ const Cart = () => {
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: 100 }}
               className={`px-6 py-3 rounded-lg shadow-lg text-white ${
-                notification.type === 'success' ? 'bg-green-500' : 'bg-red-500'
+                notification.type === "success" ? "bg-green-500" : "bg-red-500"
               }`}
             >
               {notification.message}
@@ -301,10 +324,11 @@ const Cart = () => {
               Your Cart
             </h1>
             <p className="text-lg text-stone-600 font-light max-w-2xl mx-auto leading-relaxed">
-              {cartItems.length === 0 
-                ? "Ready to start your art collection?" 
-                : `${cartItems.length} ${cartItems.length === 1 ? 'item' : 'items'} ready for checkout`
-              }
+              {cartItems.length === 0
+                ? "Ready to start your art collection?"
+                : `${cartItems.length} ${
+                    cartItems.length === 1 ? "item" : "items"
+                  } ready for checkout`}
             </p>
           </motion.div>
         </div>
@@ -324,9 +348,12 @@ const Cart = () => {
                 className="flex items-center justify-between mb-8"
               >
                 <div>
-                  <h2 className="font-serif text-2xl text-stone-800 mb-2 font-light">Shopping Cart</h2>
+                  <h2 className="font-serif text-2xl text-stone-800 mb-2 font-light">
+                    Shopping Cart
+                  </h2>
                   <p className="text-stone-600 font-light">
-                    {cartItems.length} {cartItems.length === 1 ? 'item' : 'items'} in your cart
+                    {cartItems.length}{" "}
+                    {cartItems.length === 1 ? "item" : "items"} in your cart
                   </p>
                 </div>
               </motion.div>
@@ -348,7 +375,7 @@ const Cart = () => {
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                         />
                       </div>
-                      
+
                       <div className="flex-1 min-w-0">
                         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4">
                           <div className="flex-1 min-w-0 mb-4 sm:mb-0">
@@ -356,22 +383,28 @@ const Cart = () => {
                               {item.product.title}
                             </h3>
                             {item.product.artist && (
-                              <p className="text-stone-600 font-light mb-2">{item.product.artist}</p>
+                              <p className="text-stone-600 font-light mb-2">
+                                {item.product.artist}
+                              </p>
                             )}
                             {item.product.medium && item.product.dimensions && (
                               <p className="text-sm text-stone-500 font-light">
-                                {item.product.medium} • {item.product.dimensions}
+                                {item.product.medium} •{" "}
+                                {item.product.dimensions}
                               </p>
                             )}
                           </div>
-                          
+
                           <div className="text-right flex-shrink-0">
                             <div className="text-xl font-light text-stone-800 mb-1">
                               ${(item.product.price * item.quantity).toFixed(2)}
                             </div>
                             {item.product.originalPrice && (
                               <div className="text-stone-500 line-through text-sm">
-                                ${(item.product.originalPrice * item.quantity).toFixed(2)}
+                                $
+                                {(
+                                  item.product.originalPrice * item.quantity
+                                ).toFixed(2)}
                               </div>
                             )}
                           </div>
@@ -381,7 +414,12 @@ const Cart = () => {
                           <div className="flex items-center space-x-4">
                             <div className="flex items-center border border-stone-300 rounded-lg overflow-hidden">
                               <button
-                                onClick={() => updateQuantity(item.product._id, item.quantity - 1)}
+                                onClick={() =>
+                                  updateQuantity(
+                                    item.product._id,
+                                    item.quantity - 1
+                                  )
+                                }
                                 className="p-2 hover:bg-stone-50 transition-colors"
                               >
                                 <Minus className="w-4 h-4 text-stone-600" />
@@ -390,14 +428,19 @@ const Cart = () => {
                                 {item.quantity}
                               </span>
                               <button
-                                onClick={() => updateQuantity(item.product._id, item.quantity + 1)}
+                                onClick={() =>
+                                  updateQuantity(
+                                    item.product._id,
+                                    item.quantity + 1
+                                  )
+                                }
                                 className="p-2 hover:bg-stone-50 transition-colors"
                               >
                                 <Plus className="w-4 h-4 text-stone-600" />
                               </button>
                             </div>
                           </div>
-                          
+
                           <div className="flex items-center space-x-3">
                             <button
                               onClick={() => saveForLater(item)}
@@ -429,38 +472,43 @@ const Cart = () => {
                 transition={{ duration: 0.6, delay: 0.2 }}
                 className="bg-white border border-stone-200 rounded-lg shadow-sm p-8 h-fit sticky top-8"
               >
-                <h2 className="font-serif text-2xl text-stone-800 mb-6 font-light">Order Summary</h2>
-                
+                <h2 className="font-serif text-2xl text-stone-800 mb-6 font-light">
+                  Order Summary
+                </h2>
+
                 <div className="space-y-4 mb-6">
                   <div className="flex justify-between text-stone-600 font-light">
-                    <span>Subtotal ({cartItems.length} {cartItems.length === 1 ? 'item' : 'items'})</span>
+                    <span>
+                      Subtotal ({cartItems.length}{" "}
+                      {cartItems.length === 1 ? "item" : "items"})
+                    </span>
                     <span>${subtotal.toFixed(2)}</span>
                   </div>
-                  
+
                   {savings > 0 && (
                     <div className="flex justify-between text-green-600 font-light">
                       <span>You Save</span>
                       <span>-${savings.toFixed(2)}</span>
                     </div>
                   )}
-                  
+
                   {appliedPromo && (
                     <div className="flex justify-between text-green-600 font-light">
                       <span>Promo Discount</span>
                       <span>-${promoDiscount.toFixed(2)}</span>
                     </div>
                   )}
-                  
+
                   <div className="flex justify-between text-stone-600 font-light">
                     <span>Shipping</span>
                     <span>{shipping === 0 ? "FREE" : `$${shipping}`}</span>
                   </div>
-                  
+
                   <div className="flex justify-between text-stone-600 font-light">
                     <span>Tax</span>
                     <span>${tax.toFixed(2)}</span>
                   </div>
-                  
+
                   <div className="border-t border-stone-200 pt-4">
                     <div className="flex justify-between font-serif text-xl text-stone-800">
                       <span>Total</span>
@@ -511,7 +559,7 @@ const Cart = () => {
                       </motion.div>
                     )}
                   </AnimatePresence>
-                  
+
                   {appliedPromo && (
                     <motion.div
                       initial={{ opacity: 0, y: -10 }}
@@ -541,7 +589,7 @@ const Cart = () => {
                   <Lock className="w-5 h-5" />
                   <span>Secure Checkout</span>
                 </button>
-                
+
                 <p className="text-xs text-stone-500 text-center mt-4 font-light">
                   Secure checkout powered by industry-leading encryption
                 </p>
@@ -559,9 +607,12 @@ const Cart = () => {
             className="mt-24 pt-16 border-t border-stone-200"
           >
             <div className="text-center mb-12">
-              <h3 className="font-serif text-2xl text-stone-800 mb-4 font-light">Secure & Trusted</h3>
+              <h3 className="font-serif text-2xl text-stone-800 mb-4 font-light">
+                Secure & Trusted
+              </h3>
               <p className="text-stone-600 max-w-2xl mx-auto font-light leading-relaxed">
-                Your order is protected with our secure checkout process and satisfaction guarantee
+                Your order is protected with our secure checkout process and
+                satisfaction guarantee
               </p>
             </div>
 
@@ -570,18 +621,21 @@ const Cart = () => {
                 {
                   icon: Lock,
                   title: "Secure Payment",
-                  description: "SSL encryption protects your personal and payment information"
+                  description:
+                    "SSL encryption protects your personal and payment information",
                 },
                 {
                   icon: ShoppingBag,
                   title: "Authenticity Guarantee",
-                  description: "Every piece is verified for authenticity and quality"
+                  description:
+                    "Every piece is verified for authenticity and quality",
                 },
                 {
                   icon: Heart,
                   title: "Satisfaction Promise",
-                  description: "30-day return policy for complete peace of mind"
-                }
+                  description:
+                    "30-day return policy for complete peace of mind",
+                },
               ].map((feature, index) => (
                 <motion.div
                   key={index}
@@ -593,8 +647,12 @@ const Cart = () => {
                   <div className="w-16 h-16 mx-auto mb-6 bg-stone-100 rounded-full flex items-center justify-center">
                     <feature.icon className="w-8 h-8 text-stone-600" />
                   </div>
-                  <h4 className="font-serif text-lg text-stone-800 mb-3 font-light">{feature.title}</h4>
-                  <p className="text-sm text-stone-600 leading-relaxed font-light">{feature.description}</p>
+                  <h4 className="font-serif text-lg text-stone-800 mb-3 font-light">
+                    {feature.title}
+                  </h4>
+                  <p className="text-sm text-stone-600 leading-relaxed font-light">
+                    {feature.description}
+                  </p>
                 </motion.div>
               ))}
             </div>
