@@ -224,8 +224,8 @@ exports.getMe = async (req, res) => {
 
 exports.getAll = async (req, res) => {
   try {
-    const users = await User.find();
-    res.json({ users });
+    const users = await User.find({ role: "user" }).select("-password");
+    res.json(users);
   } catch (err) {
     res.status(500).json({ message: "Error fetching users" });
   }
