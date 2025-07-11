@@ -1,6 +1,7 @@
+ 
 /* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable no-unused-vars */
-import React, { useState, useMemo, useCallback } from "react";
+import React, { useState, useMemo, useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Heart,
@@ -84,93 +85,35 @@ const wishlistService = {
       throw error;
     }
   },
+
+  // Remove multiple items from wishlist
+  removeMultipleFromWishlist: async (productIds) => {
+    try {
+      const token = getAuthToken();
+      
+      if (!token) {
+        throw new Error('Authentication required. Please log in.');
+      }
+
+      const response = await fetch(`${API_BASE_URL}/wishlist/remove-multiple`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ productIds }),
+      });
+      
+      return await handleApiResponse(response);
+    } catch (error) {
+      console.error('Error removing multiple items from wishlist:', error);
+      throw error;
+    }
+  },
 };
 
 const Wishlist = () => {
-  const [wishlistItems, setWishlistItems] = useState([
-    {
-      id: 1,
-      title: "Renaissance Garden",
-      artist: "Maria Castellano",
-      price: 2850,
-      originalPrice: 3200,
-      image: "https://images.unsplash.com/photo-1541961017774-22349e4a1262?w=400&h=400&fit=crop",
-      category: "Paintings",
-      medium: "Oil on Canvas",
-      dimensions: '24" x 32"',
-      year: "2023",
-      rating: 4.9,
-      reviews: 24,
-      availability: "In Stock",
-      addedDate: "2024-05-20",
-      description: "A breathtaking oil painting capturing the essence of Italian Renaissance gardens.",
-    },
-    {
-      id: 2,
-      title: "Venetian Cartography, 1642",
-      artist: "Historical Collection",
-      price: 4200,
-      image: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=400&h=400&fit=crop",
-      category: "Antique Maps",
-      medium: "Hand-colored Engraving",
-      dimensions: '18" x 24"',
-      year: "1642",
-      rating: 5.0,
-      reviews: 12,
-      availability: "In Stock",
-      addedDate: "2024-05-18",
-      description: "Rare Venetian maritime map showcasing Mediterranean trade routes.",
-    },
-    {
-      id: 3,
-      title: "Art Nouveau Exposition",
-      artist: "Jules Chéret",
-      price: 1850,
-      image: "https://images.unsplash.com/photo-1578321272176-b7bbc0679853?w=400&h=400&fit=crop",
-      category: "Vintage Posters",
-      medium: "Lithograph",
-      dimensions: '20" x 30"',
-      year: "1900",
-      rating: 4.8,
-      reviews: 18,
-      availability: "Limited Edition",
-      addedDate: "2024-05-15",
-      description: "Original lithographic poster from the 1900 Paris Exposition.",
-    },
-    {
-      id: 4,
-      title: "Marble Serenity",
-      artist: "Alessandro Volpe",
-      price: 8500,
-      image: "https://images.unsplash.com/photo-1594736797933-d0401ba2fe65?w=400&h=400&fit=crop",
-      category: "Sculptures",
-      medium: "Carrara Marble",
-      dimensions: '12" x 8" x 16"',
-      year: "2022",
-      rating: 4.9,
-      reviews: 8,
-      availability: "Made to Order",
-      addedDate: "2024-05-10",
-      description: "Contemporary marble sculpture inspired by classical forms.",
-    },
-    {
-      id: 5,
-      title: "Botanical Studies III",
-      artist: "Eleanor Hayes",
-      price: 950,
-      image: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=400&h=400&fit=crop",
-      category: "Fine Prints",
-      medium: "Archival Giclée Print",
-      dimensions: '16" x 20"',
-      year: "2023",
-      rating: 4.7,
-      reviews: 32,
-      availability: "In Stock",
-      addedDate: "2024-05-08",
-      description: "Limited edition botanical print from the Heritage Series.",
-    },
-  ]);
-
+  const [wishlistItems, setWishlistItems] = useState([]);
   const [viewMode, setViewMode] = useState("grid");
   const [sortBy, setSortBy] = useState("newest");
   const [filterCategory, setFilterCategory] = useState("all");
@@ -179,6 +122,8 @@ const Wishlist = () => {
   const [showShareModal, setShowShareModal] = useState(false);
   const [loadingItems, setLoadingItems] = useState(new Set());
   const [notifications, setNotifications] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   // Use the common cart hook instead of custom implementation
   const {
@@ -188,6 +133,51 @@ const Wishlist = () => {
     error: cartError
   } = useCart();
 
+  // Fetch wishlist data on component mount
+  useEffect(() => {
+    const fetchWishlistData = async () => {
+      try {
+        setIsLoading(true);
+        setError(null);
+        
+        const response = await wishlistService.getWishlist();
+        
+        if (response.success && response.data) {
+          // Transform the data to match the expected format
+          const transformedData = response.data.map(item => ({
+            id: item.id || item.productId,
+            title: item.title || item.name,
+            artist: item.artist || item.artistName,
+            price: item.price || 0,
+            originalPrice: item.originalPrice,
+            image: item.image || item.imageUrl,
+            category: item.category || 'Uncategorized',
+            medium: item.medium || 'Mixed Media',
+            dimensions: item.dimensions || 'Various',
+            year: item.year || new Date().getFullYear(),
+            rating: item.rating || 4.5,
+            reviews: item.reviews || 0,
+            availability: item.availability || 'In Stock',
+            addedDate: item.addedDate || item.createdAt || new Date().toISOString(),
+            description: item.description || 'Beautiful artwork for your collection.',
+          }));
+          
+          setWishlistItems(transformedData);
+        } else {
+          setWishlistItems([]);
+        }
+      } catch (error) {
+        console.error('Error fetching wishlist:', error);
+        setError(error.message);
+        setWishlistItems([]);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchWishlistData();
+  }, []);
+
   const categories = useMemo(() => [
     { id: "all", name: "All Items", count: wishlistItems.length },
     { id: "paintings", name: "Paintings", count: wishlistItems.filter(item => item.category === "Paintings").length },
@@ -195,6 +185,7 @@ const Wishlist = () => {
     { id: "vintage-posters", name: "Vintage Posters", count: wishlistItems.filter(item => item.category === "Vintage Posters").length },
     { id: "sculptures", name: "Sculptures", count: wishlistItems.filter(item => item.category === "Sculptures").length },
     { id: "fine-prints", name: "Fine Prints", count: wishlistItems.filter(item => item.category === "Fine Prints").length },
+    { id: "uncategorized", name: "Other", count: wishlistItems.filter(item => !["Paintings", "Antique Maps", "Vintage Posters", "Sculptures", "Fine Prints"].includes(item.category)).length },
   ], [wishlistItems.length]);
 
   const sortOptions = [
@@ -209,6 +200,9 @@ const Wishlist = () => {
   const sortedItems = useMemo(() => {
     const filtered = wishlistItems.filter(item => {
       if (filterCategory === "all") return true;
+      if (filterCategory === "uncategorized") {
+        return !["Paintings", "Antique Maps", "Vintage Posters", "Sculptures", "Fine Prints"].includes(item.category);
+      }
       return item.category.toLowerCase().replace(/\s+/g, '-') === filterCategory;
     });
 
@@ -308,22 +302,14 @@ const Wishlist = () => {
     const itemsToRemove = Array.from(selectedItems);
     
     try {
-      const promises = itemsToRemove.map(id => wishlistService.removeFromWishlist(id));
-      const responses = await Promise.allSettled(promises);
+      const response = await wishlistService.removeMultipleFromWishlist(itemsToRemove);
       
-      const successfulRemovals = responses
-        .map((result, index) => ({ result, id: itemsToRemove[index] }))
-        .filter(({ result }) => result.status === 'fulfilled' && result.value.success)
-        .map(({ id }) => id);
-      
-      if (successfulRemovals.length > 0) {
-        setWishlistItems(prev => prev.filter(item => !successfulRemovals.includes(item.id)));
+      if (response.success) {
+        setWishlistItems(prev => prev.filter(item => !itemsToRemove.includes(item.id)));
         setSelectedItems(new Set());
-        showNotification(`${successfulRemovals.length} items removed from wishlist`, 'success');
-      }
-      
-      if (successfulRemovals.length < itemsToRemove.length) {
-        showNotification('Some items could not be removed. Please try again.', 'error');
+        showNotification(`${itemsToRemove.length} items removed from wishlist`, 'success');
+      } else {
+        throw new Error(response.message || 'Failed to remove items from wishlist');
       }
     } catch (error) {
       console.error('Error removing selected items:', error);
@@ -619,6 +605,76 @@ const Wishlist = () => {
     </motion.div>
   );
 
+  // Loading state
+  if (isLoading) {
+    return (
+      <main className="min-h-screen bg-stone-50">
+        <section className="relative py-24 bg-gradient-to-br from-stone-100 via-amber-50/10 to-stone-200">
+          <div className="container mx-auto px-4 max-w-6xl">
+            <div className="text-center">
+              <div className="h-px bg-amber-600 w-20 mx-auto mb-8"></div>
+              <h1 className="font-serif text-5xl md:text-6xl font-light mb-6 text-stone-800 tracking-wide">
+                My Wishlist
+              </h1>
+              <p className="text-lg text-stone-600 font-light max-w-2xl mx-auto leading-relaxed">
+                Curated artworks you've saved for future consideration
+              </p>
+            </div>
+          </div>
+        </section>
+        
+        <div className="container mx-auto px-4 max-w-7xl py-20">
+          <div className="flex items-center justify-center py-24">
+            <div className="text-center">
+              <Loader2 className="w-12 h-12 text-stone-600 animate-spin mx-auto mb-6" />
+              <h3 className="font-serif text-2xl text-stone-800 mb-4">Loading Your Wishlist</h3>
+              <p className="text-stone-600">Please wait while we fetch your saved artworks...</p>
+            </div>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  // Error state
+  if (error) {
+    return (
+      <main className="min-h-screen bg-stone-50">
+        <section className="relative py-24 bg-gradient-to-br from-stone-100 via-amber-50/10 to-stone-200">
+          <div className="container mx-auto px-4 max-w-6xl">
+            <div className="text-center">
+              <div className="h-px bg-amber-600 w-20 mx-auto mb-8"></div>
+              <h1 className="font-serif text-5xl md:text-6xl font-light mb-6 text-stone-800 tracking-wide">
+                My Wishlist
+              </h1>
+              <p className="text-lg text-stone-600 font-light max-w-2xl mx-auto leading-relaxed">
+                Curated artworks you've saved for future consideration
+              </p>
+            </div>
+          </div>
+        </section>
+        
+        <div className="container mx-auto px-4 max-w-7xl py-20">
+          <div className="text-center py-24">
+            <div className="w-24 h-24 mx-auto mb-8 bg-red-100 rounded-full flex items-center justify-center">
+              <X className="w-12 h-12 text-red-600" />
+            </div>
+            <h3 className="font-serif text-3xl text-stone-800 mb-4">Unable to Load Wishlist</h3>
+            <p className="text-stone-600 mb-8 max-w-md mx-auto leading-relaxed">
+              {error}
+            </p>
+            <button 
+              onClick={() => window.location.reload()}
+              className="inline-flex items-center space-x-3 px-8 py-4 bg-stone-900 text-white hover:bg-stone-800 transition-colors rounded"
+            >
+              <span>Try Again</span>
+            </button>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
   return (
     <main className="min-h-screen bg-stone-50">
       <style jsx>{`
@@ -792,7 +848,7 @@ const Wishlist = () => {
         </motion.div>
 
         {/* Wishlist Items */}
-          {sortedItems.length === 0 ? (
+        {sortedItems.length === 0 ? (
           <div className="text-center py-24">
             <div className="w-24 h-24 mx-auto mb-8 bg-stone-200 rounded-full flex items-center justify-center">
               <Heart className="w-12 h-12 text-stone-400" />

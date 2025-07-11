@@ -16,7 +16,7 @@ const AdminLogin = () => {
     setError("");
 
     try {
-      const res = await fetch("http://localhost:5005/admin/login", {
+      const res = await fetch("https://kalaswati.onrender.com", {
         method: "POST",
         credentials: "include",
         headers: {
