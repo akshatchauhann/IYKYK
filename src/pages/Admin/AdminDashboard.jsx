@@ -831,7 +831,7 @@ const AdminDashboard = () => {
           </Card>
         )}
 
-        {/* Customers */}
+{/* Customers */}
         {activeTab === "customers" && (
           <Card>
             <CardContent>
@@ -884,6 +884,83 @@ const AdminDashboard = () => {
                   <p className="text-stone-600 text-sm sm:text-base">
                     No customers registered yet
                   </p>
+                </div>
+              )}
+
+              {/* ✅ Selected Customer Profile Panel */}
+              {selectedCustomer && (
+                <div className="mt-8 p-4 rounded-lg border border-stone-300 bg-white shadow-sm">
+                  <h3 className="text-lg font-semibold text-stone-800 mb-2">
+                    👤 Customer Profile
+                  </h3>
+                  <p>
+                    <strong>Name:</strong> {selectedCustomer.user.name}
+                  </p>
+                  <p>
+                    <strong>Email:</strong> {selectedCustomer.user.email}
+                  </p>
+                  <p>
+                    <strong>Phone:</strong>{" "}
+                    {selectedCustomer.user.phone || "N/A"}
+                  </p>
+                  <p>
+                    <strong>Joined:</strong>{" "}
+                    {new Date(
+                      selectedCustomer.user.createdAt
+                    ).toLocaleDateString()}
+                  </p>
+
+                  <h4 className="mt-4 font-semibold text-stone-700">
+                    📦 Orders
+                  </h4>
+                  {selectedCustomer.orders.length > 0 ? (
+                    <ul className="mt-2 space-y-2">
+                      {selectedCustomer.orders.map((order) => (
+                        <li
+                          key={order.id}
+                          className="border rounded p-2 bg-stone-50"
+                        >
+                          <p>
+                            <strong>Order ID:</strong> {order.id}
+                          </p>
+                          <p>
+                            <strong>Total:</strong> ₹{order.total}
+                          </p>
+                          <p>
+                            <strong>Status:</strong> {order.status}
+                          </p>
+                          <p>
+                            <strong>Payment:</strong> {order.paymentStatus}
+                          </p>
+                          <p>
+                            <strong>Date:</strong>{" "}
+                            {new Date(order.createdAt).toLocaleString()}
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-sm text-stone-500 mt-1">
+                      No orders found.
+                    </p>
+                  )}
+
+                  <h4 className="mt-4 font-semibold text-stone-700">
+                    🏠 Addresses
+                  </h4>
+                  {selectedCustomer.addresses.length > 0 ? (
+                    <ul className="mt-2 space-y-1">
+                      {selectedCustomer.addresses.map((addr, i) => (
+                        <li key={i} className="text-sm">
+                          {addr.line1}, {addr.city}, {addr.state} - {addr.zip}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-sm text-stone-500 mt-1">
+                      No addresses found.
+                    </p>
+                  )}
                 </div>
               )}
             </CardContent>
