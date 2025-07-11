@@ -12,11 +12,7 @@ const generateToken = (user) => {
     { expiresIn: "1d" }
   );
 };
-<<<<<<< HEAD
-
-=======
 ``;
->>>>>>> 5b9ec98c9102807a7011c4c1330bccbbcf08295b
 // 📩 Step 1: Send OTP to Email
 exports.sendOtp = async (req, res) => {
   try {
@@ -25,7 +21,9 @@ exports.sendOtp = async (req, res) => {
 
     const existingUser = await User.findOne({ email });
     if (existingUser) {
-      return res.status(400).json({ message: "User already exists. Please login." });
+      return res
+        .status(400)
+        .json({ message: "User already exists. Please login." });
     }
 
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
@@ -33,7 +31,9 @@ exports.sendOtp = async (req, res) => {
 
     const result = await sendOtpEmail(email, otp);
     if (!result.success) {
-      return res.status(500).json({ message: "Failed to send OTP", error: result.error });
+      return res
+        .status(500)
+        .json({ message: "Failed to send OTP", error: result.error });
     }
 
     res.json({ message: "OTP sent to email" });
@@ -54,7 +54,9 @@ exports.verifyOtpAndRegister = async (req, res) => {
 
     const existingUser = await User.findOne({ email });
     if (existingUser) {
-      return res.status(400).json({ message: "User already exists. Please login." });
+      return res
+        .status(400)
+        .json({ message: "User already exists. Please login." });
     }
 
     const user = new User({ email, name, password, addresses: [] });
@@ -70,7 +72,7 @@ exports.verifyOtpAndRegister = async (req, res) => {
         <p><strong>Name:</strong> ${user.name}</p>
         <p><strong>Email:</strong> ${user.email}</p>
         <p><strong>Registered At:</strong> ${new Date().toLocaleString()}</p>
-      `
+      `,
     });
 
     // ✅ Notify Admin via WebSocket
@@ -112,7 +114,9 @@ exports.verifyOtpAndRegister = async (req, res) => {
       },
     });
   } catch (err) {
-    res.status(500).json({ message: "Registration failed", error: err.message });
+    res
+      .status(500)
+      .json({ message: "Registration failed", error: err.message });
   }
 };
 
@@ -191,7 +195,9 @@ exports.updateProfile = async (req, res) => {
       },
     });
   } catch (err) {
-    res.status(500).json({ message: "Profile update failed", error: err.message });
+    res
+      .status(500)
+      .json({ message: "Profile update failed", error: err.message });
   }
 };
 
