@@ -12,7 +12,11 @@ const generateToken = (user) => {
     { expiresIn: "1d" }
   );
 };
+<<<<<<< HEAD
 
+=======
+``;
+>>>>>>> 5b9ec98c9102807a7011c4c1330bccbbcf08295b
 // 📩 Step 1: Send OTP to Email
 exports.sendOtp = async (req, res) => {
   try {
