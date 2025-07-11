@@ -6,6 +6,9 @@ const {
   getCart,
   removeFromCart,
   clearCart,
+  updateCartItem,
+  applyCoupon,
+  getCartSummary,
 } = require("../controller/cartController");
 const authMiddleware = require("../middleware/authMiddleware");
 
@@ -24,5 +27,8 @@ router.delete(
 );
 
 router.delete("/clear", authMiddleware, clearCart);
+router.put("/update", authMiddleware, updateCartItem);
+router.post("/coupon", authMiddleware, applyCoupon);
+router.get("/summary", authMiddleware, getCartSummary);
 
 module.exports = router;

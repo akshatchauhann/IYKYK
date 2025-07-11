@@ -200,3 +200,104 @@ exports.clearCart = async (req, res) => {
       .json({ message: "Error clearing cart", error: err.message });
   }
 };
+
+exports.updateCartItem = async (req, res) => {
+  try {
+    const { productId, quantity } = req.body;
+
+    if (
+      !mongoose.Types.ObjectId.isValid(productId) ||
+      !Number.isInteger(quantity) ||
+      quantity < 1
+    ) {
+      return res
+        .status(400)
+        .json({ message: "Invalid product ID or quantity" });
+    }
+
+    const cart = await Cart.findOne({ user: req.user._id });
+
+    if (!cart) return res.status(404).json({ message: "Cart not found" });
+
+    const item = cart.items.find((it) =>
+      it.product.equals(new mongoose.Types.ObjectId(productId))
+    );
+
+    if (!item) {
+      return res.status(404).json({ message: "Item not found in cart" });
+    }
+
+    item.quantity = quantity;
+
+    cart.totalAmount = cart.items.reduce(
+      (sum, it) => sum + it.quantity * it.priceAtAddition,
+      0
+    );
+
+    await cart.save();
+    res.json({ message: "Cart updated", cart });
+  } catch (err) {
+    console.error("updateCartItem error:", err);
+    res
+      .status(500)
+      .json({ message: "Error updating item", error: err.message });
+  }
+};
+
+exports.applyCoupon = async (req, res) => {
+  try {
+    const { couponCode } = req.body;
+
+    if (!couponCode) {
+      return res.status(400).json({ message: "Coupon code is required" });
+    }
+
+    // 💡 Stub logic — Replace with real coupon logic
+    const discount = 0.1; // 10% for now
+
+    const cart = await Cart.findOne({ user: req.user._id });
+
+    if (!cart) return res.status(404).json({ message: "Cart not found" });
+
+    const discountedAmount = cart.totalAmount * (1 - discount);
+    cart.totalAmount = Math.round(discountedAmount * 100) / 100;
+    await cart.save();
+
+    res.json({
+      message: "Coupon applied successfully",
+      discount,
+      totalAfterDiscount: cart.totalAmount,
+    });
+  } catch (err) {
+    console.error("applyCoupon error:", err);
+    res
+      .status(500)
+      .json({ message: "Error applying coupon", error: err.message });
+  }
+};
+
+exports.getCartSummary = async (req, res) => {
+  try {
+    const cart = await Cart.findOne({ user: req.user._id }).populate(
+      "items.product"
+    );
+
+    if (!cart) {
+      return res.json({ items: [], total: 0 });
+    }
+
+    const totalItems = cart.items.reduce((sum, item) => sum + item.quantity, 0);
+
+    res.json({
+      totalItems,
+      totalAmount: cart.totalAmount,
+      itemCount: cart.items.length,
+      estimatedTax: cart.totalAmount * 0.05, // fake 5% tax
+    });
+  } catch (err) {
+    console.error("getCartSummary error:", err);
+    res
+      .status(500)
+      .json({ message: "Error fetching summary", error: err.message });
+  }
+};
