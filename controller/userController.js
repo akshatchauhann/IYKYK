@@ -80,7 +80,7 @@ exports.verifyOtpAndRegister = async (req, res) => {
     // Send token as HttpOnly cookie
     res.cookie("accessToken", token, {
       httpOnly: true,
-      secure: true,
+      secure: false,
       sameSite: "Lax",
       maxAge: 24 * 60 * 60 * 1000, // 1 day
     });
@@ -124,7 +124,7 @@ exports.login = async (req, res) => {
 
     res.cookie("accessToken", token, {
       httpOnly: true,
-      secure: true,
+      secure: false,
       sameSite: "Lax",
       maxAge: 24 * 60 * 60 * 1000, // 1 day
     });
