@@ -624,23 +624,23 @@ Castellano's years of study in Florence are evident in her understanding of Rena
           transition={{ duration: 0.6, delay: 0.6 }}
           className="mt-24"
         >
-          {/* Tab Navigation */}
+          {/* Tab Navigation - Made responsive */}
           <div className="border-b border-stone-200 mb-8">
-            <nav className="flex space-x-8">
+            <nav className="flex flex-wrap space-x-2 sm:space-x-8 overflow-x-auto">
               {tabs.map((tab) => {
                 const Icon = tab.icon;
                 return (
                   <button
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`flex items-center space-x-2 py-4 border-b-2 transition-colors ${
+                    className={`flex items-center space-x-2 py-4 px-2 sm:px-0 border-b-2 transition-colors whitespace-nowrap ${
                       activeTab === tab.id
                         ? "border-amber-600 text-amber-600"
                         : "border-transparent text-stone-600 hover:text-stone-800"
                     }`}
                   >
                     <Icon className="w-5 h-5" />
-                    <span className="font-medium">{tab.name}</span>
+                    <span className="font-medium text-sm sm:text-base">{tab.name}</span>
                     {tab.id === "reviews" && (
                       <span className="bg-stone-200 text-stone-700 px-2 py-1 rounded-full text-xs">
                         {product.reviews.count}
@@ -654,7 +654,7 @@ Castellano's years of study in Florence are evident in her understanding of Rena
 
           {/* Tab Content */}
           <AnimatePresence mode="wait">
-            {/* Details Tab */}
+            {/* Details Tab - Made responsive */}
             {activeTab === "details" && (
               <motion.div
                 key="details"
@@ -662,11 +662,11 @@ Castellano's years of study in Florence are evident in her understanding of Rena
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -20 }}
                 transition={{ duration: 0.3 }}
-                className="space-y-12"
+                className="space-y-8 sm:space-y-12"
               >
                 {/* Description */}
                 <div>
-                  <h3 className="font-serif text-2xl text-stone-800 mb-6">
+                  <h3 className="font-serif text-xl sm:text-2xl text-stone-800 mb-4 sm:mb-6">
                     Description
                   </h3>
                   <div className="prose prose-stone max-w-none">
@@ -675,7 +675,7 @@ Castellano's years of study in Florence are evident in her understanding of Rena
                       .map((paragraph, index) => (
                         <p
                           key={index}
-                          className="text-stone-600 leading-relaxed mb-4"
+                          className="text-stone-600 leading-relaxed mb-4 text-sm sm:text-base"
                         >
                           {paragraph}
                         </p>
@@ -683,22 +683,22 @@ Castellano's years of study in Florence are evident in her understanding of Rena
                   </div>
                 </div>
 
-                {/* Specifications */}
+                {/* Specifications - Made responsive */}
                 <div>
-                  <h3 className="font-serif text-2xl text-stone-800 mb-6">
+                  <h3 className="font-serif text-xl sm:text-2xl text-stone-800 mb-4 sm:mb-6">
                     Specifications
                   </h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="grid grid-cols-1 gap-4 sm:gap-6">
                     {Object.entries(product.specifications).map(
                       ([key, value]) => (
                         <div
                           key={key}
-                          className="flex justify-between py-3 border-b border-stone-100"
+                          className="flex flex-col sm:flex-row sm:justify-between py-3 border-b border-stone-100 space-y-1 sm:space-y-0"
                         >
-                          <span className="font-medium text-stone-700">
+                          <span className="font-medium text-stone-700 text-sm sm:text-base">
                             {key}
                           </span>
-                          <span className="text-stone-600">{value}</span>
+                          <span className="text-stone-600 text-sm sm:text-base">{value}</span>
                         </div>
                       )
                     )}
@@ -707,7 +707,7 @@ Castellano's years of study in Florence are evident in her understanding of Rena
               </motion.div>
             )}
 
-            {/* Artist Tab */}
+            {/* Artist Tab - Made responsive */}
             {activeTab === "artist" && (
               <motion.div
                 key="artist"
@@ -715,58 +715,58 @@ Castellano's years of study in Florence are evident in her understanding of Rena
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -20 }}
                 transition={{ duration: 0.3 }}
-                className="space-y-8"
+                className="space-y-6 sm:space-y-8"
               >
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                  {/* Artist Photo and Basic Info */}
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
+                  {/* Artist Photo and Basic Info - Responsive */}
                   <div className="lg:col-span-1">
-                    <div className="bg-white rounded-lg p-6 shadow-sm border border-stone-100">
+                    <div className="bg-white rounded-lg p-4 sm:p-6 shadow-sm border border-stone-100">
                       <img
                         src={product.artist_info.avatar}
                         alt={product.artist_info.name}
-                        className="w-32 h-32 rounded-full mx-auto mb-6 object-cover"
+                        className="w-24 h-24 sm:w-32 sm:h-32 rounded-full mx-auto mb-4 sm:mb-6 object-cover"
                       />
-                      <h3 className="font-serif text-xl text-stone-800 text-center mb-4">
+                      <h3 className="font-serif text-lg sm:text-xl text-stone-800 text-center mb-4">
                         {product.artist_info.name}
                       </h3>
                       <div className="space-y-3 text-sm">
                         <div className="flex items-center space-x-2">
-                          <MapPin className="w-4 h-4 text-stone-500" />
+                          <MapPin className="w-4 h-4 text-stone-500 flex-shrink-0" />
                           <span className="text-stone-600">
                             {product.artist_info.location}
                           </span>
                         </div>
                         <div className="flex items-center space-x-2">
-                          <Calendar className="w-4 h-4 text-stone-500" />
+                          <Calendar className="w-4 h-4 text-stone-500 flex-shrink-0" />
                           <span className="text-stone-600">
                             {product.artist_info.experience}
                           </span>
                         </div>
                       </div>
-                      <div className="mt-6 flex space-x-2">
+                      <div className="mt-4 sm:mt-6 flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-2">
                         <button className="flex-1 px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors text-sm">
                           View Profile
                         </button>
-                        <button className="px-4 py-2 border border-stone-300 rounded-lg text-stone-700 hover:bg-stone-50 transition-colors text-sm">
+                        <button className="px-4 py-2 border border-stone-300 rounded-lg text-stone-700 hover:bg-stone-50 transition-colors text-sm flex items-center justify-center">
                           <MessageCircle className="w-4 h-4" />
                         </button>
                       </div>
                     </div>
                   </div>
 
-                  {/* Artist Biography and Achievements */}
-                  <div className="lg:col-span-2 space-y-8">
+                  {/* Artist Biography and Achievements - Responsive */}
+                  <div className="lg:col-span-2 space-y-6 sm:space-y-8">
                     <div>
-                      <h4 className="font-serif text-xl text-stone-800 mb-4">
+                      <h4 className="font-serif text-lg sm:text-xl text-stone-800 mb-3 sm:mb-4">
                         Biography
                       </h4>
-                      <p className="text-stone-600 leading-relaxed">
+                      <p className="text-stone-600 leading-relaxed text-sm sm:text-base">
                         {product.artist_info.bio}
                       </p>
                     </div>
 
                     <div>
-                      <h4 className="font-serif text-xl text-stone-800 mb-4">
+                      <h4 className="font-serif text-lg sm:text-xl text-stone-800 mb-3 sm:mb-4">
                         Notable Exhibitions
                       </h4>
                       <ul className="space-y-2">
@@ -774,10 +774,10 @@ Castellano's years of study in Florence are evident in her understanding of Rena
                           (exhibition, index) => (
                             <li
                               key={index}
-                              className="flex items-center space-x-3"
+                              className="flex items-start space-x-3"
                             >
-                              <div className="w-2 h-2 bg-amber-600 rounded-full"></div>
-                              <span className="text-stone-600">
+                              <div className="w-2 h-2 bg-amber-600 rounded-full mt-2 flex-shrink-0"></div>
+                              <span className="text-stone-600 text-sm sm:text-base">
                                 {exhibition}
                               </span>
                             </li>
@@ -787,17 +787,17 @@ Castellano's years of study in Florence are evident in her understanding of Rena
                     </div>
 
                     <div>
-                      <h4 className="font-serif text-xl text-stone-800 mb-4">
+                      <h4 className="font-serif text-lg sm:text-xl text-stone-800 mb-3 sm:mb-4">
                         Awards & Recognition
                       </h4>
                       <ul className="space-y-2">
                         {product.artist_info.awards.map((award, index) => (
                           <li
                             key={index}
-                            className="flex items-center space-x-3"
+                            className="flex items-start space-x-3"
                           >
-                            <Award className="w-4 h-4 text-amber-600" />
-                            <span className="text-stone-600">{award}</span>
+                            <Award className="w-4 h-4 text-amber-600 mt-1 flex-shrink-0" />
+                            <span className="text-stone-600 text-sm sm:text-base">{award}</span>
                           </li>
                         ))}
                       </ul>
@@ -807,7 +807,7 @@ Castellano's years of study in Florence are evident in her understanding of Rena
               </motion.div>
             )}
 
-            {/* Reviews Tab */}
+            {/* Reviews Tab - Made responsive */}
             {activeTab === "reviews" && (
               <motion.div
                 key="reviews"
@@ -815,24 +815,24 @@ Castellano's years of study in Florence are evident in her understanding of Rena
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -20 }}
                 transition={{ duration: 0.3 }}
-                className="space-y-8"
+                className="space-y-6 sm:space-y-8"
               >
-                {/* Review Summary */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                {/* Review Summary - Made responsive */}
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
                   <div>
-                    <h3 className="font-serif text-2xl text-stone-800 mb-6">
+                    <h3 className="font-serif text-xl sm:text-2xl text-stone-800 mb-4 sm:mb-6">
                       Customer Reviews
                     </h3>
-                    <div className="flex items-center space-x-4 mb-6">
-                      <div className="text-center">
-                        <div className="text-4xl font-serif text-stone-800 mb-2">
+                    <div className="flex flex-col sm:flex-row sm:items-center space-y-4 sm:space-y-0 sm:space-x-4 mb-4 sm:mb-6">
+                      <div className="text-center sm:text-left">
+                        <div className="text-3xl sm:text-4xl font-serif text-stone-800 mb-2">
                           {product.reviews.average}
                         </div>
-                        <div className="flex items-center justify-center space-x-1 mb-2">
+                        <div className="flex items-center justify-center sm:justify-start space-x-1 mb-2">
                           {[...Array(5)].map((_, i) => (
                             <Star
                               key={i}
-                              className={`w-5 h-5 ${
+                              className={`w-4 h-4 sm:w-5 sm:h-5 ${
                                 i < Math.floor(product.reviews.average)
                                   ? "text-amber-400 fill-current"
                                   : "text-stone-300"
@@ -840,7 +840,7 @@ Castellano's years of study in Florence are evident in her understanding of Rena
                             />
                           ))}
                         </div>
-                        <p className="text-sm text-stone-600">
+                        <p className="text-xs sm:text-sm text-stone-600">
                           Based on {product.reviews.count} reviews
                         </p>
                       </div>
@@ -848,7 +848,7 @@ Castellano's years of study in Florence are evident in her understanding of Rena
                   </div>
 
                   <div>
-                    <h4 className="font-medium text-stone-800 mb-4">
+                    <h4 className="font-medium text-stone-800 mb-4 text-sm sm:text-base">
                       Rating Breakdown
                     </h4>
                     <div className="space-y-3">
@@ -857,7 +857,7 @@ Castellano's years of study in Florence are evident in her understanding of Rena
                           key={rating}
                           className="flex items-center space-x-3"
                         >
-                          <span className="text-sm text-stone-600 w-8">
+                          <span className="text-xs sm:text-sm text-stone-600 w-6 sm:w-8">
                             {rating}★
                           </span>
                           <div className="flex-1 bg-stone-200 rounded-full h-2">
@@ -872,7 +872,7 @@ Castellano's years of study in Florence are evident in her understanding of Rena
                               }}
                             />
                           </div>
-                          <span className="text-sm text-stone-600 w-8">
+                          <span className="text-xs sm:text-sm text-stone-600 w-6 sm:w-8">
                             {product.reviews.breakdown[rating]}
                           </span>
                         </div>
@@ -881,35 +881,35 @@ Castellano's years of study in Florence are evident in her understanding of Rena
                   </div>
                 </div>
 
-                {/* Individual Reviews */}
-                <div className="space-y-6">
-                  <h4 className="font-serif text-xl text-stone-800">
+                {/* Individual Reviews - Made responsive */}
+                <div className="space-y-4 sm:space-y-6">
+                  <h4 className="font-serif text-lg sm:text-xl text-stone-800">
                     Recent Reviews
                   </h4>
                   {product.reviews.featured.map((review) => (
                     <div
                       key={review.id}
-                      className="bg-white rounded-lg p-6 shadow-sm border border-stone-100"
+                      className="bg-white rounded-lg p-4 sm:p-6 shadow-sm border border-stone-100"
                     >
-                      <div className="flex items-start justify-between mb-4">
-                        <div>
-                          <div className="flex items-center space-x-3 mb-2">
-                            <h5 className="font-medium text-stone-800">
+                      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between mb-4 space-y-2 sm:space-y-0">
+                        <div className="flex-1">
+                          <div className="flex flex-col sm:flex-row sm:items-center space-y-2 sm:space-y-0 sm:space-x-3 mb-2">
+                            <h5 className="font-medium text-stone-800 text-sm sm:text-base">
                               {review.author}
                             </h5>
                             {review.verified && (
-                              <span className="px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full flex items-center space-x-1">
+                              <span className="px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full flex items-center space-x-1 w-fit">
                                 <Check className="w-3 h-3" />
                                 <span>Verified Purchase</span>
                               </span>
                             )}
                           </div>
-                          <div className="flex items-center space-x-2">
+                          <div className="flex flex-col sm:flex-row sm:items-center space-y-1 sm:space-y-0 sm:space-x-2">
                             <div className="flex items-center space-x-1">
                               {[...Array(5)].map((_, i) => (
                                 <Star
                                   key={i}
-                                  className={`w-4 h-4 ${
+                                  className={`w-3 h-3 sm:w-4 sm:h-4 ${
                                     i < review.rating
                                       ? "text-amber-400 fill-current"
                                       : "text-stone-300"
@@ -917,38 +917,38 @@ Castellano's years of study in Florence are evident in her understanding of Rena
                                 />
                               ))}
                             </div>
-                            <span className="text-sm text-stone-500">
+                            <span className="text-xs sm:text-sm text-stone-500">
                               {new Date(review.date).toLocaleDateString()}
                             </span>
                           </div>
                         </div>
                       </div>
 
-                      <h6 className="font-medium text-stone-800 mb-2">
+                      <h6 className="font-medium text-stone-800 mb-2 text-sm sm:text-base">
                         {review.title}
                       </h6>
-                      <p className="text-stone-600 leading-relaxed mb-4">
+                      <p className="text-stone-600 leading-relaxed mb-4 text-sm sm:text-base">
                         {review.content}
                       </p>
 
                       {review.images && (
-                        <div className="flex space-x-2 mb-4">
+                        <div className="flex space-x-2 mb-4 overflow-x-auto">
                           {review.images.map((image, index) => (
                             <img
                               key={index}
                               src={image}
                               alt={`Review image ${index + 1}`}
-                              className="w-16 h-16 rounded-lg object-cover cursor-pointer hover:opacity-75 transition-opacity"
+                              className="w-12 h-12 sm:w-16 sm:h-16 rounded-lg object-cover cursor-pointer hover:opacity-75 transition-opacity flex-shrink-0"
                             />
                           ))}
                         </div>
                       )}
 
-                      <div className="flex items-center space-x-4 text-sm">
-                        <button className="flex items-center space-x-1 text-stone-500 hover:text-stone-700 transition-colors">
+                      <div className="flex flex-col sm:flex-row sm:items-center space-y-2 sm:space-y-0 sm:space-x-4 text-xs sm:text-sm">
+                        <button className="flex items-center space-x-1 text-stone-500 hover:text-stone-700 transition-colors w-fit">
                           <span>Helpful ({review.helpful})</span>
                         </button>
-                        <button className="text-stone-500 hover:text-stone-700 transition-colors">
+                        <button className="text-stone-500 hover:text-stone-700 transition-colors w-fit">
                           Reply
                         </button>
                       </div>
@@ -957,15 +957,15 @@ Castellano's years of study in Florence are evident in her understanding of Rena
                 </div>
 
                 {/* Write Review Button */}
-                <div className="text-center pt-6 border-t border-stone-200">
-                  <button className="px-8 py-3 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors">
+                <div className="text-center pt-4 sm:pt-6 border-t border-stone-200">
+                  <button className="w-full sm:w-auto px-6 sm:px-8 py-3 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors text-sm sm:text-base">
                     Write a Review
                   </button>
                 </div>
               </motion.div>
             )}
 
-            {/* Shipping Tab */}
+            {/* Shipping Tab - Made responsive */}
             {activeTab === "shipping" && (
               <motion.div
                 key="shipping"
@@ -973,29 +973,29 @@ Castellano's years of study in Florence are evident in her understanding of Rena
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -20 }}
                 transition={{ duration: 0.3 }}
-                className="space-y-8"
+                className="space-y-6 sm:space-y-8"
               >
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                  {/* Shipping Options */}
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
+                  {/* Shipping Options - Made responsive */}
                   <div>
-                    <h3 className="font-serif text-2xl text-stone-800 mb-6">
+                    <h3 className="font-serif text-xl sm:text-2xl text-stone-800 mb-4 sm:mb-6">
                       Shipping Options
                     </h3>
-                    <div className="space-y-4">
+                    <div className="space-y-3 sm:space-y-4">
                       {Object.entries(product.shipping).map(([key, option]) => (
                         <div
                           key={key}
-                          className="flex items-center justify-between p-4 border border-stone-200 rounded-lg"
+                          className="flex flex-col sm:flex-row sm:items-center sm:justify-between p-3 sm:p-4 border border-stone-200 rounded-lg space-y-2 sm:space-y-0"
                         >
                           <div>
-                            <h4 className="font-medium text-stone-800 capitalize">
+                            <h4 className="font-medium text-stone-800 capitalize text-sm sm:text-base">
                               {key.replace("_", " ")} Shipping
                             </h4>
-                            <p className="text-sm text-stone-600">
+                            <p className="text-xs sm:text-sm text-stone-600">
                               {option.time}
                             </p>
                           </div>
-                          <span className="font-medium text-stone-800">
+                          <span className="font-medium text-stone-800 text-sm sm:text-base">
                             {option.price === 0 ? "FREE" : `${option.price}`}
                           </span>
                         </div>
@@ -1003,21 +1003,21 @@ Castellano's years of study in Florence are evident in her understanding of Rena
                     </div>
                   </div>
 
-                  {/* Shipping Info */}
+                  {/* Shipping Info - Made responsive */}
                   <div>
-                    <h3 className="font-serif text-2xl text-stone-800 mb-6">
+                    <h3 className="font-serif text-xl sm:text-2xl text-stone-800 mb-4 sm:mb-6">
                       Shipping Information
                     </h3>
-                    <div className="space-y-6">
-                      <div className="flex items-start space-x-4">
-                        <div className="p-3 bg-blue-100 rounded-lg">
-                          <Truck className="w-6 h-6 text-blue-600" />
+                    <div className="space-y-4 sm:space-y-6">
+                      <div className="flex items-start space-x-3 sm:space-x-4">
+                        <div className="p-2 sm:p-3 bg-blue-100 rounded-lg flex-shrink-0">
+                          <Truck className="w-5 h-5 sm:w-6 sm:h-6 text-blue-600" />
                         </div>
                         <div>
-                          <h4 className="font-medium text-stone-800 mb-2">
+                          <h4 className="font-medium text-stone-800 mb-2 text-sm sm:text-base">
                             Professional Packaging
                           </h4>
-                          <p className="text-sm text-stone-600 leading-relaxed">
+                          <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
                             All artworks are professionally packaged with
                             archival materials and protective wrapping to ensure
                             safe delivery.
@@ -1025,15 +1025,15 @@ Castellano's years of study in Florence are evident in her understanding of Rena
                         </div>
                       </div>
 
-                      <div className="flex items-start space-x-4">
-                        <div className="p-3 bg-green-100 rounded-lg">
-                          <Shield className="w-6 h-6 text-green-600" />
+                      <div className="flex items-start space-x-3 sm:space-x-4">
+                        <div className="p-2 sm:p-3 bg-green-100 rounded-lg flex-shrink-0">
+                          <Shield className="w-5 h-5 sm:w-6 sm:h-6 text-green-600" />
                         </div>
                         <div>
-                          <h4 className="font-medium text-stone-800 mb-2">
+                          <h4 className="font-medium text-stone-800 mb-2 text-sm sm:text-base">
                             Fully Insured
                           </h4>
-                          <p className="text-sm text-stone-600 leading-relaxed">
+                          <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
                             All shipments are fully insured for the purchase
                             price and require signature confirmation upon
                             delivery.
@@ -1041,15 +1041,15 @@ Castellano's years of study in Florence are evident in her understanding of Rena
                         </div>
                       </div>
 
-                      <div className="flex items-start space-x-4">
-                        <div className="p-3 bg-amber-100 rounded-lg">
-                          <Clock className="w-6 h-6 text-amber-600" />
+                      <div className="flex items-start space-x-3 sm:space-x-4">
+                        <div className="p-2 sm:p-3 bg-amber-100 rounded-lg flex-shrink-0">
+                          <Clock className="w-5 h-5 sm:w-6 sm:h-6 text-amber-600" />
                         </div>
                         <div>
-                          <h4 className="font-medium text-stone-800 mb-2">
+                          <h4 className="font-medium text-stone-800 mb-2 text-sm sm:text-base">
                             Processing Time
                           </h4>
-                          <p className="text-sm text-stone-600 leading-relaxed">
+                          <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
                             Orders are processed within 1-2 business days.
                             You'll receive a tracking number once your order
                             ships.
@@ -1060,27 +1060,27 @@ Castellano's years of study in Florence are evident in her understanding of Rena
                   </div>
                 </div>
 
-                {/* Return Policy */}
-                <div className="bg-stone-50 rounded-lg p-8">
-                  <h3 className="font-serif text-2xl text-stone-800 mb-6">
+                {/* Return Policy - Made responsive */}
+                <div className="bg-stone-50 rounded-lg p-4 sm:p-8">
+                  <h3 className="font-serif text-xl sm:text-2xl text-stone-800 mb-4 sm:mb-6">
                     Return Policy
                   </h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                     <div>
-                      <h4 className="font-medium text-stone-800 mb-3">
+                      <h4 className="font-medium text-stone-800 mb-3 text-sm sm:text-base">
                         30-Day Returns
                       </h4>
-                      <p className="text-sm text-stone-600 leading-relaxed">
+                      <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
                         We offer a 30-day return policy for all original
                         artworks. Items must be returned in original condition
                         with certificate of authenticity.
                       </p>
                     </div>
                     <div>
-                      <h4 className="font-medium text-stone-800 mb-3">
+                      <h4 className="font-medium text-stone-800 mb-3 text-sm sm:text-base">
                         Return Process
                       </h4>
-                      <p className="text-sm text-stone-600 leading-relaxed">
+                      <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
                         Contact our customer service team to initiate a return.
                         We'll provide a prepaid return label for your
                         convenience.
@@ -1093,24 +1093,24 @@ Castellano's years of study in Florence are evident in her understanding of Rena
           </AnimatePresence>
         </motion.div>
 
-        {/* Related Products */}
+        {/* Related Products - Made responsive */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.8 }}
-          className="mt-24"
+          className="mt-16 sm:mt-24"
         >
-          <h2 className="font-serif text-3xl text-stone-800 mb-8 text-center">
+          <h2 className="font-serif text-2xl sm:text-3xl text-stone-800 mb-6 sm:mb-8 text-center">
             You May Also Like
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
             {product.related_products.map((item) => (
               <Link
                 key={item.id}
                 to={`/product/${item.id}`}
                 className="group bg-white rounded-lg overflow-hidden shadow-sm border border-stone-100 hover:shadow-md transition-all duration-500"
               >
-                <div className="relative h-64 overflow-hidden">
+                <div className="relative h-48 sm:h-64 overflow-hidden">
                   <img
                     src={item.image}
                     alt={item.title}
@@ -1118,13 +1118,13 @@ Castellano's years of study in Florence are evident in her understanding of Rena
                   />
                   <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-opacity duration-300" />
                 </div>
-                <div className="p-6">
-                  <h3 className="font-serif text-lg text-stone-800 mb-2 group-hover:text-amber-700 transition-colors">
+                <div className="p-4 sm:p-6">
+                  <h3 className="font-serif text-base sm:text-lg text-stone-800 mb-2 group-hover:text-amber-700 transition-colors">
                     {item.title}
                   </h3>
-                  <p className="text-stone-600 mb-3">{item.artist}</p>
+                  <p className="text-sm sm:text-base text-stone-600 mb-3">{item.artist}</p>
                   <div className="flex items-center justify-between">
-                    <span className="text-xl font-medium text-stone-800">
+                    <span className="text-lg sm:text-xl font-medium text-stone-800">
                       ${item.price.toLocaleString()}
                     </span>
                     <span className="px-2 py-1 bg-stone-100 text-stone-700 text-xs rounded-full">
@@ -1138,7 +1138,7 @@ Castellano's years of study in Florence are evident in her understanding of Rena
         </motion.div>
       </div>
 
-      {/* Image Modal */}
+      {/* Image Modal - Made responsive */}
       <AnimatePresence>
         {showImageModal && (
           <motion.div
@@ -1152,26 +1152,26 @@ Castellano's years of study in Florence are evident in her understanding of Rena
               initial={{ scale: 0.8 }}
               animate={{ scale: 1 }}
               exit={{ scale: 0.8 }}
-              className="relative max-w-6xl max-h-full"
+              className="relative max-w-6xl max-h-full w-full"
               onClick={(e) => e.stopPropagation()}
             >
               <img
                 src={product.images[selectedImage]}
                 alt={product.title}
-                className="max-w-full max-h-full object-contain"
+                className="max-w-full max-h-full object-contain w-full"
               />
               <button
                 onClick={() => setShowImageModal(false)}
-                className="absolute top-4 right-4 p-2 bg-white/20 backdrop-blur-sm rounded-full text-white hover:bg-white/30 transition-colors"
+                className="absolute top-2 right-2 sm:top-4 sm:right-4 p-2 bg-white/20 backdrop-blur-sm rounded-full text-white hover:bg-white/30 transition-colors"
               >
-                <X className="w-6 h-6" />
+                <X className="w-5 h-5 sm:w-6 sm:h-6" />
               </button>
             </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Share Modal */}
+      {/* Share Modal - Made responsive */}
       <AnimatePresence>
         {showShareModal && (
           <motion.div
@@ -1185,59 +1185,59 @@ Castellano's years of study in Florence are evident in her understanding of Rena
               initial={{ scale: 0.9, y: 20 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.9, y: 20 }}
-              className="bg-white rounded-lg p-6 max-w-md w-full"
+              className="bg-white rounded-lg p-4 sm:p-6 max-w-md w-full"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex items-center justify-between mb-6">
-                <h3 className="font-serif text-xl text-stone-800">
+              <div className="flex items-center justify-between mb-4 sm:mb-6">
+                <h3 className="font-serif text-lg sm:text-xl text-stone-800">
                   Share This Artwork
                 </h3>
                 <button
                   onClick={() => setShowShareModal(false)}
                   className="p-2 hover:bg-stone-100 rounded-lg transition-colors"
                 >
-                  <X className="w-5 h-5" />
+                  <X className="w-4 h-4 sm:w-5 sm:h-5" />
                 </button>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-2 gap-3 sm:gap-4">
                 <button
                   onClick={() => shareProduct("facebook")}
-                  className="flex items-center space-x-3 p-4 border border-stone-200 rounded-lg hover:bg-stone-50 transition-colors"
+                  className="flex items-center space-x-2 sm:space-x-3 p-3 sm:p-4 border border-stone-200 rounded-lg hover:bg-stone-50 transition-colors"
                 >
-                  <div className="w-8 h-8 bg-blue-600 rounded-full"></div>
-                  <span className="font-medium">Facebook</span>
+                  <div className="w-6 h-6 sm:w-8 sm:h-8 bg-blue-600 rounded-full flex-shrink-0"></div>
+                  <span className="font-medium text-sm sm:text-base">Facebook</span>
                 </button>
 
                 <button
                   onClick={() => shareProduct("twitter")}
-                  className="flex items-center space-x-3 p-4 border border-stone-200 rounded-lg hover:bg-stone-50 transition-colors"
+                  className="flex items-center space-x-2 sm:space-x-3 p-3 sm:p-4 border border-stone-200 rounded-lg hover:bg-stone-50 transition-colors"
                 >
-                  <div className="w-8 h-8 bg-sky-500 rounded-full"></div>
-                  <span className="font-medium">Twitter</span>
+                  <div className="w-6 h-6 sm:w-8 sm:h-8 bg-sky-500 rounded-full flex-shrink-0"></div>
+                  <span className="font-medium text-sm sm:text-base">Twitter</span>
                 </button>
 
                 <button
                   onClick={() => shareProduct("pinterest")}
-                  className="flex items-center space-x-3 p-4 border border-stone-200 rounded-lg hover:bg-stone-50 transition-colors"
+                  className="flex items-center space-x-2 sm:space-x-3 p-3 sm:p-4 border border-stone-200 rounded-lg hover:bg-stone-50 transition-colors"
                 >
-                  <div className="w-8 h-8 bg-red-600 rounded-full"></div>
-                  <span className="font-medium">Pinterest</span>
+                  <div className="w-6 h-6 sm:w-8 sm:h-8 bg-red-600 rounded-full flex-shrink-0"></div>
+                  <span className="font-medium text-sm sm:text-base">Pinterest</span>
                 </button>
 
                 <button
                   onClick={() => shareProduct("email")}
-                  className="flex items-center space-x-3 p-4 border border-stone-200 rounded-lg hover:bg-stone-50 transition-colors"
+                  className="flex items-center space-x-2 sm:space-x-3 p-3 sm:p-4 border border-stone-200 rounded-lg hover:bg-stone-50 transition-colors"
                 >
-                  <div className="w-8 h-8 bg-stone-600 rounded-full"></div>
-                  <span className="font-medium">Email</span>
+                  <div className="w-6 h-6 sm:w-8 sm:h-8 bg-stone-600 rounded-full flex-shrink-0"></div>
+                  <span className="font-medium text-sm sm:text-base">Email</span>
                 </button>
               </div>
 
-              <div className="mt-6 pt-6 border-t border-stone-200">
+              <div className="mt-4 sm:mt-6 pt-4 sm:pt-6 border-t border-stone-200">
                 <button
                   onClick={() => shareProduct("copy")}
-                  className="w-full flex items-center justify-center space-x-2 p-3 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors"
+                  className="w-full flex items-center justify-center space-x-2 p-3 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors text-sm sm:text-base"
                 >
                   <Download className="w-4 h-4" />
                   <span>Copy Link</span>
@@ -1248,7 +1248,7 @@ Castellano's years of study in Florence are evident in her understanding of Rena
         )}
       </AnimatePresence>
 
-      {/* Size Guide Modal */}
+      {/* Size Guide Modal - Made responsive */}
       <AnimatePresence>
         {showSizeGuide && (
           <motion.div
@@ -1262,34 +1262,34 @@ Castellano's years of study in Florence are evident in her understanding of Rena
               initial={{ scale: 0.9, y: 20 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.9, y: 20 }}
-              className="bg-white rounded-lg p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+              className="bg-white rounded-lg p-4 sm:p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex items-center justify-between mb-6">
-                <h3 className="font-serif text-xl text-stone-800">
+              <div className="flex items-center justify-between mb-4 sm:mb-6">
+                <h3 className="font-serif text-lg sm:text-xl text-stone-800">
                   Size Guide
                 </h3>
                 <button
                   onClick={() => setShowSizeGuide(false)}
                   className="p-2 hover:bg-stone-100 rounded-lg transition-colors"
                 >
-                  <X className="w-5 h-5" />
+                  <X className="w-4 h-4 sm:w-5 sm:h-5" />
                 </button>
               </div>
 
-              <div className="space-y-6">
+              <div className="space-y-4 sm:space-y-6">
                 <div className="text-center">
-                  <h4 className="font-medium text-stone-800 mb-4">
+                  <h4 className="font-medium text-stone-800 mb-4 text-sm sm:text-base">
                     Artwork Dimensions
                   </h4>
-                  <div className="bg-stone-50 rounded-lg p-8">
-                    <div className="border-2 border-dashed border-stone-300 rounded-lg p-8 relative">
+                  <div className="bg-stone-50 rounded-lg p-4 sm:p-8">
+                    <div className="border-2 border-dashed border-stone-300 rounded-lg p-4 sm:p-8 relative">
                       <div className="text-center">
-                        <p className="text-2xl font-serif text-stone-800 mb-2">
+                        <p className="text-xl sm:text-2xl font-serif text-stone-800 mb-2">
                           {product.dimensions.width}" ×{" "}
                           {product.dimensions.height}"
                         </p>
-                        <p className="text-stone-600">
+                        <p className="text-sm sm:text-base text-stone-600">
                           ({(product.dimensions.width * 2.54).toFixed(1)}cm ×{" "}
                           {(product.dimensions.height * 2.54).toFixed(1)}cm)
                         </p>
@@ -1298,12 +1298,12 @@ Castellano's years of study in Florence are evident in her understanding of Rena
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                   <div>
-                    <h4 className="font-medium text-stone-800 mb-3">
+                    <h4 className="font-medium text-stone-800 mb-3 text-sm sm:text-base">
                       Recommended Viewing Distance
                     </h4>
-                    <p className="text-sm text-stone-600">
+                    <p className="text-xs sm:text-sm text-stone-600">
                       For optimal viewing, stand 6-8 feet away from this
                       artwork. This distance allows you to appreciate both the
                       overall composition and the fine details of the brushwork.
@@ -1311,10 +1311,10 @@ Castellano's years of study in Florence are evident in her understanding of Rena
                   </div>
 
                   <div>
-                    <h4 className="font-medium text-stone-800 mb-3">
+                    <h4 className="font-medium text-stone-800 mb-3 text-sm sm:text-base">
                       Wall Space Requirements
                     </h4>
-                    <p className="text-sm text-stone-600">
+                    <p className="text-xs sm:text-sm text-stone-600">
                       Allow at least 6 inches of wall space on all sides for
                       proper visual breathing room. Consider the height of
                       furniture when planning placement.
