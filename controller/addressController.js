@@ -20,6 +20,7 @@ exports.addAddress = async (req, res) => {
     const address = new Address({
       ...req.body,
       user: req.user.id,
+      email: req.user.email,
     });
 
     const saved = await address.save();
@@ -35,6 +36,7 @@ exports.updateAddress = async (req, res) => {
     const address = await Address.findOne({
       _id: req.params.id,
       user: req.user._id,
+      email: req.user.email,
     });
     if (!address) return res.status(404).json({ message: "Address not found" });
 
@@ -55,6 +57,7 @@ exports.deleteAddress = async (req, res) => {
     const deleted = await Address.findOneAndDelete({
       _id: req.params.id,
       user: req.user._id,
+      email: req.user.email,
     });
     if (!deleted) return res.status(404).json({ message: "Address not found" });
 

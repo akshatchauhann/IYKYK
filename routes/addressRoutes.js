@@ -4,6 +4,7 @@ const {
   addAddress,
   updateAddress,
   deleteAddress,
+  getAddressesByUserId,
 } = require("../controller/addressController");
 const authMiddleware = require("../middleware/authMiddleware");
 

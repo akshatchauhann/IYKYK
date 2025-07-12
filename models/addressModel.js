@@ -8,6 +8,10 @@ const addressSchema = new mongoose.Schema(
       ref: "User",
       required: true,
     },
+    email: {
+      type: String,
+      required: false, // optional unless you want to enforce it
+    },
     full_name: { type: String },
     type: { type: String },
     street: { type: String, required: true },
