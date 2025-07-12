@@ -78,21 +78,19 @@ const Shop = () => {
   };
 
   // Add to cart handler using common cart service
-  const handleAddToCart = async (artwork) => {
-    setLoadingItems((prev) => new Set(prev).add(artwork.id));
+  const handleAddToCart = async (product) => {
+    setLoadingItems((prev) => new Set(prev).add(product._id));
 
     try {
-      await addSingleToCart(artwork.id, 1, {
-        title: artwork.title,
-        artist: artwork.artist,
-        price: artwork.price,
-        image: artwork.image,
-        medium: artwork.medium,
-        dimensions: artwork.dimensions,
+      await addSingleToCart(product._id, 1, {
+        name: product.name,
+        artist: product.artist,
+        price: product.price,
+        image: product.images[0],
       });
 
       showNotification(
-        `${artwork.title} added to cart successfully!`,
+        `${product.name} added to cart successfully!`,
         "success"
       );
     } catch (error) {
@@ -104,7 +102,7 @@ const Shop = () => {
     } finally {
       setLoadingItems((prev) => {
         const newSet = new Set(prev);
-        newSet.delete(artwork.id);
+        newSet.delete(product._id);
         return newSet;
       });
     }
@@ -247,7 +245,7 @@ const Shop = () => {
   };
 
   const handleLoadMore = () => {
-    setItemsToShow(prev => prev + 8); // Changed from 6 to 8
+    setItemsToShow((prev) => prev + 8); // Changed from 6 to 8
   };
 
   useEffect(() => {
@@ -638,7 +636,10 @@ const Shop = () => {
                       {artwork.discount && artwork.discount > 0 ? (
                         <div className="flex items-center space-x-2">
                           <span className="text-base font-semibold text-stone-800">
-                            ${(artwork.price * (1 - artwork.discount / 100)).toFixed(0).toLocaleString()}
+                            $
+                            {(artwork.price * (1 - artwork.discount / 100))
+                              .toFixed(0)
+                              .toLocaleString()}
                           </span>
                           <span className="text-sm text-stone-500 line-through">
                             ${artwork.price.toLocaleString()}
@@ -657,7 +658,9 @@ const Shop = () => {
                     {/* Description - Reduced lines */}
                     <div className="mb-2">
                       <p className="text-xs text-stone-600 line-clamp-2 leading-relaxed">
-                        {artwork.description || artwork.medium || "Beautiful artwork perfect for any collection."}
+                        {artwork.description ||
+                          artwork.medium ||
+                          "Beautiful artwork perfect for any collection."}
                       </p>
                     </div>
                   </div>

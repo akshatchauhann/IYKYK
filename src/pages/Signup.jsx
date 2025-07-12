@@ -39,14 +39,17 @@ const Signup = () => {
     setError("");
 
     try {
-      const res = await fetch("http://localhost:5005/users/register/send-otp", {
-        method: "POST",
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ email }),
-      });
+      const res = await fetch(
+        "https://kalaswati.onrender.com/users/register/send-otp",
+        {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ email }),
+        }
+      );
 
       const data = await res.json();
       if (!res.ok) throw new Error(data.message);
@@ -62,14 +65,17 @@ const Signup = () => {
     setError("");
 
     try {
-      const res = await fetch("http://localhost:5005/users/register/verify", {
-        method: "POST",
-        credentials: "include", // 👈 sends the cookie
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ email, otp, name, password }),
-      });
+      const res = await fetch(
+        "https://kalaswati.onrender.com/users/register/verify",
+        {
+          method: "POST",
+          credentials: "include", // 👈 sends the cookie
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ email, otp, name, password }),
+        }
+      );
 
       const data = await res.json();
       if (!res.ok) throw new Error(data.message);

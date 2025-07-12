@@ -1,5 +1,6 @@
 /* eslint-disable no-unused-vars */
 import React, { useState, useEffect, useRef } from "react";
+import io from "socket.io-client";
 import {
   Tabs,
   TabsList,
@@ -33,7 +34,7 @@ const BASE_URL = "http://localhost:5005";
 // Enhanced TabsList Component with Perfect Responsiveness
 const ResponsiveTabsList = ({ children, className = "" }) => {
   const [showMobileMenu, setShowMobileMenu] = useState(false);
-  
+
   return (
     <div className="w-full mb-6 sm:mb-8">
       {/* Mobile Dropdown Menu (xs to sm) */}
@@ -50,14 +51,14 @@ const ResponsiveTabsList = ({ children, className = "" }) => {
               <Menu className="w-4 h-4" />
             )}
           </button>
-          
+
           {showMobileMenu && (
             <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-stone-200 rounded-xl shadow-lg z-50 py-2">
               <div className="grid grid-cols-1 gap-1">
-                {React.Children.map(children, child => 
-                  React.cloneElement(child, { 
-                    ...child.props, 
-                    setShowMobileMenu 
+                {React.Children.map(children, (child) =>
+                  React.cloneElement(child, {
+                    ...child.props,
+                    setShowMobileMenu,
                   })
                 )}
               </div>
@@ -79,9 +80,15 @@ const ResponsiveTabsList = ({ children, className = "" }) => {
 };
 
 // Enhanced TabsTrigger Component
-const ResponsiveTabsTrigger = ({ value, children, activeTab, setActiveTab, setShowMobileMenu }) => {
+const ResponsiveTabsTrigger = ({
+  value,
+  children,
+  activeTab,
+  setActiveTab,
+  setShowMobileMenu,
+}) => {
   const isActive = activeTab === value;
-  
+
   return (
     <>
       {/* Mobile Version - Full width dropdown items */}
@@ -95,9 +102,10 @@ const ResponsiveTabsTrigger = ({ value, children, activeTab, setActiveTab, setSh
         }}
         className={`
           sm:hidden w-full flex items-center px-4 py-3 text-left rounded-lg transition-all duration-200 mx-2
-          ${isActive 
-            ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-md' 
-            : 'text-stone-700 hover:bg-stone-50'
+          ${
+            isActive
+              ? "bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-md"
+              : "text-stone-700 hover:bg-stone-50"
           }
         `}
       >
@@ -112,9 +120,10 @@ const ResponsiveTabsTrigger = ({ value, children, activeTab, setActiveTab, setSh
           text-xs sm:text-sm lg:text-base whitespace-nowrap
           flex-1 sm:flex-initial min-w-0
           
-          ${isActive 
-            ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg transform scale-105 border-2 border-amber-400' 
-            : 'bg-stone-50 text-stone-700 hover:bg-stone-100 hover:text-stone-900 border-2 border-transparent hover:border-stone-200'
+          ${
+            isActive
+              ? "bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg transform scale-105 border-2 border-amber-400"
+              : "bg-stone-50 text-stone-700 hover:bg-stone-100 hover:text-stone-900 border-2 border-transparent hover:border-stone-200"
           }
         `}
       >
@@ -138,6 +147,7 @@ const AdminDashboard = () => {
   const [selectedCustomer, setSelectedCustomer] = useState(null);
   const [loadingProfile, setLoadingProfile] = useState(false);
   const [activeTab, setActiveTab] = useState("addProduct");
+  const socketRef = useRef(null);
 
   const fileInputRef = useRef();
 
@@ -151,8 +161,12 @@ const AdminDashboard = () => {
           fetch(`${BASE_URL}/users/getAll`, {
             method: "GET",
             credentials: "include",
-          }).then((res) => res.json()),
-          // fetch(`${BASE_URL}/analytics`).then((res) => res.json()),
+          })
+            .then((res) => res.json())
+            .then((data) => {
+              console.log("✅ Customers fetched from /users/getAll:", data);
+              return data;
+            }),
         ]);
 
         // setOrders(ordersRes);
@@ -167,6 +181,74 @@ const AdminDashboard = () => {
 
     fetchData();
   }, []);
+
+// Connect to admin socket and listen for notifications
+  useEffect(() => {
+    // Get token from localStorage instead of cookies
+    let token = localStorage.getItem("accessToken");
+    if (!token) {
+      console.log("No token found in localStorage for admin socket connection");
+      return;
+    }
+    console.log("AdminDashboard socket token from localStorage:", token);
+
+    const socket = io("http://localhost:5005/admin", {
+      auth: { token },
+      withCredentials: true,
+    });
+
+    socketRef.current = socket;
+
+    socket.on("connect", () => {
+      console.log("✅ Admin socket connected:", socket.id);
+    });
+
+    socket.on("admin-notification", (data) => {
+      console.log("🔔 Received admin-notification:", data);
+
+      const now = new Date();
+      const time = now.toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+      const date = now.toLocaleDateString();
+
+      const newNotif = {
+        id: Date.now(),
+        title:
+          data.type === "order"
+            ? "New Order Placed"
+            : data.type === "user"
+            ? "New User Registered"
+            : data.type === "stock"
+            ? "Low Stock Alert"
+            : data.type === "payment"
+            ? "Payment Completed"
+            : "Notification",
+        message: data.message,
+        type: data.type,
+        time,
+        date,
+        user: data.user || "Unknown",
+        orderId: data.orderId || "-",
+        address: data.address || "-",
+        productName: data.productName || undefined,
+        stock: data.stock || undefined,
+        userName: data.userName || "N/A",
+        userEmail: data.userEmail || "N/A",
+      };
+
+      setNotifications((prev) => [newNotif, ...prev]);
+    });
+
+    socket.on("connect_error", (err) => {
+      console.error("Admin socket connection error:", err.message);
+    });
+
+    return () => socket.disconnect();
+  }, []);
+
+
 
   const handleImageChange = (e) => {
     const files = Array.from(e.target.files);
@@ -360,7 +442,7 @@ const AdminDashboard = () => {
 
           <div className="bg-gradient-to-br from-white to-purple-50/50 rounded-xl sm:rounded-2xl p-3 sm:p-4 lg:p-6 shadow-lg border border-purple-100/50 xs:col-span-2 lg:col-span-1">
             <div className="flex items-center justify-between">
-              <div className="min-w-0 flex-1">  
+              <div className="min-w-0 flex-1">
                 <p className="text-stone-600 text-xs sm:text-sm font-medium truncate">
                   Top Artist
                 </p>
@@ -377,45 +459,79 @@ const AdminDashboard = () => {
 
         {/* Enhanced Responsive Tab Navigation */}
         <ResponsiveTabsList>
-          <ResponsiveTabsTrigger value="addProduct" activeTab={activeTab} setActiveTab={setActiveTab}>
+          <ResponsiveTabsTrigger
+            value="addProduct"
+            activeTab={activeTab}
+            setActiveTab={setActiveTab}
+          >
             <Plus className="w-3 h-3 sm:w-4 sm:h-4 mr-2 flex-shrink-0" />
             {/* Full label on mobile, adaptive on desktop */}
             <span className="sm:hidden">Add Artwork</span>
-            <span className="hidden sm:inline lg:hidden xl:inline">Add Artwork</span>
+            <span className="hidden sm:inline lg:hidden xl:inline">
+              Add Artwork
+            </span>
             <span className="hidden lg:inline xl:hidden">Add</span>
           </ResponsiveTabsTrigger>
-          
-          <ResponsiveTabsTrigger value="orders" activeTab={activeTab} setActiveTab={setActiveTab}>
+
+          <ResponsiveTabsTrigger
+            value="orders"
+            activeTab={activeTab}
+            setActiveTab={setActiveTab}
+          >
             <ClipboardList className="w-3 h-3 sm:w-4 sm:h-4 mr-2 flex-shrink-0" />
             <span className="sm:hidden">Orders</span>
             <span className="hidden sm:inline">Orders</span>
           </ResponsiveTabsTrigger>
-          
-          <ResponsiveTabsTrigger value="notifications" activeTab={activeTab} setActiveTab={setActiveTab}>
+
+          <ResponsiveTabsTrigger
+            value="notifications"
+            activeTab={activeTab}
+            setActiveTab={setActiveTab}
+          >
             <Bell className="w-3 h-3 sm:w-4 sm:h-4 mr-2 flex-shrink-0" />
             <span className="sm:hidden">Notifications</span>
-            <span className="hidden sm:inline lg:hidden xl:inline">Notifications</span>
+            <span className="hidden sm:inline lg:hidden xl:inline">
+              Notifications
+            </span>
             <span className="hidden lg:inline xl:hidden">Notif</span>
           </ResponsiveTabsTrigger>
-          
-          <ResponsiveTabsTrigger value="customers" activeTab={activeTab} setActiveTab={setActiveTab}>
+
+          <ResponsiveTabsTrigger
+            value="customers"
+            activeTab={activeTab}
+            setActiveTab={setActiveTab}
+          >
             <Users className="w-3 h-3 sm:w-4 sm:h-4 mr-2 flex-shrink-0" />
             <span className="sm:hidden">Customers</span>
-            <span className="hidden sm:inline lg:hidden xl:inline">Customers</span>
+            <span className="hidden sm:inline lg:hidden xl:inline">
+              Customers
+            </span>
             <span className="hidden lg:inline xl:hidden">Users</span>
           </ResponsiveTabsTrigger>
-          
-          <ResponsiveTabsTrigger value="analytics" activeTab={activeTab} setActiveTab={setActiveTab}>
+
+          <ResponsiveTabsTrigger
+            value="analytics"
+            activeTab={activeTab}
+            setActiveTab={setActiveTab}
+          >
             <BarChart className="w-3 h-3 sm:w-4 sm:h-4 mr-2 flex-shrink-0" />
             <span className="sm:hidden">Analytics</span>
-            <span className="hidden sm:inline lg:hidden xl:inline">Analytics</span>
+            <span className="hidden sm:inline lg:hidden xl:inline">
+              Analytics
+            </span>
             <span className="hidden lg:inline xl:hidden">Stats</span>
           </ResponsiveTabsTrigger>
-          
-          <ResponsiveTabsTrigger value="settings" activeTab={activeTab} setActiveTab={setActiveTab}>
+
+          <ResponsiveTabsTrigger
+            value="settings"
+            activeTab={activeTab}
+            setActiveTab={setActiveTab}
+          >
             <Settings className="w-3 h-3 sm:w-4 sm:h-4 mr-2 flex-shrink-0" />
             <span className="sm:hidden">Settings</span>
-            <span className="hidden sm:inline lg:hidden xl:inline">Settings</span>
+            <span className="hidden sm:inline lg:hidden xl:inline">
+              Settings
+            </span>
             <span className="hidden lg:inline xl:hidden">Set</span>
           </ResponsiveTabsTrigger>
         </ResponsiveTabsList>
@@ -689,21 +805,31 @@ const AdminDashboard = () => {
                       </h4>
                       <div className="space-y-2 text-sm sm:text-base">
                         <p className="flex flex-col xs:flex-row xs:justify-between">
-                          <strong className="text-stone-700">Name:</strong> 
-                          <span className="text-stone-600">{selectedCustomer.user.name}</span>
+                          <strong className="text-stone-700">Name:</strong>
+                          <span className="text-stone-600">
+                            {selectedCustomer.user.name}
+                          </span>
                         </p>
                         <p className="flex flex-col xs:flex-row xs:justify-between">
-                          <strong className="text-stone-700">Email:</strong> 
-                          <span className="text-stone-600 break-all">{selectedCustomer.user.email}</span>
+                          <strong className="text-stone-700">Email:</strong>
+                          <span className="text-stone-600 break-all">
+                            {selectedCustomer.user.email}
+                          </span>
                         </p>
                         <p className="flex flex-col xs:flex-row xs:justify-between">
-                          <strong className="text-stone-700">Phone:</strong> 
-                          <span className="text-stone-600">{selectedCustomer.user.phone}</span>
+                          <strong className="text-stone-700">Phone:</strong>
+                          <span className="text-stone-600">
+                            {selectedCustomer.user.phone}
+                          </span>
                         </p>
                         <p className="flex flex-col xs:flex-row xs:justify-between">
-                          <strong className="text-stone-700">Registered:</strong> 
+                          <strong className="text-stone-700">
+                            Registered:
+                          </strong>
                           <span className="text-stone-600 text-xs sm:text-sm">
-                            {new Date(selectedCustomer.user.createdAt).toLocaleDateString()}
+                            {new Date(
+                              selectedCustomer.user.createdAt
+                            ).toLocaleDateString()}
                           </span>
                         </p>
                       </div>
@@ -717,12 +843,13 @@ const AdminDashboard = () => {
                       {selectedCustomer.addresses.length ? (
                         <div className="space-y-3">
                           {selectedCustomer.addresses.map((addr) => (
-                            <div 
-                              key={addr._id} 
+                            <div
+                              key={addr._id}
                               className="bg-stone-50 rounded-lg p-3 border border-stone-200"
                             >
                               <p className="text-xs sm:text-sm text-stone-700 leading-relaxed">
-                                {addr.street}, {addr.city}, {addr.state} - {addr.pincode}
+                                {addr.street}, {addr.city}, {addr.state} -{" "}
+                                {addr.pincode}
                               </p>
                               <p className="text-xs text-stone-500 mt-1">
                                 Phone: {addr.phone}
@@ -746,8 +873,8 @@ const AdminDashboard = () => {
                     {selectedCustomer.orders.length ? (
                       <div className="space-y-3">
                         {selectedCustomer.orders.map((order) => (
-                          <div 
-                            key={order.id} 
+                          <div
+                            key={order.id}
                             className="bg-stone-50 rounded-lg p-3 sm:p-4 border border-stone-200"
                           >
                             <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start space-y-1 sm:space-y-0">
@@ -756,7 +883,9 @@ const AdminDashboard = () => {
                                   Order #{order.id}
                                 </p>
                                 <p className="text-xs sm:text-sm text-stone-600">
-                                  Amount: ₹{order.total} • Status: {order.status} • Payment: {order.paymentStatus}
+                                  Amount: ₹{order.total} • Status:{" "}
+                                  {order.status} • Payment:{" "}
+                                  {order.paymentStatus}
                                 </p>
                               </div>
                               <span className="text-xs text-stone-500 sm:ml-4 flex-shrink-0">
@@ -791,47 +920,75 @@ const AdminDashboard = () => {
                 </p>
               </div>
 
-              {notifications.length ? (
-                <div className="space-y-3 sm:space-y-4">
-                  {notifications.map((notif) => (
-                    <div
-                      key={notif._id}
-                      className="bg-gradient-to-r from-white to-amber-50/10 rounded-xl p-3 sm:p-4 lg:p-6 border border-amber-200/50 hover:shadow-md transition-all duration-300"
-                    >
-                      <div className="flex items-start space-x-3 sm:space-x-4">
-                        <div className="bg-amber-100 rounded-full w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center flex-shrink-0">
-                          <Bell className="w-4 h-4 sm:w-5 sm:h-5 text-amber-600" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <h3 className="font-semibold text-stone-800 text-sm sm:text-base mb-1">
-                            {notif.title}
-                          </h3>
-                          <p className="text-stone-600 text-xs sm:text-sm leading-relaxed">
-                            {notif.message}
-                          </p>
-                          <p className="text-xs text-stone-500 mt-2">
-                            {new Date(notif.createdAt).toLocaleDateString()}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="text-center py-8 sm:py-12">
-                  <div className="bg-stone-100 rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mx-auto mb-3 sm:mb-4">
-                    <Bell className="w-6 h-6 sm:w-8 sm:h-8 text-stone-400" />
-                  </div>
-                  <p className="text-stone-600 text-sm sm:text-base">
-                    No notifications yet
-                  </p>
-                </div>
-              )}
+                {notifications.length ? (
+                               <div className="space-y-3 sm:space-y-4">
+                                 {notifications.map((notif) => (
+                                   <div
+                                     key={notif.id}
+                                     className="flex items-start space-x-3 sm:space-x-4"
+                                   >
+                                     <div className="bg-amber-100 rounded-full p-1.5 sm:p-2 flex-shrink-0">
+                                       <Bell className="w-4 h-4 sm:w-5 sm:h-5 text-amber-600" />
+                                     </div>
+                                     <div className="flex-1 min-w-0">
+                                       <h3 className="font-semibold text-stone-800 text-sm sm:text-base">
+                                         {notif.type === "order" && `New Order #${notif.orderId}`}
+                                         {notif.type === "user" && `New User: ${notif.userName ?? "N/A"}`}
+                                         {notif.type === "stock" && `Low Stock: ${notif.productName || "N/A"}`}
+                                         {notif.type === "payment" && `Payment Completed for Order #${notif.orderId}`}
+                                         {!["order", "user", "stock", "payment"].includes(notif.type) && "Notification"}
+                                       </h3>
+                              
+                                       {notif.type === "order" && (
+                                         <>
+                                           <p className="text-stone-600 mt-1 text-xs sm:text-sm truncate">
+                                             Customer: {notif.user}
+                                           </p>
+                                           <p className="text-stone-600 text-xs sm:text-sm truncate">
+                                             Delivery Address: {notif.address}
+                                           </p>
+                                         </>
+                                       )}
+                              
+                                       {notif.type === "user" && (
+                                         <p className="text-stone-600 mt-1 text-xs sm:text-sm truncate">
+                                           Email: {notif.userEmail}
+                                         </p>
+                                       )}
+                              
+                                       {notif.type === "stock" && (
+                                         <p className="text-stone-600 mt-1 text-xs sm:text-sm truncate">
+                                           Stock Left: {notif.stock ?? "N/A"}
+                                         </p>
+                                       )}
+                              
+                                       {notif.type === "payment" && (
+                                         <p className="text-stone-600 mt-1 text-xs sm:text-sm truncate">
+                                           Amount: ₹{notif.amount}
+                                         </p>
+                                       )}
+                                     </div>
+                                   </div>
+                                 ))}
+                               </div>
+                               ) : (
+                                 <div className="text-center py-8 sm:py-12">
+                                   <div className="bg-stone-100 rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mx-auto mb-3 sm:mb-4">
+                                     <Bell className="w-6 h-6 sm:w-8 sm:h-8 text-stone-400" />
+                                   </div>
+                                   <p className="text-stone-600 text-sm sm:text-base">
+                                     No new notifications
+                                   </p>
+                                 </div>
+                               )}
+                               
+                          
+
             </CardContent>
           </Card>
         )}
 
-{/* Customers */}
+        {/* Customers */}
         {activeTab === "customers" && (
           <Card>
             <CardContent>
@@ -1027,11 +1184,15 @@ const AdminDashboard = () => {
                   <div className="space-y-2">
                     <div className="flex justify-between text-sm">
                       <span className="text-stone-600">This Month</span>
-                      <span className="font-medium text-stone-800">₹{analytics.monthlyRevenue || 0}</span>
+                      <span className="font-medium text-stone-800">
+                        ₹{analytics.monthlyRevenue || 0}
+                      </span>
                     </div>
                     <div className="flex justify-between text-sm">
                       <span className="text-stone-600">Orders</span>
-                      <span className="font-medium text-stone-800">{analytics.monthlyOrders || 0}</span>
+                      <span className="font-medium text-stone-800">
+                        {analytics.monthlyOrders || 0}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -1043,11 +1204,15 @@ const AdminDashboard = () => {
                   <div className="space-y-2">
                     <div className="flex justify-between text-sm">
                       <span className="text-stone-600">Total Customers</span>
-                      <span className="font-medium text-stone-800">{customers.length}</span>
+                      <span className="font-medium text-stone-800">
+                        {customers.length}
+                      </span>
                     </div>
                     <div className="flex justify-between text-sm">
                       <span className="text-stone-600">New This Month</span>
-                      <span className="font-medium text-stone-800">{analytics.newCustomers || 0}</span>
+                      <span className="font-medium text-stone-800">
+                        {analytics.newCustomers || 0}
+                      </span>
                     </div>
                   </div>
                 </div>

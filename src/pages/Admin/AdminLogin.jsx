@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars */
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { motion } from "framer-motion";
@@ -27,6 +28,11 @@ const AdminLogin = () => {
 
       const data = await res.json();
       if (!res.ok) throw new Error(data.message);
+
+      // Store token in localStorage
+      if (data.token) {
+        localStorage.setItem("accessToken", data.token);
+      }
 
       login(data.token);
 
