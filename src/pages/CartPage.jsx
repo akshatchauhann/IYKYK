@@ -1,6 +1,5 @@
-// CartPage.jsx — Uses global socket service with updated backend routes and auth headers
+// CartPage.jsx — Refactored with useCart hook and removed socketService
 import React, { useState, useEffect } from "react";
-import socketService from "../socket/socketConnection";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ShoppingBag,
@@ -16,6 +15,7 @@ import {
   Gift,
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useCart } from "../components/common/Addtocart"; // Adjust path accordingly
 
 const Cart = () => {
   const [cartItems, setCartItems] = useState([]);
@@ -25,46 +25,40 @@ const Cart = () => {
   const [showPromoInput, setShowPromoInput] = useState(false);
   const [savedItems, setSavedItems] = useState(new Set());
   const [notifications, setNotifications] = useState([]);
-  const BACKEND_URL = "http://localhost:5005";
 
-  const fetchCart = async () => {
-    try {
-      const res = await fetch(`${BACKEND_URL}/cart`, {
-        credentials: "include",
-      });
-      const data = await res.json();
-      setCartItems(data.items || []);
-      setUserId(data.user);
-    } catch (err) {
-      console.error("Error fetching cart:", err);
-    }
-  };
+  const { getCart, updateCartItem, removeFromCart } = useCart();
+
+  useEffect(() => {
+    const loadCart = async () => {
+      try {
+        const data = await getCart();
+        setCartItems(data.items || []);
+        setUserId(data.user);
+      } catch (err) {
+        console.error("Error loading cart:", err.message);
+      }
+    };
+
+    loadCart();
+  }, []);
 
   const updateQuantity = async (productId, quantity) => {
     if (quantity < 1) return;
-    const token = sessionStorage.getItem("token");
-    await fetch(`${BACKEND_URL}/cart/add`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      credentials: "include",
-      body: JSON.stringify({ productId, quantity }),
-    });
-    socketService.emit("cart-action", { type: "update", productId, quantity });
+    try {
+      await updateCartItem(productId, quantity);
+    } catch (err) {
+      showNotification("Failed to update item", "error");
+    }
   };
 
   const removeItem = async (productId) => {
-    const token = sessionStorage.getItem("token");
-    await fetch(`${BACKEND_URL}/cart/remove`, {
-      method: "DELETE",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      credentials: "include",
-      body: JSON.stringify({ productId }),
-    });
-    socketService.emit("cart-action", { type: "remove", productId });
+    try {
+      await removeFromCart(productId);
+      const data = await getCart(); // 👈 Fetch updated cart
+      setCartItems(data.items || []);
+    } catch (err) {
+      showNotification("Failed to remove item", "error");
+    }
   };
 
   const saveForLater = (item) => {
@@ -91,7 +85,6 @@ const Cart = () => {
     showNotification("Promo code removed", "success");
   };
 
-  // Notification system
   const showNotification = (message, type = "success") => {
     const id = Date.now();
     setNotifications((prev) => [...prev, { id, message, type }]);
@@ -99,29 +92,6 @@ const Cart = () => {
       setNotifications((prev) => prev.filter((n) => n.id !== id));
     }, 3000);
   };
-
-  useEffect(() => {
-    fetchCart();
-
-    socketService.on("cartUpdated", (data) => {
-      setCartItems(data.items);
-    });
-
-    return () => {
-      socketService.off("cartUpdated");
-    };
-  }, []);
-
-  useEffect(() => {
-    const token = sessionStorage.getItem("token");
-    if (token) {
-      socketService.connect(token);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (userId) socketService.emit("joinCartRoom", userId);
-  }, [userId]);
 
   const subtotal = cartItems.reduce(
     (sum, i) => sum + i.product.price * i.quantity,
@@ -162,28 +132,24 @@ const Cart = () => {
 
   const handleCheckout = async () => {
     const token = sessionStorage.getItem("token");
-
     try {
-      const res = await fetch(`${BACKEND_URL}/api/orders/init`, {
+      const res = await fetch(`http://localhost:5005/orders/init`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
+          // Authorization: `Bearer ${token}`,
         },
         credentials: "include",
       });
 
       const data = await res.json();
-
       if (res.ok) {
-        console.log("✅ Order initiated:", data.orderId);
         localStorage.setItem("orderId", data.orderId);
         window.location.href = "/checkout";
       } else {
         showNotification(data.message || "Failed to initiate order", "error");
       }
     } catch (err) {
-      console.error("❌ Checkout error:", err.message);
       showNotification("An error occurred while starting checkout.", "error");
     }
   };

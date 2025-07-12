@@ -2,7 +2,7 @@
 import { useState } from "react";
 
 // ✅ Backend URL
-const API_BASE_URL = "http://localhost:5000/cart";
+const API_BASE_URL = "http://localhost:5005/cart";
 
 // ✅ Helper to handle all fetch responses
 const handleApiResponse = async (response) => {

@@ -28,10 +28,6 @@ const AdminLogin = () => {
       const data = await res.json();
       if (!res.ok) throw new Error(data.message);
 
-      if (data.token) {
-        localStorage.setItem("accessToken", data.token);
-      }
-
       login(data.token);
 
       console.log("Admin login successful:", data);
