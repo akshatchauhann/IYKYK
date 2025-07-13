@@ -30,9 +30,6 @@ import {
 import { Link } from "react-router-dom";
 
 const Orders = () => {
-  const [orders, setOrders] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [filterStatus, setFilterStatus] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
@@ -40,29 +37,264 @@ const Orders = () => {
   const [showFilters, setShowFilters] = useState(false);
   const [expandedOrder, setExpandedOrder] = useState(null);
 
-  useEffect(() => {
-    const fetchOrders = async () => {
-      try {
-        const response = await fetch("/api/orders", {
-          credentials: "include",
-          headers: {
-            "Content-Type": "application/json",
-          },
-        });
-
-        if (!response.ok) throw new Error("Failed to fetch orders");
-
-        const data = await response.json();
-        setOrders(data.orders || []);
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchOrders();
-  }, []);
+  // Mock order data
+  const [orders, setOrders] = useState([
+    {
+      id: "ORD-2024-1001",
+      date: "2024-05-25",
+      status: "delivered",
+      total: 7050,
+      itemCount: 2,
+      paymentMethod: "Credit Card ending in 4532",
+      shippingAddress: {
+        name: "Isabella Chen",
+        street: "1234 Art District Avenue",
+        city: "San Francisco",
+        state: "CA",
+        zip: "94102",
+        country: "United States",
+      },
+      trackingNumber: "TRK789456123",
+      deliveredDate: "2024-05-30",
+      estimatedDelivery: "2024-05-30",
+      carrier: "FedEx Express",
+      items: [
+        {
+          id: 1,
+          title: "Renaissance Garden",
+          artist: "Maria Castellano",
+          price: 2850,
+          image: "/images/art-1.jpg",
+          quantity: 1,
+          dimensions: '24" x 32"',
+          medium: "Oil on Canvas",
+          category: "Paintings",
+          reviewed: true,
+          rating: 5,
+        },
+        {
+          id: 2,
+          title: "Venetian Cartography, 1642",
+          artist: "Historical Collection",
+          price: 4200,
+          image: "/images/art-2.jpg",
+          quantity: 1,
+          dimensions: '18" x 24"',
+          medium: "Hand-colored Engraving",
+          category: "Antique Maps",
+          reviewed: false,
+        },
+      ],
+      timeline: [
+        {
+          status: "ordered",
+          date: "2024-05-25",
+          time: "10:30 AM",
+          description: "Order placed successfully",
+        },
+        {
+          status: "confirmed",
+          date: "2024-05-25",
+          time: "11:15 AM",
+          description: "Payment confirmed and order processing",
+        },
+        {
+          status: "shipped",
+          date: "2024-05-27",
+          time: "2:45 PM",
+          description: "Package shipped via FedEx Express",
+        },
+        {
+          status: "in_transit",
+          date: "2024-05-28",
+          time: "8:20 AM",
+          description: "Package in transit",
+        },
+        {
+          status: "out_for_delivery",
+          date: "2024-05-30",
+          time: "9:00 AM",
+          description: "Out for delivery",
+        },
+        {
+          status: "delivered",
+          date: "2024-05-30",
+          time: "2:15 PM",
+          description: "Package delivered successfully",
+        },
+      ],
+      invoice: "INV-2024-1001.pdf",
+      refundable: false,
+      returnable: true,
+      returnDeadline: "2024-06-29",
+    },
+    {
+      id: "ORD-2024-1002",
+      date: "2024-05-20",
+      status: "shipped",
+      total: 3700,
+      itemCount: 2,
+      paymentMethod: "Credit Card ending in 4532",
+      shippingAddress: {
+        name: "Isabella Chen",
+        street: "1234 Art District Avenue",
+        city: "San Francisco",
+        state: "CA",
+        zip: "94102",
+        country: "United States",
+      },
+      trackingNumber: "TRK456789321",
+      estimatedDelivery: "2024-05-27",
+      carrier: "UPS Ground",
+      items: [
+        {
+          id: 3,
+          title: "Art Nouveau Exposition",
+          artist: "Jules Chéret",
+          price: 1850,
+          image: "/images/art-3.jpg",
+          quantity: 2,
+          dimensions: '20" x 30"',
+          medium: "Lithograph",
+          category: "Vintage Posters",
+          reviewed: false,
+        },
+      ],
+      timeline: [
+        {
+          status: "ordered",
+          date: "2024-05-20",
+          time: "3:45 PM",
+          description: "Order placed successfully",
+        },
+        {
+          status: "confirmed",
+          date: "2024-05-20",
+          time: "4:20 PM",
+          description: "Payment confirmed and order processing",
+        },
+        {
+          status: "shipped",
+          date: "2024-05-22",
+          time: "11:30 AM",
+          description: "Package shipped via UPS Ground",
+        },
+        {
+          status: "in_transit",
+          date: "2024-05-23",
+          time: "6:45 AM",
+          description: "Package in transit",
+        },
+      ],
+      invoice: "INV-2024-1002.pdf",
+      refundable: true,
+      returnable: true,
+      returnDeadline: "2024-06-20",
+    },
+    {
+      id: "ORD-2024-1003",
+      date: "2024-05-15",
+      status: "processing",
+      total: 8500,
+      itemCount: 1,
+      paymentMethod: "Credit Card ending in 4532",
+      shippingAddress: {
+        name: "Isabella Chen",
+        street: "1234 Art District Avenue",
+        city: "San Francisco",
+        state: "CA",
+        zip: "94102",
+        country: "United States",
+      },
+      estimatedDelivery: "2024-05-30",
+      items: [
+        {
+          id: 4,
+          title: "Marble Serenity",
+          artist: "Alessandro Volpe",
+          price: 8500,
+          image: "/images/art-1.jpg",
+          quantity: 1,
+          dimensions: '12" x 8" x 16"',
+          medium: "Carrara Marble",
+          category: "Sculptures",
+          reviewed: false,
+        },
+      ],
+      timeline: [
+        {
+          status: "ordered",
+          date: "2024-05-15",
+          time: "2:15 PM",
+          description: "Order placed successfully",
+        },
+        {
+          status: "confirmed",
+          date: "2024-05-15",
+          time: "2:45 PM",
+          description: "Payment confirmed",
+        },
+        {
+          status: "processing",
+          date: "2024-05-16",
+          time: "9:00 AM",
+          description: "Order being prepared for shipment",
+        },
+      ],
+      invoice: "INV-2024-1003.pdf",
+      refundable: true,
+      returnable: true,
+      returnDeadline: null,
+      specialNote:
+        "This sculpture requires special handling and may take additional time to prepare.",
+    },
+    {
+      id: "ORD-2024-1004",
+      date: "2024-04-10",
+      status: "cancelled",
+      total: 2400,
+      itemCount: 1,
+      paymentMethod: "Credit Card ending in 4532",
+      refundAmount: 2400,
+      refundDate: "2024-04-12",
+      items: [
+        {
+          id: 5,
+          title: "Abstract Expressions",
+          artist: "Modern Artist",
+          price: 2400,
+          image: "/images/art-2.jpg",
+          quantity: 1,
+          dimensions: '30" x 40"',
+          medium: "Acrylic on Canvas",
+          category: "Paintings",
+          reviewed: false,
+        },
+      ],
+      timeline: [
+        {
+          status: "ordered",
+          date: "2024-04-10",
+          time: "1:20 PM",
+          description: "Order placed successfully",
+        },
+        {
+          status: "cancelled",
+          date: "2024-04-10",
+          time: "3:30 PM",
+          description: "Order cancelled by customer",
+        },
+        {
+          status: "refunded",
+          date: "2024-04-12",
+          time: "10:00 AM",
+          description: "Refund processed to original payment method",
+        },
+      ],
+      invoice: "INV-2024-1004.pdf",
+      cancellationReason: "Customer requested cancellation",
+    },
+  ]);
 
   const statusConfig = {
     processing: { color: "amber", icon: Clock, label: "Processing" },
@@ -89,7 +321,7 @@ const Orders = () => {
       filterStatus === "all" || order.status === filterStatus;
     const matchesSearch =
       order.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      order.items?.some(
+      order.items.some(
         (item) =>
           item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
           item.artist.toLowerCase().includes(searchQuery.toLowerCase())
@@ -114,26 +346,12 @@ const Orders = () => {
 
   const copyTrackingNumber = (trackingNumber) => {
     navigator.clipboard.writeText(trackingNumber);
+    // You could add a toast notification here
   };
-
-  if (loading) {
-    return <div className="text-center py-20 text-lg">Loading your orders...</div>;
-  }
-
-  if (error) {
-    return (
-      <div className="text-center py-20 text-red-600 text-lg">
-        Failed to load orders: {error}
-      </div>
-    );
-  }
 
   return (
     <main className="min-h-screen bg-stone-50">
-
-
-
- {/* Hero Section */}
+      {/* Hero Section */}
       <section className="relative py-20 bg-gradient-to-br from-stone-100 via-amber-50/30 to-stone-200">
         <div className="container mx-auto px-4 max-w-7xl">
           <motion.div
@@ -961,7 +1179,6 @@ const Orders = () => {
           </motion.div>
         )}
       </AnimatePresence>
-      
     </main>
   );
 };
