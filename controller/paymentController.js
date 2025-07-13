@@ -10,6 +10,11 @@ const razorpay = new Razorpay({
   key_secret: process.env.RAZORPAY_SECRET,
 });
 
+// Get Razorpay key for frontend
+exports.getRazorpayKey = (req, res) => {
+  res.json({ key: process.env.RAZORPAY_KEY_ID || "" });
+};
+
 // 🔹 Step 1: Create Razorpay order for a given backend orderId
 exports.createOrder = async (req, res) => {
   try {
