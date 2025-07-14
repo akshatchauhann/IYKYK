@@ -26,34 +26,58 @@ exports.getProductById = async (req, res) => {
 // Create product with multiple images
 exports.createProduct = async (req, res) => {
   try {
-    const { name, description, price, discount, artist, category, stock } =
-      req.body;
-
-    if (!req.files || req.files.length === 0) {
-      return res
-        .status(400)
-        .json({ message: "At least one image is required" });
-    }
-
-    const imageUrls = req.files.map((file) => file.path); // Cloudinary URLs
-
-    const newProduct = await Product.create({
-      name,
+    // Destructure all fields from the new product model
+    const {
+      title,
       description,
       price,
-      discount,
-      artist,
+      originalPrice,
       category,
-      stock,
+      artist,
+      availability,
+      sku,
+      dimensions,
+      medium,
+      specifications,
+      reviews, // Assuming reviews and artist_info might be partially provided or set to defaults
+      artist_info,
+      shipping,
+    } = req.body;
+
+    // Basic validation for required fields
+    if (!title || !description || !price || !category || !artist || !sku) {
+      return res.status(400).json({ message: "Missing required fields" });
+    }
+
+    // Handle image uploads
+    if (!req.files || req.files.length === 0) {
+      return res.status(400).json({ message: "At least one image is required" });
+    }
+    const imageUrls = req.files.map((file) => file.path); // Cloudinary URLs
+
+    // Create a new product instance
+    const newProduct = await Product.create({
+      title,
+      description,
+      price,
+      originalPrice,
+      category,
       images: imageUrls,
+      artist,
+      availability,
+      sku,
+      dimensions,
+      medium,
+      specifications,
+      reviews,
+      artist_info,
+      shipping,
     });
 
     res.status(201).json(newProduct);
   } catch (err) {
     console.error("Error creating product:", err);
-    res
-      .status(400)
-      .json({ message: "Error creating product", error: err.message });
+    res.status(400).json({ message: "Error creating product", error: err.message });
   }
 };
 
@@ -70,15 +94,17 @@ exports.updateProduct = async (req, res) => {
     const updatedProduct = await Product.findByIdAndUpdate(
       req.params.id,
       updateData,
-      { new: true }
+      { new: true, runValidators: true } // Ensure validators run on update
     );
+
+    if (!updatedProduct) {
+      return res.status(404).json({ message: "Product not found" });
+    }
 
     res.json(updatedProduct);
   } catch (err) {
     console.error("Error updating product:", err);
-    res
-      .status(400)
-      .json({ message: "Error updating product", error: err.message });
+    res.status(400).json({ message: "Error updating product", error: err.message });
   }
 };
 

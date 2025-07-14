@@ -21,6 +21,8 @@ exports.createOrder = async (req, res) => {
     const { amount, items } = req.body;
     const { orderId } = req.params;
 
+    console.log("Payment createOrder called with amount:", amount, "items:", items, "orderId:", orderId);
+
     const razorpayOrder = await razorpay.orders.create({
       amount: amount * 100,
       currency: "INR",
@@ -28,17 +30,21 @@ exports.createOrder = async (req, res) => {
     });
 
     const order = await Order.findById(orderId);
-    if (!order) return res.status(404).json({ message: "Order not found" });
+    if (!order) {
+      console.log("Order not found for orderId:", orderId);
+      return res.status(404).json({ message: "Order not found" });
+    }
 
     order.razorpayOrderId = razorpayOrder.id;
     order.totalAmount = amount;
     order.items = items;
-    order.paymentMethod = "Online";
+    order.paymentMethod = "razorpay";
     order.status = "payment-pending";
     await order.save();
 
     res.status(200).json({ success: true, razorpayOrder });
   } catch (err) {
+    console.error("Error in payment createOrder:", err);
     res.status(500).json({ success: false, message: err.message });
   }
 };
