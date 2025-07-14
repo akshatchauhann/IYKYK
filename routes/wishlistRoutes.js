@@ -1,4 +1,3 @@
-
 const express = require("express");
 const router = express.Router();
 const {
@@ -6,7 +5,7 @@ const {
   addToWishlist,
   removeFromWishlist,
   clearWishlist,
-} = require("../controller/userController");
+} = require("../controller/wishlistController");
 const authMiddleware = require("../middleware/authMiddleware");
 
 router.get("/", authMiddleware, getWishlist);

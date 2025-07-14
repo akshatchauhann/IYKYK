@@ -54,7 +54,6 @@ const io = require("socket.io")(server, {
   },
 });
 
-
 // 🔥 Initialize sockets
 initSocket(io);
 const { notifyAdmins } = adminSocketService(io);
@@ -71,7 +70,7 @@ app.use("/addresses", require("./routes/addressRoutes"));
 app.use("/cart", require("./routes/cartRoutes"));
 app.use("/orders", require("./routes/orderRoutes"));
 app.use("/products", require("./routes/productRoutes"));
-// app.use("/wishlist", require("./routes/wishlistRoutes"));
+app.use("/wishlist", require("./routes/wishlistRoutes"));
 
 // ✅ Default route
 app.get("/", (req, res) => {
