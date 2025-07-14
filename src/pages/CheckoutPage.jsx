@@ -39,25 +39,25 @@ const Checkout = () => {
     isDefault: false,
   });
 
+  // Remove any usage of zipCode and replace with zip in openEditForm and other places
+
   const cartItems = [
     {
-      id: 1,
-      title: "Renaissance Garden",
-      artist: "Maria Castellano",
-      price: 2850,
-      image:
-        "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=400&h=400&fit=crop",
-      medium: "Oil on Canvas",
+      id: "6870de87d012d44ca6daac88",
+      title: "Painting1",
+      artist: "abcd",
+      price: 1000,
+      image: "https://example.com/image1.jpg",
+      medium: "Painting",
       dimensions: '24" x 36"',
     },
     {
-      id: 2,
-      title: "Venetian Cartography",
-      artist: "Historical Collection",
-      price: 4200,
-      image:
-        "https://images.unsplash.com/photo-1594736797933-d0a56ba95d88?w=400&h=400&fit=crop",
-      medium: "Antique Print",
+      id: "6870de87d012d44ca6daac89",
+      title: "Painting2",
+      artist: "efgh",
+      price: 1500,
+      image: "https://example.com/image2.jpg",
+      medium: "Painting",
       dimensions: '18" x 24"',
     },
   ];
@@ -181,7 +181,7 @@ const Checkout = () => {
       city: address.city || "",
       state: address.state || "",
       country: address.country || "India",
-      zipCode: address.zipCode || "",
+      zip: address.zip || "",
       phone: address.phone || "",
       type: address.type || "home",
       instructions: address.instructions || "",
@@ -261,21 +261,53 @@ const Checkout = () => {
       });
       if (res.ok) showNotification("✅ Order placed via COD!", "success");
     } else {
-      const res = await fetch("http://localhost:5005/payments/razorpay", {
+      // Use init order API to get orderId
+      const initRes = await fetch("http://localhost:5005/orders/init", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify(orderPayload),
       });
-      const data = await res.json();
-      if (data && data.order) {
+
+      if (!initRes.ok) {
+        showNotification("Failed to initialize order", "error");
+        return;
+      }
+
+      const initData = await initRes.json();
+      const orderId = initData.orderId;
+
+      // Use existing create order API with the orderId from init API
+      const createOrderRes = await fetch(
+        `http://localhost:5005/payments/create/${orderId}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({
+            amount: total,
+            items: cartItems,
+          }),
+        }
+      );
+
+      if (!createOrderRes.ok) {
+        showNotification("Failed to create Razorpay order", "error");
+        return;
+      }
+
+      const createOrderData = await createOrderRes.json();
+
+      if (createOrderData && createOrderData.razorpayOrder) {
+        const keyRes = await fetch("http://localhost:5005/payments/key");
+        const keyData = await keyRes.json();
+        const razorpayKey = keyData.key || "YOUR_RAZORPAY_KEY";
+
         const options = {
-          key: "YOUR_RAZORPAY_KEY",
-          amount: data.order.amount,
-          currency: data.order.currency,
+          key: razorpayKey,
+          amount: createOrderData.razorpayOrder.amount,
+          currency: createOrderData.razorpayOrder.currency,
           name: "Art Store",
           description: "Order Payment",
-          order_id: data.order.id,
+          order_id: createOrderData.razorpayOrder.id,
           handler: function (response) {
             fetch("http://localhost:5005/payments/verify", {
               method: "POST",
@@ -554,7 +586,98 @@ const Checkout = () => {
                     <button
                       className="bg-stone-900 text-white px-8 py-3 rounded-lg hover:bg-stone-800 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed font-light tracking-wide"
                       disabled={!selectedAddressId}
-                      onClick={() => setActiveStep(2)}
+                      onClick={async () => {
+                        try {
+                          // Fetch Razorpay key from backend
+                          const keyRes = await fetch("http://localhost:5005/payments/key");
+                          const keyData = await keyRes.json();
+                          const razorpayKey = keyData.key || "YOUR_RAZORPAY_KEY";
+
+                          // Create order in backend
+                          const orderRes = await fetch("http://localhost:5005/orders", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            credentials: "include",
+                            body: JSON.stringify({
+                              items: cartItems.map(item => ({
+                                product: item.id,
+                                quantity: item.quantity || 1
+                              })),
+                              shippingAddress: {
+                                fullName: selectedAddress?.name || "",
+                                mobile: selectedAddress?.phone || "",
+                                pin: selectedAddress?.zip || "",
+                                address: selectedAddress?.street || "",
+                                city: selectedAddress?.city || "",
+                                state: selectedAddress?.state || "",
+                                country: selectedAddress?.country || "India",
+                              }
+                            }),
+                          });
+
+                          if (!orderRes.ok) {
+                            showNotification("Failed to create order", "error");
+                            return;
+                          }
+
+                          const orderData = await orderRes.json();
+                          const orderId = orderData.order._id;
+
+                          // Create Razorpay order on backend
+                          const res = await fetch(`http://localhost:5005/payments/create/${orderId}`, {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            credentials: "include",
+                            body: JSON.stringify({
+                              amount: total,
+                              items: cartItems,
+                            }),
+                          });
+
+                          if (!res.ok) {
+                            showNotification("Failed to create Razorpay order", "error");
+                            return;
+                          }
+
+                          const data = await res.json();
+
+                          if (data && data.razorpayOrder) {
+                            const options = {
+                              key: razorpayKey,
+                              amount: data.razorpayOrder.amount,
+                              currency: data.razorpayOrder.currency,
+                              name: "Art Store",
+                              description: "Order Payment",
+                              order_id: data.razorpayOrder.id,
+                              handler: function (response) {
+                                fetch("http://localhost:5005/payments/verify", {
+                                  method: "POST",
+                                  headers: { "Content-Type": "application/json" },
+                                  credentials: "include",
+                                  body: JSON.stringify({
+                                    razorpay_order_id: response.razorpay_order_id,
+                                    razorpay_payment_id: response.razorpay_payment_id,
+                                    razorpay_signature: response.razorpay_signature,
+                                    orderDetails: {
+                                      orderId,
+                                      items: cartItems,
+                                      total,
+                                    },
+                                  }),
+                                }).then(() => {
+                                  setActiveStep(2);
+                                  showNotification("🎉 Payment Success!", "success");
+                                });
+                              },
+                              theme: { color: "#f59e0b" },
+                            };
+                            const rzp = new window.Razorpay(options);
+                            rzp.open();
+                          }
+                        } catch (error) {
+                          showNotification("Error initiating payment", "error");
+                        }
+                      }}
                     >
                       Continue to Payment
                     </button>
@@ -971,11 +1094,11 @@ const Checkout = () => {
                     </label>
                     <input
                       type="text"
-                      value={addressForm.zipCode}
+                      value={addressForm.zip}
                       onChange={(e) =>
                         setAddressForm((prev) => ({
                           ...prev,
-                          zipCode: e.target.value,
+                          zip: e.target.value,
                         }))
                       }
                       placeholder="10001"
