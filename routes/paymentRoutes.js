@@ -5,7 +5,7 @@ const {
   verifyPayment,
   placeCodOrder,
   handleWebhook,
- 
+  getRazorpayKey,
 } = require("../controller/paymentController");
 const auth = require("../middleware/authMiddleware");
 
@@ -17,6 +17,9 @@ router.post("/verify", auth, verifyPayment);
 
 // Place COD order
 router.post("/cod", auth, placeCodOrder);
+
+// Get Razorpay key
+router.get("/key", getRazorpayKey);
 
 //webhook services
 router.post(
