@@ -1,17 +1,23 @@
-// models/Product.js
 const mongoose = require("mongoose");
+
+const reviewSchema = new mongoose.Schema({
+  id: String,
+  author: String,
+  rating: Number,
+  title: String,
+  content: String,
+  date: Date,
+  verified: Boolean,
+  images: [String],
+  helpful: Number,
+});
 
 const productSchema = new mongoose.Schema(
   {
-    name: {
+    title: {
       type: String,
-      required: [true, "Product name is required"],
+      required: [true, "Product title is required"],
       trim: true,
-    },
-    stock: {
-      type: Number,
-      required: [true, "Stock count is required"],
-      min: [0, "Stock cannot be negative"],
     },
     description: {
       type: String,
@@ -22,25 +28,72 @@ const productSchema = new mongoose.Schema(
       required: [true, "Price is required"],
       min: [0, "Price cannot be negative"],
     },
+    originalPrice: {
+      type: Number,
+    },
     category: {
       type: String,
       required: [true, "Category is required"],
-      enum: ["Painting", "Photography", "Drawing", "Poster", "Maps"], // Adjust categories as needed
+      enum: ["Painting", "Photography", "Drawing", "Poster", "Maps", "Sculpture"],
     },
-
     images: {
-      type: [String], // ✅ array of strings
+      type: [String],
       required: true,
     },
-
     artist: {
       type: String,
       required: [true, "Artist name is required"],
     },
-
-    discount: {
-      type: Number,
-      max: [100, "Discount cannot exceed 100%"],
+    availability: {
+      type: String,
+      default: "In Stock",
+    },
+    sku: {
+      type: String,
+      required: true,
+      unique: true,
+    },
+    dimensions: {
+      width: Number,
+      height: Number,
+    },
+    medium: {
+      type: String,
+    },
+    specifications: {
+      type: Map,
+      of: String,
+    },
+    reviews: {
+      average: Number,
+      count: Number,
+      breakdown: {
+        5: Number,
+        4: Number,
+        3: Number,
+        2: Number,
+        1: Number,
+      },
+      featured: [reviewSchema],
+    },
+    artist_info: {
+      name: String,
+      avatar: String,
+      location: String,
+      experience: String,
+      bio: String,
+      exhibitions: [String],
+      awards: [String],
+    },
+    shipping: {
+      standard: {
+        time: String,
+        price: Number,
+      },
+      express: {
+        time: String,
+        price: Number,
+      },
     },
   },
   { timestamps: true }

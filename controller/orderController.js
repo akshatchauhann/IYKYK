@@ -37,9 +37,8 @@ exports.createOrder = async (req, res) => {
 
       total += product.price * item.quantity;
 
-      // ✅ Reduce stock
-      product.stock -= item.quantity;
-      await product.save();
+      // ✅ Reduce stock using atomic update to avoid validation errors
+      await Product.updateOne({ _id: item.product }, { $inc: { stock: -item.quantity } });
 
       // ⚠️ Notify admin if stock low
       if (product.stock < 3) {
