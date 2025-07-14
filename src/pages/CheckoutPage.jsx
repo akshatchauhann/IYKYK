@@ -1,45 +1,85 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+<<<<<<< HEAD
 import { useCart } from "../components/common/Addtocart";
+=======
+
+>>>>>>> 318402d2b9a243baf69bf57731abf6b1a18381e5
 import {
-  ChevronRight,
-  ArrowLeft,
-  Lock,
-  MapPin,
   CreditCard,
-  Package,
+  MapPin,
+  Calendar,
+  Lock,
+  Truck,
+  ArrowRight,
   CheckCircle,
-  Edit,
+  Package,
   Plus,
-  X,
+  Edit,
   Trash2,
   Save,
+  ArrowLeft,
+  X,
 } from "lucide-react";
+import { Link } from "react-router-dom";
 
-const Checkout = () => {
-  const [activeStep, setActiveStep] = useState(1);
-  const [selectedAddressId, setSelectedAddressId] = useState(null);
-  const [paymentMethod, setPaymentMethod] = useState(null);
-  const [savedAddresses, setSavedAddresses] = useState([]);
-  const [loadingAddresses, setLoadingAddresses] = useState(true);
-  const [fetchError, setFetchError] = useState(null);
-  const [notifications, setNotifications] = useState([]);
-  const [showAddressForm, setShowAddressForm] = useState(false);
-  const [editingAddress, setEditingAddress] = useState(null);
-  const [addressForm, setAddressForm] = useState({
-    type: "home",
-    name: "",
+const CheckoutPage = () => {
+const [cartItems, setCartItems] = useState([]);
+const [loadingCart, setLoadingCart] = useState(true);
+const [notifications, setNotifications] = useState([]);
+const [fetchError, setFetchError] = useState(null);
+const stepIndicators = [
+  { number: 1, label: "Shipping", icon: MapPin },
+  { number: 2, label: "Payment", icon: CreditCard },
+  { number: 3, label: "Review", icon: CheckCircle },
+];
+const [currentStep, setCurrentStep] = useState(1);
+
+const [selectedAddressId, setSelectedAddressId] = useState(null);
+const [showAddressForm, setShowAddressForm] = useState(false);
+const [savedAddresses, setSavedAddresses] = useState([]);
+const [editingAddress, setEditingAddress] = useState(false);
+const [addressForm, setAddressForm] = useState({
+  nickname: "",
+  street: "",
+  city: "",
+  state: "",
+  zip: "",
+  phone: "",
+  type: "home",
+});
+
+const closeAddressForm = () => {
+  setShowAddressForm(false);
+};
+
+const showNotification = (message, type = "success") => {
+  const id = Date.now().toString();
+  setNotifications((prev) => [...prev, { id, message, type }]);
+  // Remove notification after 3 seconds
+  setTimeout(() => {
+    setNotifications((prev) => prev.filter((notif) => notif.id !== id));
+  }, 3000);
+};
+
+const handleAddAddress = () => {
+  // Add the new address to savedAddresses
+  setSavedAddresses((prev) => [...prev, { ...addressForm, _id: Date.now().toString() }]);
+  // Reset the address form
+  setAddressForm({
+    nickname: "",
     street: "",
-    apartment: "",
     city: "",
     state: "",
     zip: "",
-    country: "India",
     phone: "",
-    instructions: "",
-    isDefault: false,
+    type: "home",
   });
+  // Close the address form modal
+  setShowAddressForm(false);
+};
 
+<<<<<<< HEAD
   // Remove any usage of zipCode and replace with zip in openEditForm and other places
 
 const { getCart } = useCart();
@@ -338,37 +378,67 @@ body: JSON.stringify({
     { number: 3, title: "Review", icon: Package },
   ];
 
+=======
+  // Define the missing style functions for step indicators
+>>>>>>> 318402d2b9a243baf69bf57731abf6b1a18381e5
   const getStepStyle = (stepNumber) => {
-    if (activeStep > stepNumber) {
-      // Completed steps - dark stone with checkmark
-      return "bg-stone-900 text-white";
-    } else if (activeStep === stepNumber) {
-      // Current active step - amber
+    if (currentStep === stepNumber) {
       return "bg-amber-600 text-white";
+    } else if (currentStep > stepNumber) {
+      return "bg-green-600 text-white";
     } else {
-      // Future steps - light gray
-      return "bg-stone-200 text-stone-500";
+      return "bg-stone-300 text-stone-600";
+    }
+  };
+
+  const getStepTextStyle = (stepNumber) => {
+    if (currentStep === stepNumber) {
+      return "text-amber-600 font-semibold";
+    } else if (currentStep > stepNumber) {
+      return "text-green-600";
+    } else {
+      return "text-stone-400";
     }
   };
 
   const getConnectorStyle = (stepNumber) => {
-    if (activeStep > stepNumber) {
-      return "bg-stone-900";
+    if (currentStep > stepNumber) {
+      return "bg-green-600";
     } else {
       return "bg-stone-300";
     }
   };
 
-  const getStepTextStyle = (stepNumber) => {
-    if (activeStep >= stepNumber) {
-      return "text-stone-800";
-    } else {
-      return "text-stone-500";
-    }
-  };
+  useEffect(() => {
+    const fetchCart = async () => {
+      try {
+        const res = await fetch("http://localhost:5005/cart", {
+          credentials: "include",
+        });
+        if (!res.ok) throw new Error("Failed to fetch cart");
+        const data = await res.json();
+        setCartItems(data.items || []);
+      } catch (err) {
+        console.error("Error fetching cart:", err);
+      } finally {
+        setLoadingCart(false);
+      }
+    };
+
+    fetchCart();
+  }, []);
+
+  const subtotal = cartItems.reduce(
+    (sum, item) => sum + item.product.price * item.quantity,
+    0
+  );
+  const tax = subtotal * 0.0875;
+  const shipping = subtotal > 1000 ? 0 : 50;
+  const total = subtotal + tax + shipping;
 
   return (
-    <main className="min-h-screen bg-stone-50">
+   
+ <main className="min-h-screen bg-stone-50">
       {/* Notifications */}
       <div className="fixed top-4 right-4 z-50 space-y-2">
         <AnimatePresence>
@@ -430,7 +500,7 @@ body: JSON.stringify({
                       step.number
                     )}`}
                   >
-                    {activeStep > step.number ? (
+                    {currentStep > step.number ? (
                       <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6" />
                     ) : (
                       <step.icon className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6" />
@@ -461,7 +531,7 @@ body: JSON.stringify({
           <div className="lg:col-span-2">
             <AnimatePresence mode="wait">
               {/* Step 1: Address Selection */}
-              {activeStep === 1 && (
+              {currentStep === 1 && (
                 <motion.div
                   key="step1"
                   initial={{ opacity: 0, x: 20 }}
@@ -477,7 +547,7 @@ body: JSON.stringify({
                     </h2>
                   </div>
 
-                  {loadingAddresses ? (
+                  {loadingCart ? (
                     <div className="text-center py-8">
                       <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-stone-900"></div>
                       <p className="mt-4 text-stone-600 font-light">
@@ -689,7 +759,7 @@ body: JSON.stringify({
               )}
 
               {/* Step 2: Payment Selection */}
-              {activeStep === 2 && (
+              {currentStep === 2 && (
                 <motion.div
                   key="step2"
                   initial={{ opacity: 0, x: 20 }}
@@ -803,7 +873,7 @@ body: JSON.stringify({
               )}
 
               {/* Step 3: Review & Confirm */}
-              {activeStep === 3 && (
+              {currentStep === 3 && (
                 <motion.div
                   key="step3"
                   initial={{ opacity: 0, x: 20 }}
@@ -1173,7 +1243,8 @@ body: JSON.stringify({
         </AnimatePresence>
       </div>
     </main>
+
   );
 };
 
-export default Checkout;
+export default CheckoutPage;
