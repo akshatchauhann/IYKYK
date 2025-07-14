@@ -526,12 +526,12 @@ const Shop = () => {
             <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-4">
               {sortedArtworks.slice(0, itemsToShow).map((artwork, index) => (
                 <motion.div
-                  key={artwork.id}
+                  key={artwork._id}
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.6, delay: index * 0.1 }}
                   onClick={() =>
-                    navigate(`/product/${artwork.id}`, {
+                    navigate(`/product/${artwork._id}`, {
                       state: { artwork },
                     })
                   }
@@ -565,13 +565,13 @@ const Shop = () => {
                           whileTap={{ scale: 0.9 }}
                           onClick={(e) => {
                             e.stopPropagation();
-                            toggleFavorite(artwork.id);
+                            toggleFavorite(artwork._id);
                           }}
                           className="p-2 bg-white rounded-full shadow-lg hover:shadow-xl transition-shadow"
                         >
                           <Heart
                             className={`w-3 h-3 ${
-                              favorites.has(artwork.id)
+                              favorites.has(artwork._id)
                                 ? "text-red-500 fill-current"
                                 : "text-stone-600"
                             }`}
@@ -596,10 +596,10 @@ const Shop = () => {
                             e.stopPropagation();
                             handleAddToCart(artwork);
                           }}
-                          disabled={loadingItems.has(artwork.id)}
+                          disabled={loadingItems.has(artwork._id)}
                           className="p-2 bg-stone-800 rounded-full shadow-lg hover:shadow-xl transition-shadow disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                          {loadingItems.has(artwork.id) ? (
+                          {loadingItems.has(artwork._id) ? (
                             <Loader2 className="w-3 h-3 text-white animate-spin" />
                           ) : (
                             <ShoppingBag className="w-3 h-3 text-white" />

@@ -1,9 +1,15 @@
 /* eslint-disable no-unused-vars */
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import { useParams, useLocation } from "react-router-dom";
-import { Heart, ShoppingBag, Check, Loader2 } from "lucide-react";
-import { useCart } from "../components/common/Addtocart"; // ✅ adjust path as needed
+import {
+  Heart,
+  ShoppingBag,
+  Check,
+  Loader2,
+} from "lucide-react";
+import { useCart } from "../components/common/Addtocart"; // ✅ Update the path if needed
 
+// ✅ Get wishlist from localStorage
 const getStoredWishlist = () => {
   try {
     const stored = localStorage.getItem("wishlist");
@@ -23,15 +29,15 @@ const ProductDetailPage = () => {
   const [error, setError] = useState(null);
   const [quantity, setQuantity] = useState(1);
   const [wishlist, setWishlist] = useState(getStoredWishlist());
-  const [localLoading, setLocalLoading] = useState(false);
-
-  const isFavorited = wishlist.has(id);
+  const [selectedImage, setSelectedImage] = useState(0);
 
   const {
     addToCart,
     loading: cartLoading,
     error: cartError,
   } = useCart();
+
+  const isFavorited = wishlist.has(id);
 
   useEffect(() => {
     if (initialArtwork) return;
@@ -54,7 +60,6 @@ const ProductDetailPage = () => {
 
   const handleAddToCart = async () => {
     if (!product) return;
-    setLocalLoading(true);
 
     try {
       await addToCart(product._id || product.id, quantity, {
@@ -65,8 +70,6 @@ const ProductDetailPage = () => {
       });
     } catch (err) {
       console.error("Add to cart failed:", err.message);
-    } finally {
-      setLocalLoading(false);
     }
   };
 
@@ -87,15 +90,41 @@ const ProductDetailPage = () => {
 
   return (
     <main className="min-h-screen bg-stone-50">
-      <div className="container mx-auto px-4 max-w-5xl py-16">
+      <div className="container mx-auto px-4 max-w-6xl py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-          {/* Product Image */}
-          <div className="w-full overflow-hidden rounded-lg shadow">
-            <img
-              src={product.images?.[0]}
-              alt={product.title}
-              className="w-full h-full object-cover"
-            />
+          {/* Image Gallery */}
+          <div className="space-y-6">
+            {/* Main Image */}
+            <div className="relative w-full overflow-hidden rounded-lg shadow border">
+              <img
+                src={product.images?.[selectedImage]}
+                alt={product.title}
+                className="w-full h-[400px] object-cover"
+              />
+            </div>
+
+            {/* Thumbnails */}
+            {product.images?.length > 1 && (
+              <div className="flex gap-3 overflow-x-auto pb-2">
+                {product.images.map((img, index) => (
+                  <button
+                    key={index}
+                    onClick={() => setSelectedImage(index)}
+                    className={`w-20 h-20 rounded border-2 overflow-hidden transition-all duration-200 ${
+                      selectedImage === index
+                        ? "border-amber-600"
+                        : "border-stone-200 hover:border-stone-400"
+                    }`}
+                  >
+                    <img
+                      src={img}
+                      alt={`thumb-${index}`}
+                      className="w-full h-full object-cover"
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Product Info */}
@@ -134,6 +163,7 @@ const ProductDetailPage = () => {
               {product.description || "No description available."}
             </p>
 
+            {/* Quantity Controls */}
             <div className="flex items-center space-x-4">
               <div className="flex items-center border border-stone-200 rounded-lg">
                 <button
@@ -156,16 +186,17 @@ const ProductDetailPage = () => {
               </span>
             </div>
 
+            {/* Add to Cart Button */}
             <button
               onClick={handleAddToCart}
-              disabled={cartLoading || localLoading}
+              disabled={cartLoading}
               className={`w-full py-4 rounded-lg font-medium flex items-center justify-center space-x-3 ${
-                cartLoading || localLoading
+                cartLoading
                   ? "bg-stone-400 text-white cursor-not-allowed"
                   : "bg-amber-600 text-white hover:bg-amber-700"
               }`}
             >
-              {cartLoading || localLoading ? (
+              {cartLoading ? (
                 <>
                   <Loader2 className="w-5 h-5 animate-spin" />
                   <span>Adding...</span>
@@ -189,5 +220,3 @@ const ProductDetailPage = () => {
 };
 
 export default ProductDetailPage;
-// Note: Ensure to adjust the import path for useCart based on your project structure.
-// This component assumes that the product data structure includes fields like title, artist, price, images

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useCart } from "../components/common/Addtocart";
 import {
   ChevronRight,
   ArrowLeft,
@@ -41,35 +42,34 @@ const Checkout = () => {
 
   // Remove any usage of zipCode and replace with zip in openEditForm and other places
 
-  const cartItems = [
-    {
-      id: "6870de87d012d44ca6daac88",
-      title: "Painting1",
-      artist: "abcd",
-      price: 1000,
-      image: "https://example.com/image1.jpg",
-      medium: "Painting",
-      dimensions: '24" x 36"',
-    },
-    {
-      id: "6870de87d012d44ca6daac89",
-      title: "Painting2",
-      artist: "efgh",
-      price: 1500,
-      image: "https://example.com/image2.jpg",
-      medium: "Painting",
-      dimensions: '18" x 24"',
-    },
-  ];
+const { getCart } = useCart();
+const [cartItems, setCartItems] = useState([]);
 
-  const subtotal = cartItems.reduce((sum, item) => sum + item.price, 0);
-  const tax = subtotal * 0.0875;
-  const shipping = subtotal > 1000 ? 0 : 50;
-  const total = subtotal + tax + shipping;
+useEffect(() => {
+  const fetchCart = async () => {
+    try {
+      const cart = await getCart(); // fetch from backend
+      setCartItems(cart.items || []);
+    } catch (err) {
+      console.error("Error fetching cart:", err.message);
+    }
+  };
 
-  const selectedAddress = savedAddresses.find(
-    (addr) => addr._id === selectedAddressId
-  );
+  fetchCart();
+}, []);
+
+const subtotal = cartItems.reduce(
+  (sum, item) => sum + (item.product?.price || 0) * (item.quantity || 1),
+  0
+);
+
+const shipping = 0; // Default shipping cost, update as needed
+const tax = subtotal * 0.1; // Example tax calculation at 10%
+const total = subtotal + shipping + tax;
+
+const selectedAddress = savedAddresses.find(
+  (addr) => addr._id === selectedAddressId
+);
 
   // Address management functions
   const handleAddAddress = async () => {
@@ -282,10 +282,13 @@ const Checkout = () => {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           credentials: "include",
-          body: JSON.stringify({
-            amount: total,
-            items: cartItems,
-          }),
+body: JSON.stringify({
+  amount: total,
+  items: cartItems.map(item => ({
+    product: item.product._id,
+    quantity: item.quantity || 1
+  })),
+}),
         }
       );
 
@@ -598,21 +601,21 @@ const Checkout = () => {
                             method: "POST",
                             headers: { "Content-Type": "application/json" },
                             credentials: "include",
-                            body: JSON.stringify({
-                              items: cartItems.map(item => ({
-                                product: item.id,
-                                quantity: item.quantity || 1
-                              })),
-                              shippingAddress: {
-                                fullName: selectedAddress?.name || "",
-                                mobile: selectedAddress?.phone || "",
-                                pin: selectedAddress?.zip || "",
-                                address: selectedAddress?.street || "",
-                                city: selectedAddress?.city || "",
-                                state: selectedAddress?.state || "",
-                                country: selectedAddress?.country || "India",
-                              }
-                            }),
+body: JSON.stringify({
+  items: cartItems.map(item => ({
+    product: item.product._id,
+    quantity: item.quantity || 1
+  })),
+  shippingAddress: {
+    fullName: selectedAddress?.name || selectedAddress?.nickname || selectedAddress?.type || "",
+    mobile: selectedAddress?.phone || "",
+    pin: selectedAddress?.zip || "",
+    address: selectedAddress?.street || "",
+    city: selectedAddress?.city || "",
+    state: selectedAddress?.state || "",
+    country: selectedAddress?.country || "India",
+  }
+}),
                           });
 
                           if (!orderRes.ok) {
