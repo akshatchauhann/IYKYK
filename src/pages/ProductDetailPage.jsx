@@ -1,259 +1,140 @@
 /* eslint-disable no-unused-vars */
 import React, { useState, useEffect, useRef } from "react";
+import { useParams, useLocation, Link } from "react-router-dom";
+import { Heart, ShoppingBag, Check, Loader2, ChevronLeft, ChevronRight, Maximize2, Share2, X, Star, Minus, Plus, Eye, Ruler, Shield, Truck, RotateCcw, MapPin, Calendar, MessageCircle, Award, Clock, Download } from "lucide-react";
+import { useCart } from "../components/common/Addtocart"; // ✅ adjust path as needed
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  Heart,
-  ShoppingBag,
-  Share2,
-  Eye,
-  Star,
-  Maximize2,
-  Info,
-  Shield,
-  Truck,
-  RotateCcw,
-  Award,
-  Calendar,
-  Ruler,
-  User,
-  MapPin,
-  Clock,
-  Plus,
-  Minus,
-  Check,
-  X,
-  MessageCircle,
-  Download,
-  ChevronLeft,
-  ChevronRight,
-} from "lucide-react";
-import { Link, useParams } from "react-router-dom";
 
-const ProductDetail = () => {
+const getStoredWishlist = () => {
+  try {
+    const stored = localStorage.getItem("wishlist");
+    return stored ? new Set(JSON.parse(stored)) : new Set();
+  } catch {
+    return new Set();
+  }
+};
+
+const ProductDetailPage = () => {
   const { id } = useParams();
-  const [selectedImage, setSelectedImage] = useState(0);
-  const [isZoomed, setIsZoomed] = useState(false);
-  const [zoomPosition, setZoomPosition] = useState({ x: 0, y: 0 });
+  const location = useLocation();
+  const initialArtwork = location.state?.artwork || null;
+
+  const imageRef = useRef(null);
+
+  const [product, setProduct] = useState(initialArtwork);
+  const [isLoading, setIsLoading] = useState(!initialArtwork);
+  const [error, setError] = useState(null);
   const [quantity, setQuantity] = useState(1);
-  const [isFavorited, setIsFavorited] = useState(false);
-  const [isInCart, setIsInCart] = useState(false);
-  const [activeTab, setActiveTab] = useState("details");
+  const [wishlist, setWishlist] = useState(getStoredWishlist());
+  const [localLoading, setLocalLoading] = useState(false);
+
+  // Added missing state variables
+  const [isZoomed, setIsZoomed] = useState(false);
+  const [zoomPosition, setZoomPosition] = useState({ x: 50, y: 50 });
+  const [selectedImage, setSelectedImage] = useState(0);
   const [showImageModal, setShowImageModal] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
   const [showSizeGuide, setShowSizeGuide] = useState(false);
-  const [selectedReview, setSelectedReview] = useState(null);
-  const imageRef = useRef(null);
+  const [activeTab, setActiveTab] = useState("details");
 
-  // Mock product data
-  const product = {
-    id: 1,
-    title: "Renaissance Garden",
-    artist: "Maria Castellano",
-    price: 2850,
-    originalPrice: 3200,
-    availability: "In Stock",
-    sku: "RC-2023-001",
-    category: "Paintings",
-    subcategory: "Contemporary Renaissance",
-    year: "2023",
-    medium: "Oil on Canvas",
-    dimensions: {
-      width: 24,
-      height: 32,
-      depth: 1.5,
-      unit: "inches",
-    },
-    weight: "3.2 lbs",
-    condition: "Mint",
-    authenticity: "Certificate of Authenticity Included",
-    provenance: "Direct from Artist Studio",
-    edition: "Original, One of a Kind",
-    framing: "Unframed (Framing available)",
-    description: `A breathtaking oil painting that captures the timeless essence of Italian Renaissance gardens. This contemporary masterpiece by Maria Castellano seamlessly blends classical techniques with modern sensibilities, creating a work that speaks to both art historians and contemporary collectors.
+  // Example tabs array, adjust icons as needed
+  const tabs = [
+    { id: "details", name: "Details", icon: () => <></> },
+    { id: "artist", name: "Artist", icon: () => <></> },
+    { id: "reviews", name: "Reviews", icon: () => <></> },
+    { id: "shipping", name: "Shipping", icon: () => <></> },
+  ];
 
-The painting depicts a secluded corner of a Tuscan villa garden, where ancient cypress trees frame a marble fountain adorned with classical sculptures. The artist's masterful use of chiaroscuro creates depth and drama, while her delicate brushwork brings every leaf and stone to life.
+  const isFavorited = wishlist.has(id);
 
-Castellano's years of study in Florence are evident in her understanding of Renaissance masters while maintaining her own distinctive voice. The warm golden light filtering through the foliage creates an atmosphere of peaceful contemplation, inviting viewers to lose themselves in this idyllic scene.`,
+  const {
+    addToCart,
+    loading: cartLoading,
+    error: cartError,
+    getCart,
+  } = useCart();
 
-    images: [
-      "/images/art-1.jpg",
-      "/images/art-2.jpg",
-      "/images/art-3.jpg",
-      "/images/art-1.jpg",
-      "/images/art-2.jpg",
-    ],
+  const [cartItems, setCartItems] = useState([]);
 
-    artist_info: {
-      name: "Maria Castellano",
-      bio: "Born in Florence, Italy, Maria Castellano is a contemporary artist whose work bridges classical Renaissance techniques with modern sensibilities. She studied at the Accademia di Belle Arti di Firenze and has exhibited internationally.",
-      exhibitions: [
-        "Venice Biennale 2022",
-        "Florence Art Fair 2023",
-        "New York Contemporary 2023",
-      ],
-      awards: [
-        "Renaissance Revival Award 2022",
-        "Contemporary Masters Prize 2023",
-      ],
-      location: "Florence, Italy",
-      experience: "15+ years",
-      avatar: "/images/artist-avatar.jpg",
-    },
+  useEffect(() => {
+    const fetchCartItems = async () => {
+      try {
+        const cartData = await getCart();
+        setCartItems(cartData.items || []);
+      } catch (err) {
+        console.error("Failed to fetch cart items:", err.message);
+      }
+    };
+    fetchCartItems();
+  }, [getCart]);
 
-    specifications: {
-      Medium: "Oil on Canvas",
-      Dimensions: '24" × 32" × 1.5"',
-      Weight: "3.2 lbs",
-      "Year Created": "2023",
-      Style: "Contemporary Renaissance",
-      Subject: "Landscape, Garden",
-      "Color Palette": "Warm earth tones, Golden hues",
-      Technique: "Traditional oil painting, Chiaroscuro",
-      Condition: "Mint - Never displayed",
-      Signature: "Signed and dated by artist",
-      Authenticity: "Certificate included",
-      Provenance: "Direct from artist studio",
-    },
+  const isInCart = product && cartItems.some(item => item.productId === (product._id || product.id));
 
-    shipping: {
-      standard: { price: 50, time: "5-7 business days" },
-      express: { price: 95, time: "2-3 business days" },
-      overnight: { price: 150, time: "Next business day" },
-      international: { price: 200, time: "7-14 business days" },
-    },
 
-    reviews: {
-      average: 4.9,
-      count: 24,
-      breakdown: {
-        5: 20,
-        4: 3,
-        3: 1,
-        2: 0,
-        1: 0,
-      },
-      featured: [
-        {
-          id: 1,
-          author: "James Mitchell",
-          rating: 5,
-          date: "2024-05-20",
-          title: "Absolutely stunning piece",
-          content:
-            "The painting exceeded my expectations. The detail work is extraordinary and the colors are even more vibrant in person. Maria's technique is masterful.",
-          helpful: 12,
-          verified: true,
-          images: ["/images/review-1.jpg"],
-        },
-        {
-          id: 2,
-          author: "Sarah Chen",
-          rating: 5,
-          date: "2024-05-15",
-          title: "Museum quality artwork",
-          content:
-            "This painting has become the centerpiece of our collection. The Renaissance influence is clear but the contemporary approach makes it feel fresh and relevant.",
-          helpful: 8,
-          verified: true,
-        },
-        {
-          id: 3,
-          author: "Robert Thompson",
-          rating: 4,
-          date: "2024-05-10",
-          title: "Beautiful work",
-          content:
-            "Lovely painting with excellent craftsmanship. Shipping was careful and professional. Would definitely purchase from this artist again.",
-          helpful: 5,
-          verified: true,
-        },
-      ],
-    },
+  useEffect(() => {
+    if (initialArtwork) return;
 
-    related_products: [
-      {
-        id: 2,
-        title: "Venetian Cartography, 1642",
-        artist: "Historical Collection",
-        price: 4200,
-        image: "/images/art-2.jpg",
-        category: "Antique Maps",
-      },
-      {
-        id: 3,
-        title: "Art Nouveau Exposition",
-        artist: "Jules Chéret",
-        price: 1850,
-        image: "/images/art-3.jpg",
-        category: "Vintage Posters",
-      },
-      {
-        id: 4,
-        title: "Botanical Studies III",
-        artist: "Eleanor Hayes",
-        price: 950,
-        image: "/images/art-2.jpg",
-        category: "Fine Prints",
-      },
-    ],
-  };
+    const fetchProduct = async () => {
+      try {
+        const res = await fetch(`http://localhost:5005/products/${id}`);
+        if (!res.ok) throw new Error("Failed to fetch product.");
+        const data = await res.json();
+        setProduct(data);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setIsLoading(false);
+      }
+    };
 
+    fetchProduct();
+  }, [id]);
+
+  // Added handleImageZoom function
   const handleImageZoom = (e) => {
     if (!imageRef.current) return;
-
     const rect = imageRef.current.getBoundingClientRect();
     const x = ((e.clientX - rect.left) / rect.width) * 100;
     const y = ((e.clientY - rect.top) / rect.height) * 100;
-
     setZoomPosition({ x, y });
   };
 
-  const addToCart = () => {
-    setIsInCart(true);
-    // Add to cart logic here
+  const handleAddToCart = async () => {
+    if (!product) return;
+    setLocalLoading(true);
+
+    try {
+      await addToCart(product._id || product.id, quantity, {
+        name: product.name || product.title,
+        artist: product.artist,
+        price: product.price,
+        image: product.images?.[0],
+      });
+    } catch (err) {
+      console.error("Add to cart failed:", err.message);
+    } finally {
+      setLocalLoading(false);
+    }
   };
 
   const toggleFavorite = () => {
-    setIsFavorited(!isFavorited);
-    // Add to wishlist logic here
-  };
-
-  const shareProduct = (platform) => {
-    const url = window.location.href;
-    const text = `Check out this amazing artwork: ${product.title} by ${product.artist}`;
-
-    switch (platform) {
-      case "facebook":
-        window.open(`https://facebook.com/sharer/sharer.php?u=${url}`);
-        break;
-      case "twitter":
-        window.open(`https://twitter.com/intent/tweet?text=${text}&url=${url}`);
-        break;
-      case "pinterest":
-        window.open(
-          `https://pinterest.com/pin/create/button/?url=${url}&description=${text}`
-        );
-        break;
-      case "email":
-        window.location.href = `mailto:?subject=${text}&body=${url}`;
-        break;
-      default:
-        navigator.clipboard.writeText(url);
+    const updated = new Set(wishlist);
+    if (updated.has(id)) {
+      updated.delete(id);
+    } else {
+      updated.add(id);
     }
-    setShowShareModal(false);
+    setWishlist(updated);
+    localStorage.setItem("wishlist", JSON.stringify(Array.from(updated)));
   };
 
-  const tabs = [
-    { id: "details", name: "Details", icon: Info },
-    { id: "artist", name: "About Artist", icon: User },
-    { id: "reviews", name: "Reviews", icon: Star },
-    { id: "shipping", name: "Shipping", icon: Truck },
-  ];
+  if (isLoading) return <div className="text-center py-20">Loading...</div>;
+  if (error) return <div className="text-center text-red-500 py-20">{error}</div>;
+  if (!product) return null;
 
   return (
     <main className="min-h-screen bg-stone-50">
-      {/* Breadcrumb */}
-      <section className="bg-white border-b border-stone-100">
+       <section className="bg-white border-b border-stone-100">
         <div className="container mx-auto px-4 max-w-7xl py-4">
           <nav className="flex items-center space-x-2 text-sm text-stone-600">
             <Link to="/" className="hover:text-amber-600 transition-colors">
@@ -433,23 +314,23 @@ Castellano's years of study in Florence are evident in her understanding of Rena
               <div className="flex items-center space-x-4 mb-6">
                 <div className="flex items-center space-x-2">
                   <div className="flex items-center space-x-1">
-                    {[...Array(5)].map((_, i) => (
-                      <Star
-                        key={i}
-                        className={`w-5 h-5 ${
-                          i < Math.floor(product.reviews.average)
-                            ? "text-amber-400 fill-current"
-                            : "text-stone-300"
-                        }`}
-                      />
-                    ))}
+{[...Array(5)].map((_, i) => (
+  <Star
+    key={i}
+    className={`w-5 h-5 ${
+      i < Math.floor(product.reviews?.average ?? 0)
+        ? "text-amber-400 fill-current"
+        : "text-stone-300"
+    }`}
+  />
+))}
                   </div>
-                  <span className="text-amber-600 font-medium">
-                    {product.reviews.average}
-                  </span>
-                  <span className="text-stone-500">
-                    ({product.reviews.count} reviews)
-                  </span>
+<span className="text-amber-600 font-medium">
+  {product.reviews?.average ?? 0}
+</span>
+<span className="text-stone-500">
+  ({product.reviews?.count ?? 0} reviews)
+</span>
                 </div>
                 <span className="px-3 py-1 bg-amber-100 text-amber-800 text-sm rounded-full">
                   {product.category}
@@ -492,7 +373,7 @@ Castellano's years of study in Florence are evident in her understanding of Rena
                 <div>
                   <p className="text-sm text-stone-600 mb-1">Dimensions</p>
                   <p className="font-medium text-stone-800">
-                    {product.dimensions.width}" × {product.dimensions.height}"
+{product.dimensions?.width ?? 0}" × {product.dimensions?.height ?? 0}"
                   </p>
                 </div>
                 <div>
@@ -641,11 +522,11 @@ Castellano's years of study in Florence are evident in her understanding of Rena
                   >
                     <Icon className="w-5 h-5" />
                     <span className="font-medium text-sm sm:text-base">{tab.name}</span>
-                    {tab.id === "reviews" && (
-                      <span className="bg-stone-200 text-stone-700 px-2 py-1 rounded-full text-xs">
-                        {product.reviews.count}
-                      </span>
-                    )}
+{tab.id === "reviews" && (
+  <span className="bg-stone-200 text-stone-700 px-2 py-1 rounded-full text-xs">
+    {product.reviews?.count ?? 0}
+  </span>
+)}
                   </button>
                 );
               })}
@@ -689,19 +570,19 @@ Castellano's years of study in Florence are evident in her understanding of Rena
                     Specifications
                   </h3>
                   <div className="grid grid-cols-1 gap-4 sm:gap-6">
-                    {Object.entries(product.specifications).map(
-                      ([key, value]) => (
-                        <div
-                          key={key}
-                          className="flex flex-col sm:flex-row sm:justify-between py-3 border-b border-stone-100 space-y-1 sm:space-y-0"
-                        >
-                          <span className="font-medium text-stone-700 text-sm sm:text-base">
-                            {key}
-                          </span>
-                          <span className="text-stone-600 text-sm sm:text-base">{value}</span>
-                        </div>
-                      )
-                    )}
+{Object.entries(product.specifications ?? {}).map(
+  ([key, value]) => (
+    <div
+      key={key}
+      className="flex flex-col sm:flex-row sm:justify-between py-3 border-b border-stone-100 space-y-1 sm:space-y-0"
+    >
+      <span className="font-medium text-stone-700 text-sm sm:text-base">
+        {key}
+      </span>
+      <span className="text-stone-600 text-sm sm:text-base">{value}</span>
+    </div>
+  )
+)}
                   </div>
                 </div>
               </motion.div>
@@ -829,20 +710,20 @@ Castellano's years of study in Florence are evident in her understanding of Rena
                           {product.reviews.average}
                         </div>
                         <div className="flex items-center justify-center sm:justify-start space-x-1 mb-2">
-                          {[...Array(5)].map((_, i) => (
-                            <Star
-                              key={i}
-                              className={`w-4 h-4 sm:w-5 sm:h-5 ${
-                                i < Math.floor(product.reviews.average)
-                                  ? "text-amber-400 fill-current"
-                                  : "text-stone-300"
-                              }`}
-                            />
-                          ))}
+{[...Array(5)].map((_, i) => (
+  <Star
+    key={i}
+    className={`w-4 h-4 sm:w-5 sm:h-5 ${
+      i < Math.floor(product.reviews?.average ?? 0)
+        ? "text-amber-400 fill-current"
+        : "text-stone-300"
+    }`}
+  />
+))}
                         </div>
-                        <p className="text-xs sm:text-sm text-stone-600">
-                          Based on {product.reviews.count} reviews
-                        </p>
+<p className="text-xs sm:text-sm text-stone-600">
+  Based on {product.reviews?.count ?? 0} reviews
+</p>
                       </div>
                     </div>
                   </div>
@@ -852,31 +733,31 @@ Castellano's years of study in Florence are evident in her understanding of Rena
                       Rating Breakdown
                     </h4>
                     <div className="space-y-3">
-                      {[5, 4, 3, 2, 1].map((rating) => (
-                        <div
-                          key={rating}
-                          className="flex items-center space-x-3"
-                        >
-                          <span className="text-xs sm:text-sm text-stone-600 w-6 sm:w-8">
-                            {rating}★
-                          </span>
-                          <div className="flex-1 bg-stone-200 rounded-full h-2">
-                            <div
-                              className="bg-amber-500 h-2 rounded-full"
-                              style={{
-                                width: `${
-                                  (product.reviews.breakdown[rating] /
-                                    product.reviews.count) *
-                                  100
-                                }%`,
-                              }}
-                            />
-                          </div>
-                          <span className="text-xs sm:text-sm text-stone-600 w-6 sm:w-8">
-                            {product.reviews.breakdown[rating]}
-                          </span>
-                        </div>
-                      ))}
+{[5, 4, 3, 2, 1].map((rating) => (
+  <div
+    key={rating}
+    className="flex items-center space-x-3"
+  >
+    <span className="text-xs sm:text-sm text-stone-600 w-6 sm:w-8">
+      {rating}★
+    </span>
+    <div className="flex-1 bg-stone-200 rounded-full h-2">
+      <div
+        className="bg-amber-500 h-2 rounded-full"
+        style={{
+          width: `${
+            ((product.reviews?.breakdown?.[rating] ?? 0) /
+              (product.reviews?.count ?? 1)) *
+            100
+          }%`,
+        }}
+      />
+    </div>
+    <span className="text-xs sm:text-sm text-stone-600 w-6 sm:w-8">
+      {product.reviews?.breakdown?.[rating] ?? 0}
+    </span>
+  </div>
+))}
                     </div>
                   </div>
                 </div>
@@ -886,74 +767,71 @@ Castellano's years of study in Florence are evident in her understanding of Rena
                   <h4 className="font-serif text-lg sm:text-xl text-stone-800">
                     Recent Reviews
                   </h4>
-                  {product.reviews.featured.map((review) => (
-                    <div
-                      key={review.id}
-                      className="bg-white rounded-lg p-4 sm:p-6 shadow-sm border border-stone-100"
-                    >
-                      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between mb-4 space-y-2 sm:space-y-0">
-                        <div className="flex-1">
-                          <div className="flex flex-col sm:flex-row sm:items-center space-y-2 sm:space-y-0 sm:space-x-3 mb-2">
-                            <h5 className="font-medium text-stone-800 text-sm sm:text-base">
-                              {review.author}
-                            </h5>
-                            {review.verified && (
-                              <span className="px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full flex items-center space-x-1 w-fit">
-                                <Check className="w-3 h-3" />
-                                <span>Verified Purchase</span>
-                              </span>
-                            )}
-                          </div>
-                          <div className="flex flex-col sm:flex-row sm:items-center space-y-1 sm:space-y-0 sm:space-x-2">
-                            <div className="flex items-center space-x-1">
-                              {[...Array(5)].map((_, i) => (
-                                <Star
-                                  key={i}
-                                  className={`w-3 h-3 sm:w-4 sm:h-4 ${
-                                    i < review.rating
-                                      ? "text-amber-400 fill-current"
-                                      : "text-stone-300"
-                                  }`}
-                                />
-                              ))}
-                            </div>
-                            <span className="text-xs sm:text-sm text-stone-500">
-                              {new Date(review.date).toLocaleDateString()}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-
-                      <h6 className="font-medium text-stone-800 mb-2 text-sm sm:text-base">
-                        {review.title}
-                      </h6>
-                      <p className="text-stone-600 leading-relaxed mb-4 text-sm sm:text-base">
-                        {review.content}
-                      </p>
-
-                      {review.images && (
-                        <div className="flex space-x-2 mb-4 overflow-x-auto">
-                          {review.images.map((image, index) => (
-                            <img
-                              key={index}
-                              src={image}
-                              alt={`Review image ${index + 1}`}
-                              className="w-12 h-12 sm:w-16 sm:h-16 rounded-lg object-cover cursor-pointer hover:opacity-75 transition-opacity flex-shrink-0"
-                            />
-                          ))}
-                        </div>
-                      )}
-
-                      <div className="flex flex-col sm:flex-row sm:items-center space-y-2 sm:space-y-0 sm:space-x-4 text-xs sm:text-sm">
-                        <button className="flex items-center space-x-1 text-stone-500 hover:text-stone-700 transition-colors w-fit">
-                          <span>Helpful ({review.helpful})</span>
-                        </button>
-                        <button className="text-stone-500 hover:text-stone-700 transition-colors w-fit">
-                          Reply
-                        </button>
-                      </div>
-                    </div>
-                  ))}
+{(product.reviews?.featured ?? []).map((review) => (
+  <div
+    key={review.id}
+    className="bg-white rounded-lg p-4 sm:p-6 shadow-sm border border-stone-100"
+  >
+    <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between mb-4 space-y-2 sm:space-y-0">
+      <div className="flex-1">
+        <div className="flex flex-col sm:flex-row sm:items-center space-y-2 sm:space-y-0 sm:space-x-3 mb-2">
+          <h5 className="font-medium text-stone-800 text-sm sm:text-base">
+            {review.author}
+          </h5>
+          {review.verified && (
+            <span className="px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full flex items-center space-x-1 w-fit">
+              <Check className="w-3 h-3" />
+              <span>Verified Purchase</span>
+            </span>
+          )}
+        </div>
+        <div className="flex flex-col sm:flex-row sm:items-center space-y-1 sm:space-y-0 sm:space-x-2">
+          <div className="flex items-center space-x-1">
+            {[...Array(5)].map((_, i) => (
+              <Star
+                key={i}
+                className={`w-3 h-3 sm:w-4 sm:h-4 ${
+                  i < review.rating
+                    ? "text-amber-400 fill-current"
+                    : "text-stone-300"
+                }`}
+              />
+            ))}
+          </div>
+          <span className="text-xs sm:text-sm text-stone-500">
+            {new Date(review.date).toLocaleDateString()}
+          </span>
+        </div>
+      </div>
+    </div>
+    <h6 className="font-medium text-stone-800 mb-2 text-sm sm:text-base">
+      {review.title}
+    </h6>
+    <p className="text-stone-600 leading-relaxed mb-4 text-sm sm:text-base">
+      {review.content}
+    </p>
+    {review.images && (
+      <div className="flex space-x-2 mb-4 overflow-x-auto">
+        {review.images.map((image, index) => (
+          <img
+            key={index}
+            src={image}
+            alt={`Review image ${index + 1}`}
+            className="w-12 h-12 sm:w-16 sm:h-16 rounded-lg object-cover cursor-pointer hover:opacity-75 transition-opacity flex-shrink-0"
+          />
+        ))}
+      </div>
+    )}
+    <div className="flex flex-col sm:flex-row sm:items-center space-y-2 sm:space-y-0 sm:space-x-4 text-xs sm:text-sm">
+      <button className="flex items-center space-x-1 text-stone-500 hover:text-stone-700 transition-colors w-fit">
+        <span>Helpful ({review.helpful})</span>
+      </button>
+      <button className="text-stone-500 hover:text-stone-700 transition-colors w-fit">
+        Reply
+      </button>
+    </div>
+  </div>
+))}
                 </div>
 
                 {/* Write Review Button */}
@@ -1104,36 +982,37 @@ Castellano's years of study in Florence are evident in her understanding of Rena
             You May Also Like
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-            {product.related_products.map((item) => (
-              <Link
-                key={item.id}
-                to={`/product/${item.id}`}
-                className="group bg-white rounded-lg overflow-hidden shadow-sm border border-stone-100 hover:shadow-md transition-all duration-500"
-              >
-                <div className="relative h-48 sm:h-64 overflow-hidden">
-                  <img
-                    src={item.image}
-                    alt={item.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-opacity duration-300" />
-                </div>
-                <div className="p-4 sm:p-6">
-                  <h3 className="font-serif text-base sm:text-lg text-stone-800 mb-2 group-hover:text-amber-700 transition-colors">
-                    {item.title}
-                  </h3>
-                  <p className="text-sm sm:text-base text-stone-600 mb-3">{item.artist}</p>
-                  <div className="flex items-center justify-between">
-                    <span className="text-lg sm:text-xl font-medium text-stone-800">
-                      ${item.price.toLocaleString()}
-                    </span>
-                    <span className="px-2 py-1 bg-stone-100 text-stone-700 text-xs rounded-full">
-                      {item.category}
-                    </span>
-                  </div>
-                </div>
-              </Link>
-            ))}
+           {product?.related_products?.length > 0 && product.related_products.map((item) => (
+  <Link
+    key={item.id}
+    to={`/product/${item.id}`}
+    className="group bg-white rounded-lg overflow-hidden shadow-sm border border-stone-100 hover:shadow-md transition-all duration-500"
+  >
+    <div className="relative h-48 sm:h-64 overflow-hidden">
+      <img
+        src={item.image}
+        alt={item.title}
+        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+      />
+      <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-opacity duration-300" />
+    </div>
+    <div className="p-4 sm:p-6">
+      <h3 className="font-serif text-base sm:text-lg text-stone-800 mb-2 group-hover:text-amber-700 transition-colors">
+        {item.title}
+      </h3>
+      <p className="text-sm sm:text-base text-stone-600 mb-3">{item.artist}</p>
+      <div className="flex items-center justify-between">
+        <span className="text-lg sm:text-xl font-medium text-stone-800">
+          ₹{item.price.toLocaleString()}
+        </span>
+        <span className="px-2 py-1 bg-stone-100 text-stone-700 text-xs rounded-full">
+          {item.category}
+        </span>
+      </div>
+    </div>
+  </Link>
+))}
+
           </div>
         </motion.div>
       </div>
@@ -1290,8 +1169,8 @@ Castellano's years of study in Florence are evident in her understanding of Rena
                           {product.dimensions.height}"
                         </p>
                         <p className="text-sm sm:text-base text-stone-600">
-                          ({(product.dimensions.width * 2.54).toFixed(1)}cm ×{" "}
-                          {(product.dimensions.height * 2.54).toFixed(1)}cm)
+{((product.dimensions?.width ?? 0) * 2.54).toFixed(1)}cm ×{" "}
+{((product.dimensions?.height ?? 0) * 2.54).toFixed(1)}cm)
                         </p>
                       </div>
                     </div>
@@ -1330,4 +1209,6 @@ Castellano's years of study in Florence are evident in her understanding of Rena
   );
 };
 
-export default ProductDetail;
+export default ProductDetailPage;
+// Note: Ensure to adjust the import path for useCart based on your project structure.
+// This component assumes that the product data structure includes fields like title, artist, price, images
