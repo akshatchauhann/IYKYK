@@ -1,371 +1,139 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+
 import {
-  ChevronRight,
-  ArrowLeft,
-  Lock,
-  MapPin,
   CreditCard,
-  Package,
+  MapPin,
+  Calendar,
+  Lock,
+  Truck,
+  ArrowRight,
   CheckCircle,
-  Edit,
+  Package,
   Plus,
-  X,
+  Edit,
   Trash2,
   Save,
+  ArrowLeft,
+  X,
 } from "lucide-react";
+import { Link } from "react-router-dom";
 
-const Checkout = () => {
-  const [activeStep, setActiveStep] = useState(1);
-  const [selectedAddressId, setSelectedAddressId] = useState(null);
-  const [paymentMethod, setPaymentMethod] = useState(null);
-  const [savedAddresses, setSavedAddresses] = useState([]);
-  const [loadingAddresses, setLoadingAddresses] = useState(true);
-  const [fetchError, setFetchError] = useState(null);
-  const [notifications, setNotifications] = useState([]);
-  const [showAddressForm, setShowAddressForm] = useState(false);
-  const [editingAddress, setEditingAddress] = useState(null);
-  const [addressForm, setAddressForm] = useState({
-    type: "home",
-    name: "",
+const CheckoutPage = () => {
+const [cartItems, setCartItems] = useState([]);
+const [loadingCart, setLoadingCart] = useState(true);
+const [notifications, setNotifications] = useState([]);
+const [fetchError, setFetchError] = useState(null);
+const stepIndicators = [
+  { number: 1, label: "Shipping", icon: MapPin },
+  { number: 2, label: "Payment", icon: CreditCard },
+  { number: 3, label: "Review", icon: CheckCircle },
+];
+const [currentStep, setCurrentStep] = useState(1);
+
+const [selectedAddressId, setSelectedAddressId] = useState(null);
+const [showAddressForm, setShowAddressForm] = useState(false);
+const [savedAddresses, setSavedAddresses] = useState([]);
+const [editingAddress, setEditingAddress] = useState(false);
+const [addressForm, setAddressForm] = useState({
+  nickname: "",
+  street: "",
+  city: "",
+  state: "",
+  zip: "",
+  phone: "",
+  type: "home",
+});
+
+const closeAddressForm = () => {
+  setShowAddressForm(false);
+};
+
+const showNotification = (message, type = "success") => {
+  const id = Date.now().toString();
+  setNotifications((prev) => [...prev, { id, message, type }]);
+  // Remove notification after 3 seconds
+  setTimeout(() => {
+    setNotifications((prev) => prev.filter((notif) => notif.id !== id));
+  }, 3000);
+};
+
+const handleAddAddress = () => {
+  // Add the new address to savedAddresses
+  setSavedAddresses((prev) => [...prev, { ...addressForm, _id: Date.now().toString() }]);
+  // Reset the address form
+  setAddressForm({
+    nickname: "",
     street: "",
-    apartment: "",
     city: "",
     state: "",
     zip: "",
-    country: "India",
     phone: "",
-    instructions: "",
-    isDefault: false,
+    type: "home",
   });
+  // Close the address form modal
+  setShowAddressForm(false);
+};
 
-  // Remove any usage of zipCode and replace with zip in openEditForm and other places
-
-  const cartItems = [
-    {
-      id: "6870de87d012d44ca6daac88",
-      title: "Painting1",
-      artist: "abcd",
-      price: 1000,
-      image: "https://example.com/image1.jpg",
-      medium: "Painting",
-      dimensions: '24" x 36"',
-    },
-    {
-      id: "6870de87d012d44ca6daac89",
-      title: "Painting2",
-      artist: "efgh",
-      price: 1500,
-      image: "https://example.com/image2.jpg",
-      medium: "Painting",
-      dimensions: '18" x 24"',
-    },
-  ];
-
-  const subtotal = cartItems.reduce((sum, item) => sum + item.price, 0);
-  const tax = subtotal * 0.0875;
-  const shipping = subtotal > 1000 ? 0 : 50;
-  const total = subtotal + tax + shipping;
-
-  const selectedAddress = savedAddresses.find(
-    (addr) => addr._id === selectedAddressId
-  );
-
-  // Address management functions
-  const handleAddAddress = async () => {
-    try {
-      const res = await fetch("http://localhost:5005/addresses", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify(addressForm),
-      });
-
-      if (res.ok) {
-        const newAddress = await res.json();
-        setSavedAddresses((prev) => [...prev, newAddress]);
-        setShowAddressForm(false);
-        setAddressForm({
-          type: "home",
-          name: "",
-          street: "",
-          apartment: "",
-          city: "",
-          state: "",
-          zip: "",
-          country: "India",
-          phone: "",
-          instructions: "",
-          isDefault: false,
-        });
-        showNotification("Address added successfully!", "success");
-      } else {
-        showNotification("Failed to add address", "error");
-      }
-    } catch (err) {
-      showNotification("Error adding address", "error");
-    }
-  };
-
-  const handleEditAddress = async () => {
-    try {
-      const res = await fetch(
-        `http://localhost:5005/addresses/${editingAddress._id}`,
-        {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-          body: JSON.stringify(addressForm),
-        }
-      );
-
-      if (res.ok) {
-        const updatedAddress = await res.json();
-        setSavedAddresses((prev) =>
-          prev.map((addr) =>
-            addr._id === editingAddress._id ? updatedAddress : addr
-          )
-        );
-        setEditingAddress(null);
-        setShowAddressForm(false);
-        setAddressForm({
-          type: "home",
-          name: "",
-          street: "",
-          apartment: "",
-          city: "",
-          state: "",
-          zip: "",
-          country: "India",
-          phone: "",
-          instructions: "",
-          isDefault: false,
-        });
-        showNotification("Address updated successfully!", "success");
-      } else {
-        showNotification("Failed to update address", "error");
-      }
-    } catch (err) {
-      showNotification("Error updating address", "error");
-    }
-  };
-
-  const handleDeleteAddress = async (addressId) => {
-    try {
-      const res = await fetch(`http://localhost:5005/addresses/${addressId}`, {
-        method: "DELETE",
-        credentials: "include",
-      });
-
-      if (res.ok) {
-        setSavedAddresses((prev) =>
-          prev.filter((addr) => addr._id !== addressId)
-        );
-        if (selectedAddressId === addressId) {
-          setSelectedAddressId(null);
-        }
-        showNotification("Address deleted successfully!", "success");
-      } else {
-        showNotification("Failed to delete address", "error");
-      }
-    } catch (err) {
-      showNotification("Error deleting address", "error");
-    }
-  };
-
-  const openEditForm = (address) => {
-    setEditingAddress(address);
-    setAddressForm({
-      name: address.name || "",
-      street: address.street || "",
-      city: address.city || "",
-      state: address.state || "",
-      country: address.country || "India",
-      zip: address.zip || "",
-      phone: address.phone || "",
-      type: address.type || "home",
-      instructions: address.instructions || "",
-      isDefault: address.isDefault,
-    });
-    setShowAddressForm(true);
-  };
-
-  const closeAddressForm = () => {
-    setShowAddressForm(false);
-    setEditingAddress(null);
-    setAddressForm({
-      type: "home",
-      name: "",
-      street: "",
-      apartment: "",
-      city: "",
-      state: "",
-      zip: "",
-      country: "India",
-      phone: "",
-      instructions: "",
-      isDefault: false,
-    });
-  };
-
-  // Notification system
-  const showNotification = (message, type = "success") => {
-    const id = Date.now();
-    setNotifications((prev) => [...prev, { id, message, type }]);
-    setTimeout(() => {
-      setNotifications((prev) => prev.filter((n) => n.id !== id));
-    }, 3000);
-  };
-
-  useEffect(() => {
-    // Load Razorpay script
-    const script = document.createElement("script");
-    script.src = "https://checkout.razorpay.com/v1/checkout.js";
-    script.async = true;
-    document.body.appendChild(script);
-
-    // Fetch addresses
-    const fetchAddresses = async () => {
-      try {
-        const res = await fetch("http://localhost:5005/addresses", {
-          credentials: "include",
-        });
-
-        if (!res.ok) throw new Error("Failed to fetch addresses");
-        const data = await res.json();
-        setSavedAddresses(data || []);
-      } catch (err) {
-        setFetchError(err.message);
-      } finally {
-        setLoadingAddresses(false);
-      }
-    };
-
-    fetchAddresses();
-  }, []);
-
-  const handlePlaceOrder = async () => {
-    const orderPayload = {
-      addressId: selectedAddressId,
-      items: cartItems,
-      total,
-      paymentMethod,
-    };
-
-    if (paymentMethod === "cod") {
-      const res = await fetch("http://localhost:5005/payments/cod", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify(orderPayload),
-      });
-      if (res.ok) showNotification("✅ Order placed via COD!", "success");
-    } else {
-      // Use init order API to get orderId
-      const initRes = await fetch("http://localhost:5005/orders/init", {
-        method: "POST",
-        credentials: "include",
-      });
-
-      if (!initRes.ok) {
-        showNotification("Failed to initialize order", "error");
-        return;
-      }
-
-      const initData = await initRes.json();
-      const orderId = initData.orderId;
-
-      // Use existing create order API with the orderId from init API
-      const createOrderRes = await fetch(
-        `http://localhost:5005/payments/create/${orderId}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-          body: JSON.stringify({
-            amount: total,
-            items: cartItems,
-          }),
-        }
-      );
-
-      if (!createOrderRes.ok) {
-        showNotification("Failed to create Razorpay order", "error");
-        return;
-      }
-
-      const createOrderData = await createOrderRes.json();
-
-      if (createOrderData && createOrderData.razorpayOrder) {
-        const keyRes = await fetch("http://localhost:5005/payments/key");
-        const keyData = await keyRes.json();
-        const razorpayKey = keyData.key || "YOUR_RAZORPAY_KEY";
-
-        const options = {
-          key: razorpayKey,
-          amount: createOrderData.razorpayOrder.amount,
-          currency: createOrderData.razorpayOrder.currency,
-          name: "Art Store",
-          description: "Order Payment",
-          order_id: createOrderData.razorpayOrder.id,
-          handler: function (response) {
-            fetch("http://localhost:5005/payments/verify", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              credentials: "include",
-              body: JSON.stringify({
-                razorpay_order_id: response.razorpay_order_id,
-                razorpay_payment_id: response.razorpay_payment_id,
-                razorpay_signature: response.razorpay_signature,
-                orderDetails: orderPayload,
-              }),
-            }).then(() => showNotification("🎉 Payment Success!", "success"));
-          },
-          theme: { color: "#f59e0b" },
-        };
-        const rzp = new window.Razorpay(options);
-        rzp.open();
-      }
-    }
-  };
-
-  const stepIndicators = [
-    { number: 1, title: "Shipping", icon: MapPin },
-    { number: 2, title: "Payment", icon: CreditCard },
-    { number: 3, title: "Review", icon: Package },
-  ];
-
+  // Define the missing style functions for step indicators
   const getStepStyle = (stepNumber) => {
-    if (activeStep > stepNumber) {
-      // Completed steps - dark stone with checkmark
-      return "bg-stone-900 text-white";
-    } else if (activeStep === stepNumber) {
-      // Current active step - amber
+    if (currentStep === stepNumber) {
       return "bg-amber-600 text-white";
+    } else if (currentStep > stepNumber) {
+      return "bg-green-600 text-white";
     } else {
-      // Future steps - light gray
-      return "bg-stone-200 text-stone-500";
+      return "bg-stone-300 text-stone-600";
+    }
+  };
+
+  const getStepTextStyle = (stepNumber) => {
+    if (currentStep === stepNumber) {
+      return "text-amber-600 font-semibold";
+    } else if (currentStep > stepNumber) {
+      return "text-green-600";
+    } else {
+      return "text-stone-400";
     }
   };
 
   const getConnectorStyle = (stepNumber) => {
-    if (activeStep > stepNumber) {
-      return "bg-stone-900";
+    if (currentStep > stepNumber) {
+      return "bg-green-600";
     } else {
       return "bg-stone-300";
     }
   };
 
-  const getStepTextStyle = (stepNumber) => {
-    if (activeStep >= stepNumber) {
-      return "text-stone-800";
-    } else {
-      return "text-stone-500";
-    }
-  };
+  useEffect(() => {
+    const fetchCart = async () => {
+      try {
+        const res = await fetch("http://localhost:5005/cart", {
+          credentials: "include",
+        });
+        if (!res.ok) throw new Error("Failed to fetch cart");
+        const data = await res.json();
+        setCartItems(data.items || []);
+      } catch (err) {
+        console.error("Error fetching cart:", err);
+      } finally {
+        setLoadingCart(false);
+      }
+    };
+
+    fetchCart();
+  }, []);
+
+  const subtotal = cartItems.reduce(
+    (sum, item) => sum + item.product.price * item.quantity,
+    0
+  );
+  const tax = subtotal * 0.0875;
+  const shipping = subtotal > 1000 ? 0 : 50;
+  const total = subtotal + tax + shipping;
 
   return (
-    <main className="min-h-screen bg-stone-50">
+   
+ <main className="min-h-screen bg-stone-50">
       {/* Notifications */}
       <div className="fixed top-4 right-4 z-50 space-y-2">
         <AnimatePresence>
@@ -427,7 +195,7 @@ const Checkout = () => {
                       step.number
                     )}`}
                   >
-                    {activeStep > step.number ? (
+                    {currentStep > step.number ? (
                       <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6" />
                     ) : (
                       <step.icon className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6" />
@@ -458,7 +226,7 @@ const Checkout = () => {
           <div className="lg:col-span-2">
             <AnimatePresence mode="wait">
               {/* Step 1: Address Selection */}
-              {activeStep === 1 && (
+              {currentStep === 1 && (
                 <motion.div
                   key="step1"
                   initial={{ opacity: 0, x: 20 }}
@@ -474,7 +242,7 @@ const Checkout = () => {
                     </h2>
                   </div>
 
-                  {loadingAddresses ? (
+                  {loadingCart ? (
                     <div className="text-center py-8">
                       <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-stone-900"></div>
                       <p className="mt-4 text-stone-600 font-light">
@@ -686,7 +454,7 @@ const Checkout = () => {
               )}
 
               {/* Step 2: Payment Selection */}
-              {activeStep === 2 && (
+              {currentStep === 2 && (
                 <motion.div
                   key="step2"
                   initial={{ opacity: 0, x: 20 }}
@@ -800,7 +568,7 @@ const Checkout = () => {
               )}
 
               {/* Step 3: Review & Confirm */}
-              {activeStep === 3 && (
+              {currentStep === 3 && (
                 <motion.div
                   key="step3"
                   initial={{ opacity: 0, x: 20 }}
@@ -1170,7 +938,8 @@ const Checkout = () => {
         </AnimatePresence>
       </div>
     </main>
+
   );
 };
 
-export default Checkout;
+export default CheckoutPage;

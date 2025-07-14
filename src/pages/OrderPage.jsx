@@ -43,7 +43,7 @@ const Orders = () => {
   useEffect(() => {
     const fetchOrders = async () => {
       try {
-        const response = await fetch("/api/orders", {
+        const response = await fetch("http://localhost:5005/orders", {
           credentials: "include",
           headers: {
             "Content-Type": "application/json",
