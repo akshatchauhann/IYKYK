@@ -1,4 +1,3 @@
-// models/Product.js
 const mongoose = require("mongoose");
 
 const productSchema = new mongoose.Schema(
@@ -23,9 +22,8 @@ const productSchema = new mongoose.Schema(
       min: [0, "Price cannot be negative"],
     },
     category: {
-      type: String,
-      required: [true, "Category is required"],
-      enum: ["Painting", "Photography", "Drawing", "Poster", "Maps"], // Adjust categories as needed
+      main: { type: String, required: true },
+      sub: { type: String, required: true },
     },
 
     images: {

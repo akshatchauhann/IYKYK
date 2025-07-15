@@ -43,7 +43,10 @@ exports.createProduct = async (req, res) => {
       price,
       discount,
       artist,
-      category,
+      category: {
+        main: req.body.category_main,
+        sub: req.body.category_sub,
+      },
       stock,
       images: imageUrls,
     });
