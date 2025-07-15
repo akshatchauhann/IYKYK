@@ -170,7 +170,7 @@ const Shop = () => {
   // Enhanced filtering logic
   const filteredArtworks = artworks.filter((artwork) => {
     const matchesFilter =
-      selectedFilter === "all" || artwork.category === selectedFilter;
+      selectedFilter === "all" || artwork.category.main === selectedFilter;
 
     const matchesSearch =
       !searchQuery ||
@@ -249,7 +249,7 @@ const Shop = () => {
           artist: product.artist,
           price: product.price,
           image: product.images[0],
-          category: product.category,
+          category: product.category.main,
         });
         newFavorites.add(product._id);
         showNotification(`${product.name} added to wishlist.`, "success");
@@ -645,7 +645,7 @@ const Shop = () => {
                     {/* Category Badge */}
                     <div className="mb-2">
                       <span className="inline-block px-2 py-1 text-xs bg-amber-100 text-amber-800 rounded-full font-medium">
-                        {artwork.category}
+                        {artwork.category?.main}
                       </span>
                     </div>
 
