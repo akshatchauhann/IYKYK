@@ -1,5 +1,8 @@
 // Addtocart.jsx - Hook + Cart API with Cookie-based Auth
+
 import { useState } from "react";
+import { useRealTimeData } from "../../context/realTimeDataContext";
+
 
 // ✅ Backend URL
 const API_BASE_URL = "http://localhost:5005/cart";
@@ -113,13 +116,18 @@ export const useCart = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  const handleCartAction = async (action, successMessage) => {
+  const { cartCount, setCartCount } = useRealTimeData();
+
+  const handleCartAction = async (action, successMessage, quantity = 0) => {
     setLoading(true);
     setError(null);
 
     try {
       const result = await action();
       if (successMessage) console.log(successMessage); // You can use toast here
+      if (quantity > 0) {
+        setCartCount(cartCount + quantity);
+      }
       return result;
     } catch (err) {
       setError(err.message);
@@ -134,10 +142,11 @@ export const useCart = () => {
     error,
 
     // Core functions
-    addToCart: (productId, quantity, options) =>
+    addToCart: (productId, quantity = 1, options) =>
       handleCartAction(
         () => cartService.addToCart(productId, quantity, options),
-        "Item added to cart successfully!"
+        "Item added to cart successfully!",
+        quantity
       ),
 
     bulkAddToCart: (items) =>
@@ -155,8 +164,12 @@ export const useCart = () => {
     removeFromCart: (productId) =>
       handleCartAction(
         () => cartService.removeFromCart(productId),
-        "Item removed from cart."
-      ),
+        "Item removed from cart.",
+        0
+      ).then(() => {
+        // Decrement cart count by 1 after successful removal
+        setCartCount(cartCount > 0 ? cartCount - 1 : 0);
+      }),
 
     getCart: () => cartService.getCart(),
 

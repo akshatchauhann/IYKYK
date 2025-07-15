@@ -23,11 +23,13 @@ import {
 import { useCart } from '../components/common/Addtocart'; // Adjust path as needed
 
 // API Configuration
-const API_BASE_URL = 'http://localhost:5000/api';
+const API_BASE_URL = 'http://localhost:5005';
 
 // Helper function to get auth token
 const getAuthToken = () => {
-  return localStorage.getItem('authToken');
+  const token = localStorage.getItem('token');
+  console.log("DEBUG: Retrieved token from localStorage:", token);
+  return token;
 };
 
 // Helper function to handle API responses
@@ -39,78 +41,59 @@ const handleApiResponse = async (response) => {
   return await response.json();
 };
 
-// Wishlist Service (separate from cart)
-const wishlistService = {
-  // Remove item from wishlist
-  removeFromWishlist: async (productId) => {
-    try {
-      const token = getAuthToken();
-      
-      if (!token) {
-        throw new Error('Authentication required. Please log in.');
+  // Wishlist Service (separate from cart)
+  const wishlistService = {
+    // Remove item from wishlist
+    removeFromWishlist: async (productId) => {
+      try {
+        // Removed token check for cookie-based auth
+        const response = await fetch(`${API_BASE_URL}/wishlist/remove/${productId}`, {
+          method: 'DELETE',
+          credentials: 'include',
+        });
+        
+        return await handleApiResponse(response);
+      } catch (error) {
+        console.error('Error removing from wishlist:', error);
+        throw error;
       }
+    },
 
-      const response = await fetch(`${API_BASE_URL}/wishlist/remove/${productId}`, {
-        method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
-      });
-      
-      return await handleApiResponse(response);
-    } catch (error) {
-      console.error('Error removing from wishlist:', error);
-      throw error;
-    }
-  },
-
-  // Get wishlist items
-  getWishlist: async () => {
-    try {
-      const token = getAuthToken();
-      
-      if (!token) {
-        throw new Error('Authentication required. Please log in.');
+    // Get wishlist items
+    getWishlist: async () => {
+      try {
+        // Removed token check for cookie-based auth
+        const response = await fetch(`${API_BASE_URL}/wishlist`, {
+          credentials: 'include',
+        });
+        
+        return await handleApiResponse(response);
+      } catch (error) {
+        console.error('Error fetching wishlist:', error);
+        throw error;
       }
+    },
 
-      const response = await fetch(`${API_BASE_URL}/wishlist`, {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
-      });
-      
-      return await handleApiResponse(response);
-    } catch (error) {
-      console.error('Error fetching wishlist:', error);
-      throw error;
-    }
-  },
-
-  // Remove multiple items from wishlist
-  removeMultipleFromWishlist: async (productIds) => {
-    try {
-      const token = getAuthToken();
-      
-      if (!token) {
-        throw new Error('Authentication required. Please log in.');
+    // Remove multiple items from wishlist
+    removeMultipleFromWishlist: async (productIds) => {
+      try {
+        // Removed token check for cookie-based auth
+        const response = await fetch(`${API_BASE_URL}/wishlist/remove-multiple`, {
+          method: 'DELETE',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ productIds }),
+          credentials: 'include',
+        });
+        
+        return await handleApiResponse(response);
+      } catch (error) {
+        console.error('Error removing multiple items from wishlist:', error);
+        throw error;
       }
-
-      const response = await fetch(`${API_BASE_URL}/wishlist/remove-multiple`, {
-        method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ productIds }),
-      });
-      
-      return await handleApiResponse(response);
-    } catch (error) {
-      console.error('Error removing multiple items from wishlist:', error);
-      throw error;
-    }
-  },
-};
+    },
+  };
 
 const Wishlist = () => {
   const [wishlistItems, setWishlistItems] = useState([]);

@@ -20,12 +20,14 @@ import Notifications from "./pages/NotificationsPage";
 import Checkout from "./pages/CheckoutPage";
 import PaymentsPage from "./pages/PaymentsPage";
 import Settings from "./pages/SettingsPage";
-import ReviewPage from "./pages/ReviewPage"
+import ReviewPage from "./pages/ReviewPage";
 
 // Admin Components
 import AdminSignup from "./pages/Admin/AdminSignup";
 import AdminLogin from "./pages/Admin/AdminLogin";
 import AdminDashboard from "./pages/Admin/AdminDashboard";
+
+import { RealTimeDataProvider } from "./context/realTimeDataContext";
 
 // Component to conditionally show floating text
 const ConditionalFloatingText = () => {
@@ -57,14 +59,16 @@ const AdminLayout = ({ children }) => (
 
 // Main App Layout - shows navbar and footer
 const MainLayout = ({ children }) => (
-  <div className="relative">
-    <CustomCursor />
-    <ScrollToTop />
-    <ConditionalFloatingText />
-    <Navbar />
-    {children}
-    <Footer />
-  </div>
+  <RealTimeDataProvider>
+    <div className="relative">
+      <CustomCursor />
+      <ScrollToTop />
+      <ConditionalFloatingText />
+      <Navbar />
+      {children}
+      <Footer />
+    </div>
+  </RealTimeDataProvider>
 );
 
 const App = () => {
@@ -129,8 +133,7 @@ const App = () => {
               <Route path="/checkout" element={<Checkout />} />
               <Route path="/payments" element={<PaymentsPage />} />
               <Route path="/settings" element={<Settings />} />
-              <Route path="/review" element={<ReviewPage />} />
-
+              <Route path="/review" element={<ReviewPage />}/>
 
               {/* Category routes for shop filtering */}
               <Route path="/shop/category/:category" element={<Shop />} />

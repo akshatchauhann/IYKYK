@@ -13,6 +13,7 @@ import UserProfileDropdown from "./userProfileDropdown";
 import CategoryDropdown from "./categoryDropdown";
 import SearchComponent from "./SearchComponent";
 import { useAuth } from "../../context/authContext";
+import { useRealTimeData } from "../../context/realTimeDataContext";
 
 // Constants
 const NAVIGATION_ITEMS = [
@@ -54,22 +55,6 @@ const HamburgerIcon = ({ isOpen }) => (
   </svg>
 );
 
-const NotificationIcon = () => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    className="w-6 h-6"
-    fill="none"
-    viewBox="0 0 24 24"
-    stroke="currentColor"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={1.5}
-      d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
-    />
-  </svg>
-);
 
 const WishlistIcon = () => (
   <svg
@@ -233,15 +218,19 @@ const Navbar = () => {
 
   const { isLoggedIn, logout } = useAuth();
 
-  // Mock counts - in real app, these would come from context/props
-  const counts = useMemo(
-    () => ({
-      cart: 3,
-      notification: 2,
-      wishlist: 5,
-    }),
-    []
-  );
+// Mock counts - in real app, these would come from context/props
+// const counts = useMemo(
+//   () => ({
+//     cart: 3,
+//     notification: 2,
+//     wishlist: 5,
+//   }),
+//   []
+// );
+
+
+
+const { cartCount, wishlistCount, notificationCount } = useRealTimeData();
 
   const location = useLocation();
   const navigate = useNavigate();
@@ -414,21 +403,15 @@ const Navbar = () => {
   const renderUserActions = () => (
     <>
       <ActionButton
-        onClick={navigationHandlers.notifications}
-        icon={NotificationIcon}
-        count={counts.notification}
-        ariaLabel="Notifications"
-      />
-      <ActionButton
         onClick={navigationHandlers.wishlist}
         icon={WishlistIcon}
-        count={counts.wishlist}
+        count={wishlistCount}
         ariaLabel="Wishlist"
       />
       <ActionButton
         onClick={navigationHandlers.cart}
         icon={CartIcon}
-        count={counts.cart}
+        count={cartCount}
         ariaLabel="Cart"
       />
       <UserProfileDropdown

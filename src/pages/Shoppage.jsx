@@ -21,6 +21,62 @@ import Waves from "../components/animations/wave_bgeffect"; // or wherever your 
 // Import the common cart service and hook
 import { useCart } from "../components/common/Addtocart"; // Adjust path as needed
 
+const API_BASE_URL = 'http://localhost:5005';
+
+const wishlistService = {
+  addToWishlist: async (productId) => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/wishlist/add`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ productId }),
+        credentials: 'include',
+      });
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
+      }
+      return await response.json();
+    } catch (error) {
+      console.error('Error adding to wishlist:', error);
+      throw error;
+    }
+  },
+  removeFromWishlist: async (productId) => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/wishlist/remove/${productId}`, {
+        method: 'DELETE',
+        credentials: 'include',
+      });
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
+      }
+      return await response.json();
+    } catch (error) {
+      console.error('Error removing from wishlist:', error);
+      throw error;
+    }
+  },
+  getWishlist: async () => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/wishlist`, {
+        credentials: 'include',
+      });
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
+      }
+      return await response.json();
+    } catch (error) {
+      console.error('Error fetching wishlist:', error);
+      throw error;
+    }
+  }
+};
+
 const Shop = () => {
   const [selectedFilter, setSelectedFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
@@ -36,6 +92,22 @@ const Shop = () => {
   const [artworks, setArtworks] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [fetchError, setFetchError] = useState(null);
+
+  // Fetch wishlist on mount to initialize favorites
+  useEffect(() => {
+    const fetchWishlist = async () => {
+      try {
+        const wishlist = await wishlistService.getWishlist();
+        if (wishlist && wishlist.items) {
+          const favSet = new Set(wishlist.items.map(item => item.product._id || item.product));
+          setFavorites(favSet);
+        }
+      } catch (error) {
+        console.error('Failed to fetch wishlist on shop page:', error);
+      }
+    };
+    fetchWishlist();
+  }, []);
 
   // Pagination state
   const [offset, setOffset] = useState(0);
@@ -234,14 +306,27 @@ const Shop = () => {
     navigate(location.pathname, { replace: true });
   };
 
-  const toggleFavorite = (id) => {
+  const toggleFavorite = async (id) => {
     const newFavorites = new Set(favorites);
     if (newFavorites.has(id)) {
-      newFavorites.delete(id);
+      try {
+        await wishlistService.removeFromWishlist(id);
+        newFavorites.delete(id);
+        setFavorites(newFavorites);
+        showNotification('Removed from wishlist', 'success');
+      } catch (error) {
+        showNotification(error.message || 'Failed to remove from wishlist', 'error');
+      }
     } else {
-      newFavorites.add(id);
+      try {
+        await wishlistService.addToWishlist(id);
+        newFavorites.add(id);
+        setFavorites(newFavorites);
+        showNotification('Added to wishlist', 'success');
+      } catch (error) {
+        showNotification(error.message || 'Failed to add to wishlist', 'error');
+      }
     }
-    setFavorites(newFavorites);
   };
 
   const handleLoadMore = () => {
