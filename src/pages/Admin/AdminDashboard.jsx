@@ -34,6 +34,9 @@ const BASE_URL = "http://localhost:5005";
 const ResponsiveTabsList = ({ children, className = "" }) => {
   const [showMobileMenu, setShowMobileMenu] = useState(false);
 
+
+
+
   return (
     <div className="w-full mb-6 sm:mb-8">
       {/* Mobile Dropdown Menu (xs to sm) */}
@@ -143,8 +146,11 @@ const AdminDashboard = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [imageFiles, setImageFiles] = useState([]);
   const [previewUrls, setPreviewUrls] = useState([]);
-const [selectedCategory, setSelectedCategory] = useState("all");
-const [categories, setCategories] = useState([]);
+  const [selectedCategory, setSelectedCategory] = useState("all");
+  const [categories, setCategories] = useState([]);
+  const [mainCategory, setMainCategory] = useState("");
+  const [subCategory, setSubCategory] = useState("");
+
   const [selectedCustomer, setSelectedCustomer] = useState(null);
   const [loadingProfile, setLoadingProfile] = useState(false);
   const [activeTab, setActiveTab] = useState("addProduct");
@@ -283,8 +289,10 @@ const [categories, setCategories] = useState([]);
     formData.append("price", Number(form.price.value));
     formData.append("discount", Number(form.discount.value));
     formData.append("artist", form.artist.value);
-    formData.append("category", form.category.value);
-    formData.append("stock", form.stock.value);
+    formData.append("category[main]", mainCategory);
+    formData.append("category[sub]", subCategory);
+
+   formData.append("stock", form.stock.value);
 
     // ✅ Append multiple images to 'images' field
     for (const file of imageFiles) {
@@ -654,24 +662,86 @@ const [categories, setCategories] = useState([]);
                     placeholder="Describe the artwork, its inspiration, and unique qualities..."
                     required
                     rows={3}
-                    className="w-full px-3 sm:px-4 py-2 sm:py-3 rounded-xl border border-stone-300/50 bg-white/80 backdrop-blur-sm text-stone-800 placeholder-stone-500 focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500 transition-all duration-300 ease-out hover:border-amber-400/50 hover:bg-white resize-none text-sm sm:text-base"
-                  />
-                </div>
-
-                {/* Enhanced grid for category and stock */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-stone-700">
-                      Category <span className="text-red-500">*</span>
-                    </label>
-                    <Input
-                      name="category"
-                      placeholder="e.g., Abstract, Landscape, Portrait"
-                      required
-                      type="text"
-                      className="text-sm sm:text-base"
+                      className="w-full px-3 sm:px-4 py-2 sm:py-3 rounded-xl border border-stone-300/50 bg-white/80 backdrop-blur-sm text-stone-800 placeholder-stone-500 focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500 transition-all duration-300 ease-out hover:border-amber-400/50 hover:bg-white resize-none text-sm sm:text-base"
                     />
                   </div>
+  
+                  {/* Enhanced grid for category and stock */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+                   {/* Main Category */}
+                   <div className="space-y-2">
+                     <label className="text-sm font-medium text-stone-700">
+                       Main Category <span className="text-red-500">*</span>
+                     </label>
+                     <select
+                       required
+                       className="w-full px-4 py-2 rounded-xl border border-stone-300/50 bg-white/80 backdrop-blur-sm text-stone-800 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500"
+                       value={mainCategory}
+                       onChange={(e) => {
+                           setMainCategory(e.target.value);
+                         setSubCategory("");
+                       }}
+                     >
+                       <option value="">Select Main Category</option>
+                       <option value="Artwork">Artwork</option>
+                       <option value="Poster">Poster</option>
+                       <option value="Map">Map</option>
+                       <option value="Documents">Documents</option>
+                     </select>
+                   </div>
+                 
+                   {/* Subcategory */}
+                   <div className="space-y-2">
+                     <label className="text-sm font-medium text-stone-700">
+                       Subcategory <span className="text-red-500">*</span>
+                     </label>
+                     <select
+                       name="category"
+                       required
+                       disabled={!mainCategory}
+                       className="w-full px-4 py-2 rounded-xl border border-stone-300/50 bg-white/80 backdrop-blur-sm text-stone-800 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500 disabled:opacity-50"
+                       value={subCategory}
+                       onChange={(e) => setSubCategory(e.target.value)}
+                     >
+                       <option value="">Select Subcategory</option>
+                       {mainCategory === "Artwork" && (
+                         <>
+                           <option value="Indian Modern">Indian Modern</option>
+                           <option value="Indian Contemporary">Indian Contemporary</option>
+                           <option value="Foreign Modern">Foreign Modern</option>
+                           <option value="Foreign Contemporary">Foreign Contemporary</option>
+                           <option value="Hindu">Hindu</option>
+                           <option value="Mughal">Mughal</option>
+                         </>
+                       )}
+                       {mainCategory === "Poster" && (
+                         <>
+                           <option value="Indian Advertising">Indian Advertising</option>
+                           <option value="Foreign Advertising">Foreign Advertising</option>
+                           <option value="Indian Movies & Television Shows">Indian Movies & Television Shows</option>
+                           <option value="Foreign Movies & Television Shows">Foreign Movies & Television Shows</option>
+                           <option value="Indian Historical">Indian Historical</option>
+                           <option value="Foreign Historical">Foreign Historical</option>
+                           <option value="Cartoon Characters">Cartoon Characters</option>
+                         </>
+                       )}
+                       {mainCategory === "Map" && (
+                         <>
+                           <option value="Indian Antiquarian">Indian Antiquarian</option>
+                           <option value="Foreign Antiquarian">Foreign Antiquarian</option>
+                         </>
+                       )}
+                       {mainCategory === "Documents" && (
+                         <>
+                           <option value="Historical">Historical</option>
+                           <option value="Science and Mathematics">Science and Mathematics</option>
+                           <option value="Notable Personalities">Notable Personalities</option>
+                         </>
+                       )}
+                     </select>
+                   </div>
+                 </div>
+
 
                   <div className="space-y-2">
                     <label className="text-sm font-medium text-stone-700">
@@ -686,7 +756,7 @@ const [categories, setCategories] = useState([]);
                       className="text-sm sm:text-base"
                     />
                   </div>
-                </div>
+                
 
                 {/* Enhanced responsive image upload */}
                 <div className="space-y-3 sm:space-y-4">

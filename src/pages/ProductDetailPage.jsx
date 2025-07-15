@@ -29,6 +29,7 @@ import {
 import { useCart } from "../components/common/Addtocart"; // ✅ adjust path as needed
 import { motion, AnimatePresence } from "framer-motion";
 
+// ✅ Get wishlist from localStorage
 const getStoredWishlist = () => {
   try {
     const stored = localStorage.getItem("wishlist");
@@ -136,6 +137,24 @@ const ProductDetailPage = () => {
     setZoomPosition({ x, y });
   };
 
+<<<<<<< HEAD
+  const handleAddToCart = async () => {
+    if (!product) return;
+
+    try {
+      await addToCart(product._id || product.id, quantity, {
+        name: product.name || product.title,
+        artist: product.artist,
+        price: product.price,
+        image: product.images?.[0],
+      });
+    } catch (err) {
+      console.error("Add to cart failed:", err.message);
+    }
+  };
+
+=======
+>>>>>>> b700c316cb828f30d77394e82a657ef9726b29b4
   const toggleFavorite = () => {
     const updated = new Set(wishlist);
     if (updated.has(id)) {
