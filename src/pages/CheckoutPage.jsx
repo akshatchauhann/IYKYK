@@ -1176,4 +1176,4 @@ body: JSON.stringify({
   );
 };
 
-export default Checkout;
+export default Checkout;  
