@@ -109,7 +109,7 @@ const ProductDetailPage = () => {
       try {
         const res = await fetch(
           `http://localhost:5005/products?category=${encodeURIComponent(
-            product.category
+            product.category.main
           )}`
         );
         if (!res.ok) throw new Error("Failed to fetch related products.");
@@ -126,7 +126,7 @@ const ProductDetailPage = () => {
     };
 
     fetchRelatedProducts();
-  }, [product?.category]);
+  }, [product?.category.main]);
 
   // Added handleImageZoom function
   const handleImageZoom = (e) => {
@@ -137,24 +137,6 @@ const ProductDetailPage = () => {
     setZoomPosition({ x, y });
   };
 
-<<<<<<< HEAD
-  const handleAddToCart = async () => {
-    if (!product) return;
-
-    try {
-      await addToCart(product._id || product.id, quantity, {
-        name: product.name || product.title,
-        artist: product.artist,
-        price: product.price,
-        image: product.images?.[0],
-      });
-    } catch (err) {
-      console.error("Add to cart failed:", err.message);
-    }
-  };
-
-=======
->>>>>>> b700c316cb828f30d77394e82a657ef9726b29b4
   const toggleFavorite = () => {
     const updated = new Set(wishlist);
     if (updated.has(id)) {
@@ -226,10 +208,10 @@ const ProductDetailPage = () => {
             </Link>
             <span>/</span>
             <Link
-              to={`/shop?category=${product.category.toLowerCase()}`}
+              to={`/shop?category=${product.category.main}`}
               className="hover:text-amber-600 transition-colors"
             >
-              {product.category}
+              {product.category?.main}
             </Link>
             <span>/</span>
             <span className="text-stone-800">{product.title}</span>
@@ -738,7 +720,7 @@ const ProductDetailPage = () => {
                         ₹{item.price.toLocaleString()}
                       </span>
                       <span className="px-2 py-1 bg-stone-100 text-stone-700 text-xs rounded-full">
-                        {item.category}
+                        {item.category.main}
                       </span>
                     </div>
                   </div>
