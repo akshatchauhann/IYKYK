@@ -124,7 +124,7 @@ const Wishlist = () => {
             price: item.price || 0,
             originalPrice: item.originalPrice,
             image: item.image || item.imageUrl,
-            category: item.category || "Uncategorized",
+            category: item.category.main || "Uncategorized",
             medium: item.medium || "Mixed Media",
             dimensions: item.dimensions || "Various",
             year: item.year || new Date().getFullYear(),
