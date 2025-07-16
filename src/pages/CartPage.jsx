@@ -94,16 +94,18 @@ const Cart = () => {
   };
 
   const subtotal = cartItems.reduce(
-    (sum, i) => sum + i.product.price * i.quantity,
+    (sum, i) => (i?.product?.price ? sum + i.product.price * i.quantity : sum),
     0
   );
+
   const savings = cartItems.reduce(
     (sum, i) =>
-      i.product.originalPrice
+      i?.product?.originalPrice && i?.product?.price
         ? sum + (i.product.originalPrice - i.product.price) * i.quantity
         : sum,
     0
   );
+
   const promoDiscount = appliedPromo
     ? appliedPromo.type === "percentage"
       ? subtotal * appliedPromo.discount
@@ -326,106 +328,124 @@ const Cart = () => {
 
               {cartItems.map((item, index) => (
                 <motion.div
-                  key={item.product._id}
+                  key={item.product?._id || index}
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.6, delay: index * 0.1 }}
-                  className="bg-white border border-stone-200 hover:border-stone-300 transition-all duration-300 rounded-lg overflow-hidden group hover:shadow-lg"
+                  className={`relative bg-white border ${
+                    item.product
+                      ? "border-stone-200 hover:border-stone-300"
+                      : "border-red-300 opacity-50"
+                  } transition-all duration-300 rounded-lg overflow-hidden group hover:shadow-lg`}
                 >
-                  <div className="p-6">
-                    <div className="flex flex-col sm:flex-row gap-6">
-                      <div className="flex-shrink-0 w-full sm:w-32 h-32 bg-stone-100 rounded-lg overflow-hidden">
-                        <img
-                          src={item.product.image}
-                          alt={item.product.title}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        />
-                      </div>
+                  {!item.product && (
+                    <div className="absolute inset-0 bg-white/80 flex items-center justify-center z-10">
+                      <span className="text-red-700 font-semibold">
+                        Item no longer available
+                      </span>
+                    </div>
+                  )}
 
-                      <div className="flex-1 min-w-0">
-                        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4">
-                          <div className="flex-1 min-w-0 mb-4 sm:mb-0">
-                            <h3 className="font-serif text-xl text-stone-800 mb-2 font-light truncate">
-                              {item.product.title}
-                            </h3>
-                            {item.product.artist && (
-                              <p className="text-stone-600 font-light mb-2">
-                                {item.product.artist}
-                              </p>
-                            )}
-                            {item.product.medium && item.product.dimensions && (
-                              <p className="text-sm text-stone-500 font-light">
-                                {item.product.medium} •{" "}
-                                {item.product.dimensions}
-                              </p>
-                            )}
-                          </div>
-
-                          <div className="text-right flex-shrink-0">
-                            <div className="text-xl font-light text-stone-800 mb-1">
-                              ${(item.product.price * item.quantity).toFixed(2)}
-                            </div>
-                            {item.product.originalPrice && (
-                              <div className="text-stone-500 line-through text-sm">
-                                $
-                                {(
-                                  item.product.originalPrice * item.quantity
-                                ).toFixed(2)}
-                              </div>
-                            )}
-                          </div>
+                  {item.product && (
+                    <div className="p-6">
+                      <div className="flex flex-col sm:flex-row gap-6">
+                        <div className="flex-shrink-0 w-full sm:w-32 h-32 bg-stone-100 rounded-lg overflow-hidden">
+                          <img
+                            src={item.product.image}
+                            alt={item.product.title}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          />
                         </div>
 
-                        <div className="flex flex-col sm:flex-row items-center justify-between space-y-4 sm:space-y-0">
-                          <div className="flex items-center space-x-4">
-                            <div className="flex items-center border border-stone-300 rounded-lg overflow-hidden">
-                              <button
-                                onClick={() =>
-                                  updateQuantity(
-                                    item.product._id,
-                                    item.quantity - 1
-                                  )
-                                }
-                                className="p-2 hover:bg-stone-50 transition-colors"
-                              >
-                                <Minus className="w-4 h-4 text-stone-600" />
-                              </button>
-                              <span className="px-4 py-2 text-center min-w-[3rem] font-light">
-                                {item.quantity}
-                              </span>
-                              <button
-                                onClick={() =>
-                                  updateQuantity(
-                                    item.product._id,
-                                    item.quantity + 1
-                                  )
-                                }
-                                className="p-2 hover:bg-stone-50 transition-colors"
-                              >
-                                <Plus className="w-4 h-4 text-stone-600" />
-                              </button>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4">
+                            <div className="flex-1 min-w-0 mb-4 sm:mb-0">
+                              <h3 className="font-serif text-xl text-stone-800 mb-2 font-light truncate">
+                                {item.product.title}
+                              </h3>
+                              {item.product.artist && (
+                                <p className="text-stone-600 font-light mb-2">
+                                  {item.product.artist}
+                                </p>
+                              )}
+                              {item.product.medium &&
+                                item.product.dimensions && (
+                                  <p className="text-sm text-stone-500 font-light">
+                                    {item.product.medium} •{" "}
+                                    {item.product.dimensions}
+                                  </p>
+                                )}
+                            </div>
+
+                            <div className="text-right flex-shrink-0">
+                              <div className="text-xl font-light text-stone-800 mb-1">
+                                $
+                                {(item.product.price * item.quantity).toFixed(
+                                  2
+                                )}
+                              </div>
+                              {item.product.originalPrice && (
+                                <div className="text-stone-500 line-through text-sm">
+                                  $
+                                  {(
+                                    item.product.originalPrice * item.quantity
+                                  ).toFixed(2)}
+                                </div>
+                              )}
                             </div>
                           </div>
 
-                          <div className="flex items-center space-x-3">
-                            <button
-                              onClick={() => saveForLater(item)}
-                              className="flex items-center space-x-2 px-4 py-2 border border-stone-300 text-stone-700 hover:bg-stone-50 transition-colors rounded-lg font-light"
-                            >
-                              <Heart className="w-4 h-4" />
-                              <span>Save for Later</span>
-                            </button>
-                            <button
-                              onClick={() => removeItem(item.product._id)}
-                              className="p-2 border border-stone-300 text-red-600 hover:bg-red-50 transition-colors rounded-lg"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
+                          <div className="flex flex-col sm:flex-row items-center justify-between space-y-4 sm:space-y-0">
+                            <div className="flex items-center space-x-4">
+                              <div className="flex items-center border border-stone-300 rounded-lg overflow-hidden">
+                                <button
+                                  onClick={() =>
+                                    updateQuantity(
+                                      item.product._id,
+                                      item.quantity - 1
+                                    )
+                                  }
+                                  className="p-2 hover:bg-stone-50 transition-colors"
+                                >
+                                  <Minus className="w-4 h-4 text-stone-600" />
+                                </button>
+                                <span className="px-4 py-2 text-center min-w-[3rem] font-light">
+                                  {item.quantity}
+                                </span>
+                                <button
+                                  onClick={() =>
+                                    updateQuantity(
+                                      item.product._id,
+                                      item.quantity + 1
+                                    )
+                                  }
+                                  className="p-2 hover:bg-stone-50 transition-colors"
+                                >
+                                  <Plus className="w-4 h-4 text-stone-600" />
+                                </button>
+                              </div>
+                            </div>
+
+                            <div className="flex items-center space-x-3">
+                              <button
+                                onClick={() => saveForLater(item)}
+                                className="flex items-center space-x-2 px-4 py-2 border border-stone-300 text-stone-700 hover:bg-stone-50 transition-colors rounded-lg font-light"
+                              >
+                                <Heart className="w-4 h-4" />
+                                <span>Save for Later</span>
+                              </button>
+                              <button
+                                onClick={() => removeItem(item.product._id)}
+                                className="p-2 border border-stone-300 text-red-600 hover:bg-red-50 transition-colors rounded-lg"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            </div>
                           </div>
                         </div>
                       </div>
                     </div>
-                  </div>
+                  )}
                 </motion.div>
               ))}
             </div>
