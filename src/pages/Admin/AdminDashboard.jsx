@@ -910,7 +910,7 @@ const AdminDashboard = () => {
                         className="bg-white rounded-xl border border-stone-200 overflow-hidden hover:shadow-lg transition-shadow duration-300"
                       >
                         {/* Product Image */}
-                        <div className="aspect-square bg-stone-100 relative">
+                        <div className="h-[250px] w-full bg-stone-100 relative">
                           {product.images && product.images.length > 0 ? (
                             <img
                               src={product.images[0]}
