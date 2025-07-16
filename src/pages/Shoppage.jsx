@@ -168,20 +168,24 @@ const Shop = () => {
   };
 
   // Enhanced filtering logic
+  const query = (searchQuery || "").toLowerCase();
+
   const filteredArtworks = artworks.filter((artwork) => {
     const matchesFilter =
-      selectedFilter === "all" || artwork.category.main === selectedFilter;
+      selectedFilter === "all" ||
+      artwork?.category?.main?.toLowerCase() === selectedFilter.toLowerCase();
 
     const matchesSearch =
-      !searchQuery ||
-      artwork.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      artwork.artist.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      artwork.medium.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      artwork.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (artwork.tags &&
-        artwork.tags.some((tag) =>
-          tag.toLowerCase().includes(searchQuery.toLowerCase())
-        ));
+      !query ||
+      (artwork?.name || artwork?.title || "").toLowerCase().includes(query) ||
+      (artwork?.artist || "").toLowerCase().includes(query) ||
+      (artwork?.medium || "").toLowerCase().includes(query) ||
+      (artwork?.description || "").toLowerCase().includes(query) ||
+      (artwork?.category?.sub || "").toLowerCase().includes(query) ||
+      (artwork?.category?.main || "").toLowerCase().includes(query) ||
+      (artwork?.tags || []).some((tag) =>
+        (tag || "").toLowerCase().includes(query)
+      );
 
     return matchesFilter && matchesSearch;
   });

@@ -3,7 +3,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { searchDatabase, popularSearches } from "./SearchData";
 
 const SearchComponent = ({ mode = "desktop" }) => {
   const [searchActive, setSearchActive] = useState(false);
@@ -12,6 +11,24 @@ const SearchComponent = ({ mode = "desktop" }) => {
   const [searchHistory, setSearchHistory] = useState([]);
   const [recentSearches, setRecentSearches] = useState([]);
   const [selectedSuggestionIndex, setSelectedSuggestionIndex] = useState(-1);
+
+  const [dbSuggestions, setDbSuggestions] = useState([]);
+
+  const fetchSearchSuggestions = async (query) => {
+    try {
+      const res = await fetch(
+        `http://localhost:5005/products/search?query=${encodeURIComponent(
+          query
+        )}`,
+        { credentials: "include" }
+      );
+      const data = await res.json();
+      return data.map((product) => product.name); // You can include more fields later
+    } catch (err) {
+      console.error("Search error:", err);
+      return [];
+    }
+  };
 
   const navigate = useNavigate();
   const searchInputRef = useRef(null);
@@ -103,41 +120,7 @@ const SearchComponent = ({ mode = "desktop" }) => {
   };
 
   // Smart autocomplete function - finds matches from the beginning of words
-  const getSmartSuggestions = () => {
-    if (!searchQuery || searchQuery.length < 1) return [];
-
-    const query = searchQuery.toLowerCase().trim();
-    const suggestions = [];
-
-    // Exact matches first (starts with query)
-    const exactMatches = searchDatabase.filter((item) =>
-      item.toLowerCase().startsWith(query)
-    );
-
-    // Partial word matches (matches within words)
-    const wordMatches = searchDatabase.filter((item) => {
-      const words = item.toLowerCase().split(" ");
-      return (
-        words.some((word) => word.startsWith(query)) &&
-        !exactMatches.includes(item)
-      );
-    });
-
-    // Contains matches (less priority)
-    const containsMatches = searchDatabase.filter(
-      (item) =>
-        item.toLowerCase().includes(query) &&
-        !exactMatches.includes(item) &&
-        !wordMatches.includes(item)
-    );
-
-    // Combine all matches with priority order
-    suggestions.push(...exactMatches.slice(0, 4));
-    suggestions.push(...wordMatches.slice(0, 3));
-    suggestions.push(...containsMatches.slice(0, 2));
-
-    return suggestions.slice(0, 8); // Limit to 8 suggestions
-  };
+  const getSmartSuggestions = () => dbSuggestions;
 
   const handleInputChange = (e) => {
     const value = e.target.value;
@@ -145,6 +128,19 @@ const SearchComponent = ({ mode = "desktop" }) => {
     setShowSuggestions(true);
     setSelectedSuggestionIndex(-1);
   };
+
+  useEffect(() => {
+    const fetchSuggestions = async () => {
+      if (searchQuery.length < 2) {
+        setDbSuggestions([]);
+        return;
+      }
+      const results = await fetchSearchSuggestions(searchQuery);
+      setDbSuggestions(results);
+    };
+
+    fetchSuggestions();
+  }, [searchQuery]);
 
   // Keyboard navigation for suggestions
   const handleKeyDown = (e) => {
@@ -356,7 +352,7 @@ const SearchComponent = ({ mode = "desktop" }) => {
                     d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"
                   />
                 </svg>
-                </button>
+              </button>
             </form>
 
             {/* Smart Suggestions Dropdown */}
@@ -462,38 +458,6 @@ const SearchComponent = ({ mode = "desktop" }) => {
                               />
                             </svg>
                             {recent}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-
-                    {/* Popular Searches */}
-                    {!searchQuery && (
-                      <div>
-                        <div className="px-4 py-1 text-xs font-medium text-stone-500 uppercase tracking-wider">
-                          Popular Searches
-                        </div>
-                        {popularSearches.map((popular, index) => (
-                          <button
-                            key={index}
-                            onClick={() => handleSuggestionClick(popular)}
-                            className="w-full text-left px-4 py-2 hover:bg-amber-50/50 text-sm text-stone-700 hover:text-amber-800 transition-colors flex items-center group"
-                          >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              className="w-4 h-4 mr-3 text-stone-400 group-hover:text-amber-600 transition-colors"
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              stroke="currentColor"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={1.5}
-                                d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"
-                              />
-                            </svg>
-                            {popular}
                           </button>
                         ))}
                       </div>
