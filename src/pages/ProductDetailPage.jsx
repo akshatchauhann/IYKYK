@@ -752,11 +752,18 @@ const ProductDetailPage = () => {
               className="relative max-w-6xl max-h-full w-full"
               onClick={(e) => e.stopPropagation()}
             >
-              <img
+              {/* <img
                 src={product.images[selectedImage]}
                 alt={product.title}
                 className="max-w-full max-h-full object-contain w-full"
-              />
+              /> */}
+              <div className="flex items-center justify-center w-full h-full">
+                <img
+                  src={product.images[selectedImage]}
+                  alt={product.title}
+                  className="max-w-full max-h-[90vh] object-contain"
+                />
+              </div>
               <button
                 onClick={() => setShowImageModal(false)}
                 className="absolute top-2 right-2 sm:top-4 sm:right-4 p-2 bg-white/20 backdrop-blur-sm rounded-full text-white hover:bg-white/30 transition-colors"
