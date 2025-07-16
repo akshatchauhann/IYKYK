@@ -1,4 +1,5 @@
 const Product = require("../models/productModel");
+const Fuse = require("fuse.js");
 
 // Get all products
 exports.getAllProducts = async (req, res) => {
@@ -84,6 +85,31 @@ exports.updateProduct = async (req, res) => {
       .json({ message: "Error updating product", error: err.message });
   }
 };
+exports.getCategories = async (req, res) => {
+  try {
+    const categories = await Product.aggregate([
+      {
+        $group: {
+          _id: "$category.main",
+          subcategories: { $addToSet: "$category.sub" },
+        },
+      },
+      {
+        $project: {
+          _id: 0,
+          slug: { $toLower: "$_id" },
+          name: "$_id",
+          subcategories: 1,
+        },
+      },
+    ]);
+
+    res.status(200).json(categories);
+  } catch (error) {
+    console.error("Error fetching categories:", error);
+    res.status(500).json({ message: "Failed to fetch categories" });
+  }
+};
 
 // Delete product
 exports.deleteProduct = async (req, res) => {
@@ -99,4 +125,29 @@ exports.deleteProduct = async (req, res) => {
 // Stub for review creation
 exports.createProductReview = async (req, res) => {
   res.status(501).json({ message: "createProductReview not implemented yet" });
+};
+
+exports.searchProducts = async (req, res) => {
+  const query = req.query.query?.trim();
+  if (!query) {
+    return res.status(400).json({ message: "Missing search query" });
+  }
+
+  try {
+    // Fetch all products (optional: add limit or pagination)
+    const products = await Product.find();
+
+    // Fuse.js fuzzy search setup
+    const fuse = new Fuse(products, {
+      keys: ["name", "artist", "description", "category.main", "category.sub"],
+      threshold: 0.4, // lower is stricter, higher is more fuzzy
+    });
+
+    const result = fuse.search(query);
+    const matchedProducts = result.map((r) => r.item);
+
+    res.json(matchedProducts);
+  } catch (err) {
+    res.status(500).json({ message: "Search failed", error: err.message });
+  }
 };
