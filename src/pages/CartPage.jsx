@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useCart } from "../components/common/Addtocart"; // Adjust path accordingly
+import { useWishlist } from "../components/common/Addtowishlist";
 
 const Cart = () => {
   const [cartItems, setCartItems] = useState([]);
@@ -27,6 +28,8 @@ const Cart = () => {
   const [notifications, setNotifications] = useState([]);
 
   const { getCart, updateCartItem, removeFromCart } = useCart();
+
+  const { addToWishlist } = useWishlist();
 
   useEffect(() => {
     const loadCart = async () => {
@@ -367,8 +370,8 @@ const Cart = () => {
                       <div className="flex flex-col sm:flex-row gap-6">
                         <div className="flex-shrink-0 w-full sm:w-32 h-32 bg-stone-100 rounded-lg overflow-hidden">
                           <img
-                            src={item.product.image}
-                            alt={item.product.title}
+                            src={item.product?.images?.[0]}
+                            alt={item.product?.name}
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                           />
                         </div>
@@ -377,7 +380,7 @@ const Cart = () => {
                           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4">
                             <div className="flex-1 min-w-0 mb-4 sm:mb-0">
                               <h3 className="font-serif text-xl text-stone-800 mb-2 font-light truncate">
-                                {item.product.title}
+                                {item.product?.name}
                               </h3>
                               {item.product.artist && (
                                 <p className="text-stone-600 font-light mb-2">
@@ -444,12 +447,21 @@ const Cart = () => {
 
                             <div className="flex items-center space-x-3">
                               <button
-                                onClick={() => saveForLater(item)}
+                                onClick={() => {
+                                  if (item?.product?._id) {
+                                    addToWishlist(item.product._id);
+                                    showNotification(
+                                      "Added to wishlist",
+                                      "success"
+                                    );
+                                  }
+                                }}
                                 className="flex items-center space-x-2 px-4 py-2 border border-stone-300 text-stone-700 hover:bg-stone-50 transition-colors rounded-lg font-light"
                               >
                                 <Heart className="w-4 h-4" />
                                 <span>Save for Later</span>
                               </button>
+
                               <button
                                 onClick={() => removeItem(item.product._id)}
                                 className="p-2 border border-stone-300 text-red-600 hover:bg-red-50 transition-colors rounded-lg"

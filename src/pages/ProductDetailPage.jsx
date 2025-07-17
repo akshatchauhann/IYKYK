@@ -442,7 +442,7 @@ const ProductDetailPage = () => {
               {/* Action Buttons */}
               <div className="space-y-4">
                 <button
-                  onClick={addToCart}
+                  onClick={() => addToCart(product._id, quantity)}
                   className="w-full py-4 rounded-lg font-medium transition-all duration-300 flex items-center justify-center space-x-3 bg-amber-600 text-white hover:bg-amber-700"
                 >
                   <ShoppingBag className="w-5 h-5" />
