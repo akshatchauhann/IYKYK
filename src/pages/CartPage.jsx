@@ -44,10 +44,26 @@ const Cart = () => {
 
   const updateQuantity = async (productId, quantity) => {
     if (quantity < 1) return;
+
+    // 🔄 Optimistically update the local cart
+    setCartItems((prevItems) =>
+      prevItems.map((item) =>
+        item.product._id === productId ? { ...item, quantity } : item
+      )
+    );
+
     try {
       await updateCartItem(productId, quantity);
     } catch (err) {
       showNotification("Failed to update item", "error");
+
+      // ⛑️ Optional: Fallback to fetch full cart if backend failed
+      try {
+        const updatedCart = await getCart();
+        setCartItems(updatedCart.items || []);
+      } catch (fetchErr) {
+        console.error("Error syncing cart after failure:", fetchErr);
+      }
     }
   };
 
