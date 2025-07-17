@@ -74,14 +74,14 @@ const Footer = () => {
 
   return (
     <motion.footer 
-      className="bg-gray-100 text-gray-700 pt-16 pb-8 relative overflow-hidden z-50"
+      className="bg-gray-100 text-gray-700 pt-16 pb-8 w-full mt-auto"
       initial="hidden"
       whileInView="visible"
       viewport={{ once: false, amount: 0.2 }}
       variants={containerVariants}
     >
       {/* Subtle background pattern */}
-      <div className="absolute inset-0 opacity-[0.02]">
+      <div className="absolute inset-0 opacity-[0.02] pointer-events-none">
         <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-gray-600/20 via-transparent to-transparent" />
       </div>
 

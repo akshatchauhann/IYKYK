@@ -1,6 +1,3 @@
-/* eslint-disable no-undef */
-/* eslint-disable react-hooks/exhaustive-deps */
-/* eslint-disable no-unused-vars */
 import React, { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -20,6 +17,8 @@ import Waves from "../components/animations/wave_bgeffect"; // or wherever your 
 
 // Import the common cart service and hook
 import { useCart } from "../components/common/Addtocart"; // Adjust path as needed
+
+import { useWishlist } from "/src/components/common/Addtowishlist.jsx";
 
 const Shop = () => {
   const [selectedFilter, setSelectedFilter] = useState("all");
@@ -50,6 +49,8 @@ const Shop = () => {
     loading: cartLoading,
     error: cartError,
   } = useCart();
+
+  const { addToWishlist, removeFromWishlist } = useWishlist();
 
   const filters = [
     { id: "all", name: "All Collections", count: 48 },
@@ -167,20 +168,24 @@ const Shop = () => {
   };
 
   // Enhanced filtering logic
+  const query = (searchQuery || "").toLowerCase();
+
   const filteredArtworks = artworks.filter((artwork) => {
     const matchesFilter =
-      selectedFilter === "all" || artwork.category === selectedFilter;
+      selectedFilter === "all" ||
+      artwork?.category?.main?.toLowerCase() === selectedFilter.toLowerCase();
 
     const matchesSearch =
-      !searchQuery ||
-      artwork.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      artwork.artist.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      artwork.medium.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      artwork.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (artwork.tags &&
-        artwork.tags.some((tag) =>
-          tag.toLowerCase().includes(searchQuery.toLowerCase())
-        ));
+      !query ||
+      (artwork?.name || artwork?.title || "").toLowerCase().includes(query) ||
+      (artwork?.artist || "").toLowerCase().includes(query) ||
+      (artwork?.medium || "").toLowerCase().includes(query) ||
+      (artwork?.description || "").toLowerCase().includes(query) ||
+      (artwork?.category?.sub || "").toLowerCase().includes(query) ||
+      (artwork?.category?.main || "").toLowerCase().includes(query) ||
+      (artwork?.tags || []).some((tag) =>
+        (tag || "").toLowerCase().includes(query)
+      );
 
     return matchesFilter && matchesSearch;
   });
@@ -234,14 +239,31 @@ const Shop = () => {
     navigate(location.pathname, { replace: true });
   };
 
-  const toggleFavorite = (id) => {
+  const toggleFavorite = async (product) => {
     const newFavorites = new Set(favorites);
-    if (newFavorites.has(id)) {
-      newFavorites.delete(id);
-    } else {
-      newFavorites.add(id);
+
+    try {
+      if (newFavorites.has(product._id)) {
+        await removeFromWishlist(product._id);
+        newFavorites.delete(product._id);
+        showNotification(`${product.name} removed from wishlist.`, "success");
+      } else {
+        await addToWishlist(product._id, {
+          title: product.name,
+          artist: product.artist,
+          price: product.price,
+          image: product.images[0],
+          category: product.category.main,
+        });
+        newFavorites.add(product._id);
+        showNotification(`${product.name} added to wishlist.`, "success");
+      }
+
+      setFavorites(newFavorites);
+    } catch (err) {
+      console.error("Wishlist error:", err);
+      showNotification(err.message || "Wishlist update failed", "error");
     }
-    setFavorites(newFavorites);
   };
 
   const handleLoadMore = () => {
@@ -565,7 +587,7 @@ const Shop = () => {
                           whileTap={{ scale: 0.9 }}
                           onClick={(e) => {
                             e.stopPropagation();
-                            toggleFavorite(artwork._id);
+                            toggleFavorite(artwork);
                           }}
                           className="p-2 bg-white rounded-full shadow-lg hover:shadow-xl transition-shadow"
                         >
@@ -627,7 +649,7 @@ const Shop = () => {
                     {/* Category Badge */}
                     <div className="mb-2">
                       <span className="inline-block px-2 py-1 text-xs bg-amber-100 text-amber-800 rounded-full font-medium">
-                        {artwork.category}
+                        {artwork.category?.main}
                       </span>
                     </div>
 
