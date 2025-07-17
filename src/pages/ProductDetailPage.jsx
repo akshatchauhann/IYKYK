@@ -735,34 +735,70 @@ const ProductDetailPage = () => {
         </motion.div>
       </div>
 
-      {/* Image Modal - Made responsive */}
+      {/* Image Modal - Just the image with minimal controls */}
       <AnimatePresence>
         {showImageModal && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/90 flex items-center justify-center z-50 p-4"
+            className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4"
             onClick={() => setShowImageModal(false)}
           >
             <motion.div
-              initial={{ scale: 0.8 }}
-              animate={{ scale: 1 }}
-              exit={{ scale: 0.8 }}
-              className="relative max-w-6xl max-h-full w-full"
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.8, opacity: 0 }}
+              className="relative max-w-5xl max-h-[90vh] w-full h-full flex items-center justify-center"
               onClick={(e) => e.stopPropagation()}
             >
+              {/* Main Image */}
               <img
                 src={product.images[selectedImage]}
                 alt={product.title}
-                className="max-w-full max-h-full object-contain w-full"
+                className="max-w-full max-h-full object-contain rounded-lg shadow-2xl"
               />
+
+              {/* Close Button */}
               <button
                 onClick={() => setShowImageModal(false)}
-                className="absolute top-2 right-2 sm:top-4 sm:right-4 p-2 bg-white/20 backdrop-blur-sm rounded-full text-white hover:bg-white/30 transition-colors"
+                className="absolute top-4 right-4 p-3 bg-black/50 backdrop-blur-md border border-white/20 rounded-full shadow-lg hover:bg-black/70 transition-all duration-300 text-white"
               >
-                <X className="w-5 h-5 sm:w-6 sm:h-6" />
+                <X className="w-6 h-6" />
               </button>
+
+              {/* Navigation arrows for multiple images */}
+              {product.images.length > 1 && (
+                <>
+                  <button
+                    onClick={() =>
+                      setSelectedImage((prev) =>
+                        prev > 0 ? prev - 1 : product.images.length - 1
+                      )
+                    }
+                    className="absolute left-4 top-1/2 transform -translate-y-1/2 p-3 bg-black/50 backdrop-blur-md border border-white/20 rounded-full shadow-lg hover:bg-black/70 transition-all duration-300 text-white"
+                  >
+                    <ChevronLeft className="w-6 h-6" />
+                  </button>
+                  <button
+                    onClick={() =>
+                      setSelectedImage((prev) =>
+                        prev < product.images.length - 1 ? prev + 1 : 0
+                      )
+                    }
+                    className="absolute right-4 top-1/2 transform -translate-y-1/2 p-3 bg-black/50 backdrop-blur-md border border-white/20 rounded-full shadow-lg hover:bg-black/70 transition-all duration-300 text-white"
+                  >
+                    <ChevronRight className="w-6 h-6" />
+                  </button>
+                </>
+              )}
+
+              {/* Image counter */}
+              {product.images.length > 1 && (
+                <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 bg-black/50 backdrop-blur-md border border-white/20 text-white px-4 py-2 rounded-full text-sm">
+                  {selectedImage + 1} / {product.images.length}
+                </div>
+              )}
             </motion.div>
           </motion.div>
         )}
