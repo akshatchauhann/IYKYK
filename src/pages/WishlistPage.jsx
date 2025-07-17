@@ -230,7 +230,7 @@ const Wishlist = () => {
         <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-all duration-300 flex items-center justify-center opacity-0 group-hover:opacity-100">
           <div className="flex space-x-3">
             <button
-              onClick={() => addToCart(item)}
+              onClick={() => addToCart(item.id)}
               disabled={loadingItems.has(item.id)}
               className="p-3 bg-white/90 backdrop-blur-sm rounded-full hover:bg-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
@@ -447,7 +447,7 @@ const Wishlist = () => {
 
               <div className="flex space-x-3 w-full sm:w-auto">
                 <button
-                  onClick={() => addToCart(item)}
+                  onClick={() => addToCart(item.id)}
                   disabled={loadingItems.has(item.id)}
                   className="flex-1 sm:flex-none flex items-center justify-center space-x-2 px-4 py-2 bg-stone-900 text-white hover:bg-stone-800 transition-colors text-sm rounded disabled:opacity-50 disabled:cursor-not-allowed"
                 >
