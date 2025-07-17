@@ -71,57 +71,22 @@ const Wishlist = () => {
     fetchWishlistData();
   }, []);
 
-  const categories = useMemo(
-    () => [
-      { id: "all", name: "All Items", count: wishlistItems.length },
-      {
-        id: "paintings",
-        name: "Paintings",
-        count: wishlistItems.filter((item) => item.category === "Paintings")
-          .length,
-      },
-      {
-        id: "antique-maps",
-        name: "Antique Maps",
-        count: wishlistItems.filter((item) => item.category === "Antique Maps")
-          .length,
-      },
-      {
-        id: "vintage-posters",
-        name: "Vintage Posters",
-        count: wishlistItems.filter(
-          (item) => item.category === "Vintage Posters"
-        ).length,
-      },
-      {
-        id: "sculptures",
-        name: "Sculptures",
-        count: wishlistItems.filter((item) => item.category === "Sculptures")
-          .length,
-      },
-      {
-        id: "fine-prints",
-        name: "Fine Prints",
-        count: wishlistItems.filter((item) => item.category === "Fine Prints")
-          .length,
-      },
-      {
-        id: "uncategorized",
-        name: "Other",
-        count: wishlistItems.filter(
-          (item) =>
-            ![
-              "Paintings",
-              "Antique Maps",
-              "Vintage Posters",
-              "Sculptures",
-              "Fine Prints",
-            ].includes(item.category)
-        ).length,
-      },
-    ],
-    [wishlistItems.length]
-  );
+  const handleRemoveItem = async (productId) => {
+    try {
+      await removeFromWishlist(productId);
+      const res = await getWishlist();
+      setWishlistItems(
+        (res.items || [])
+          .filter((i) => i.product)
+          .map((i) => ({
+            ...i.product,
+            id: i.product._id || i._id,
+          }))
+      );
+    } catch (err) {
+      console.error("Error updating wishlist:", err);
+    }
+  };
 
   const sortOptions = [
     { id: "newest", name: "Recently Added" },
@@ -243,24 +208,7 @@ const Wishlist = () => {
             <button className="p-3 bg-white/90 backdrop-blur-sm rounded-full hover:bg-white transition-colors">
               <Eye className="w-5 h-5 text-stone-800" />
             </button>
-            <button
-              onClick={async () => {
-                try {
-                  await removeFromWishlist(item.id);
-                  const res = await getWishlist();
-                  setWishlistItems(
-                    (res.items || [])
-                      .filter((i) => i.product)
-                      .map((i) => ({
-                        ...i.product,
-                        id: i.product._id || i._id,
-                      }))
-                  );
-                } catch (err) {
-                  console.error("Error updating wishlist:", err);
-                }
-              }}
-            >
+            <button onClick={() => handleRemoveItem(item.id)}>
               <Heart className="w-5 h-5 text-red-600 fill-current" />
             </button>
           </div>
@@ -352,7 +300,7 @@ const Wishlist = () => {
             )}
           </button>
           <button
-            onClick={() => removeFromWishlist(item.id)}
+            onClick={() => handleRemoveItem(item.id)}
             className="px-4 py-2 border border-stone-300 text-stone-700 hover:bg-stone-50 transition-colors text-sm rounded"
           >
             <Trash2 className="w-4 h-4" />
@@ -467,7 +415,7 @@ const Wishlist = () => {
                   <Eye className="w-4 h-4" />
                 </button>
                 <button
-                  onClick={() => removeFromWishlist(item.id)}
+                  onClick={() => handleRemoveItem(item.id)}
                   className="p-2 border border-stone-300 text-red-600 hover:bg-red-50 transition-colors rounded flex items-center justify-center"
                 >
                   <Trash2 className="w-4 h-4" />
@@ -639,7 +587,7 @@ const Wishlist = () => {
                   {loadingItems.size > 0 ? "Adding..." : "Add to Cart"}
                 </button>
                 <button
-                  onClick={removeSelectedItems}
+                  onClick={() => handleRemoveItem(item.id)}
                   className="text-sm text-red-600 hover:text-red-700 font-medium"
                 >
                   Remove
