@@ -73,7 +73,7 @@ export const RealTimeDataProvider = ({ children }) => {
 
   return (
     <RealTimeDataContext.Provider
-      value={{ cartCount, setCartCount, wishlistCount, notificationCount }}
+      value={{ cartCount, setCartCount, wishlistCount, setWishlistCount, notificationCount }}
     >
       {children}
     </RealTimeDataContext.Provider>

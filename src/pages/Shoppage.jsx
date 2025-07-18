@@ -1,9 +1,8 @@
-/* eslint-disable no-undef */
-/* eslint-disable react-hooks/exhaustive-deps */
-/* eslint-disable no-unused-vars */
 import React, { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation, useNavigate } from "react-router-dom";
+import { useRealTimeData } from "../context/realTimeDataContext"; // adjust path if needed
+
 import {
   Filter,
   Search,
@@ -92,6 +91,8 @@ const Shop = () => {
   const [artworks, setArtworks] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [fetchError, setFetchError] = useState(null);
+  const { setWishlistCount, wishlistCount } = useRealTimeData();
+
 
   // Fetch wishlist on mount to initialize favorites
   useEffect(() => {
@@ -99,7 +100,11 @@ const Shop = () => {
       try {
         const wishlist = await wishlistService.getWishlist();
         if (wishlist && wishlist.items) {
-          const favSet = new Set(wishlist.items.map(item => item.product._id || item.product));
+          const favSet = new Set(
+            wishlist.items
+              .filter(item => item && item.product)
+              .map(item => item.product._id || item.product)
+          );
           setFavorites(favSet);
         }
       } catch (error) {
@@ -306,28 +311,69 @@ const Shop = () => {
     navigate(location.pathname, { replace: true });
   };
 
-  const toggleFavorite = async (id) => {
-    const newFavorites = new Set(favorites);
-    if (newFavorites.has(id)) {
-      try {
-        await wishlistService.removeFromWishlist(id);
-        newFavorites.delete(id);
-        setFavorites(newFavorites);
-        showNotification('Removed from wishlist', 'success');
-      } catch (error) {
-        showNotification(error.message || 'Failed to remove from wishlist', 'error');
-      }
-    } else {
-      try {
-        await wishlistService.addToWishlist(id);
-        newFavorites.add(id);
-        setFavorites(newFavorites);
-        showNotification('Added to wishlist', 'success');
-      } catch (error) {
-        showNotification(error.message || 'Failed to add to wishlist', 'error');
-      }
+const toggleFavorite = async (id) => {
+  if (loadingItems.has(id)) {
+    // Prevent toggle if API call is in progress for this item
+    return;
+  }
+
+  setLoadingItems((prev) => new Set(prev).add(id));
+
+  if (favorites.has(id)) {
+    // Optimistically update UI
+    const newFavorites = new Set([...favorites].filter((favId) => favId !== id));
+    setFavorites(newFavorites);
+    setWishlistCount((prev) => Math.max(prev - 1, 0));
+    showNotification('Removed from wishlist', 'success');
+
+    try {
+      await wishlistService.removeFromWishlist(id);
+    } catch (error) {
+      // Revert state on failure
+      setFavorites(favorites);
+      setWishlistCount((prev) => prev + 1);
+      showNotification(error.message || 'Failed to remove from wishlist', 'error');
+    } finally {
+      setLoadingItems((prev) => {
+        const newSet = new Set(prev);
+        newSet.delete(id);
+        return newSet;
+      });
     }
-  };
+  } else {
+    if (favorites.has(id)) {
+      // Already in favorites, avoid duplicate add
+      setLoadingItems((prev) => {
+        const newSet = new Set(prev);
+        newSet.delete(id);
+        return newSet;
+      });
+      return;
+    }
+
+    // Optimistically update UI
+    const newFavorites = new Set([...favorites, id]);
+    setFavorites(newFavorites);
+    setWishlistCount((prev) => prev + 1);
+    showNotification('Added to wishlist', 'success');
+
+    try {
+      await wishlistService.addToWishlist(id);
+    } catch (error) {
+      // Revert state on failure
+      setFavorites(favorites);
+      setWishlistCount((prev) => Math.max(prev - 1, 0));
+      showNotification(error.message || 'Failed to add to wishlist', 'error');
+    } finally {
+      setLoadingItems((prev) => {
+        const newSet = new Set(prev);
+        newSet.delete(id);
+        return newSet;
+      });
+    }
+  }
+};
+
 
   const handleLoadMore = () => {
     setItemsToShow((prev) => prev + 8); // Changed from 6 to 8

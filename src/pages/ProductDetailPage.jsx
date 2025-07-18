@@ -1,10 +1,35 @@
 /* eslint-disable no-unused-vars */
 import React, { useState, useEffect, useRef } from "react";
 import { useParams, useLocation, Link } from "react-router-dom";
-import { Heart, ShoppingBag, Check, Loader2, ChevronLeft, ChevronRight, Maximize2, Share2, X, Star, Minus, Plus, Eye, Ruler, Shield, Truck, RotateCcw, MapPin, Calendar, MessageCircle, Award, Clock, Download } from "lucide-react";
+import {
+  Heart,
+  ShoppingBag,
+  Check,
+  Loader2,
+  ChevronLeft,
+  ChevronRight,
+  Maximize2,
+  Share2,
+  X,
+  Star,
+  Minus,
+  Plus,
+  Eye,
+  Ruler,
+  Shield,
+  Truck,
+  RotateCcw,
+  MapPin,
+  Calendar,
+  MessageCircle,
+  Award,
+  Clock,
+  Download,
+} from "lucide-react";
 import { useCart } from "../components/common/Addtocart"; // ✅ adjust path as needed
 import { motion, AnimatePresence } from "framer-motion";
 
+// ✅ Get wishlist from localStorage
 const getStoredWishlist = () => {
   try {
     const stored = localStorage.getItem("wishlist");
@@ -35,6 +60,8 @@ const ProductDetailPage = () => {
   const [showImageModal, setShowImageModal] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
   const [showSizeGuide, setShowSizeGuide] = useState(false);
+  const [relatedProducts, setRelatedProducts] = useState([]);
+
   const [activeTab, setActiveTab] = useState("details");
 
   // Example tabs array, adjust icons as needed
@@ -57,21 +84,6 @@ const ProductDetailPage = () => {
   const [cartItems, setCartItems] = useState([]);
 
   useEffect(() => {
-    const fetchCartItems = async () => {
-      try {
-        const cartData = await getCart();
-        setCartItems(cartData.items || []);
-      } catch (err) {
-        console.error("Failed to fetch cart items:", err.message);
-      }
-    };
-    fetchCartItems();
-  }, [getCart]);
-
-  const isInCart = product && cartItems.some(item => item.productId === (product._id || product.id));
-
-
-  useEffect(() => {
     if (initialArtwork) return;
 
     const fetchProduct = async () => {
@@ -90,6 +102,32 @@ const ProductDetailPage = () => {
     fetchProduct();
   }, [id]);
 
+  useEffect(() => {
+    if (!product?.category) return;
+
+    const fetchRelatedProducts = async () => {
+      try {
+        const res = await fetch(
+          `http://localhost:5005/products?category=${encodeURIComponent(
+            product.category
+          )}`
+        );
+        if (!res.ok) throw new Error("Failed to fetch related products.");
+        const data = await res.json();
+
+        // Optional: filter out the current product
+        const filtered = data.filter(
+          (p) => p._id !== (product._id || product.id)
+        );
+        setRelatedProducts(filtered);
+      } catch (err) {
+        console.error("Related products fetch error:", err.message);
+      }
+    };
+
+    fetchRelatedProducts();
+  }, [product?.category]);
+
   // Added handleImageZoom function
   const handleImageZoom = (e) => {
     if (!imageRef.current) return;
@@ -97,24 +135,6 @@ const ProductDetailPage = () => {
     const x = ((e.clientX - rect.left) / rect.width) * 100;
     const y = ((e.clientY - rect.top) / rect.height) * 100;
     setZoomPosition({ x, y });
-  };
-
-  const handleAddToCart = async () => {
-    if (!product) return;
-    setLocalLoading(true);
-
-    try {
-      await addToCart(product._id || product.id, quantity, {
-        name: product.name || product.title,
-        artist: product.artist,
-        price: product.price,
-        image: product.images?.[0],
-      });
-    } catch (err) {
-      console.error("Add to cart failed:", err.message);
-    } finally {
-      setLocalLoading(false);
-    }
   };
 
   const toggleFavorite = () => {
@@ -129,12 +149,54 @@ const ProductDetailPage = () => {
   };
 
   if (isLoading) return <div className="text-center py-20">Loading...</div>;
-  if (error) return <div className="text-center text-red-500 py-20">{error}</div>;
+  if (error)
+    return <div className="text-center text-red-500 py-20">{error}</div>;
   if (!product) return null;
+
+  const shareProduct = (platform) => {
+    if (!product) return;
+
+    const productUrl = `${window.location.origin}/product/${
+      product._id || product.id
+    }`;
+    const title = encodeURIComponent(
+      product.title || "Check out this artwork!"
+    );
+    const imageUrl = encodeURIComponent(product.images?.[0] || "");
+    const description = encodeURIComponent(
+      product.description?.slice(0, 150) || ""
+    );
+
+    let shareUrl = "";
+
+    switch (platform) {
+      case "facebook":
+        shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${productUrl}`;
+        break;
+      case "twitter":
+        shareUrl = `https://twitter.com/intent/tweet?url=${productUrl}&text=${title}`;
+        break;
+      case "pinterest":
+        shareUrl = `https://pinterest.com/pin/create/button/?url=${productUrl}&media=${imageUrl}&description=${description}`;
+        break;
+      case "email":
+        shareUrl = `mailto:?subject=${title}&body=${description}%0A${productUrl}`;
+        break;
+      case "copy":
+        navigator.clipboard.writeText(productUrl).then(() => {
+          alert("Link copied to clipboard!");
+        });
+        return;
+      default:
+        return;
+    }
+
+    window.open(shareUrl, "_blank", "noopener,noreferrer");
+  };
 
   return (
     <main className="min-h-screen bg-stone-50">
-       <section className="bg-white border-b border-stone-100">
+      <section className="bg-white border-b border-stone-100">
         <div className="container mx-auto px-4 max-w-7xl py-4">
           <nav className="flex items-center space-x-2 text-sm text-stone-600">
             <Link to="/" className="hover:text-amber-600 transition-colors">
@@ -310,33 +372,6 @@ const ProductDetailPage = () => {
                 </button>
               </div>
 
-              {/* Rating */}
-              <div className="flex items-center space-x-4 mb-6">
-                <div className="flex items-center space-x-2">
-                  <div className="flex items-center space-x-1">
-{[...Array(5)].map((_, i) => (
-  <Star
-    key={i}
-    className={`w-5 h-5 ${
-      i < Math.floor(product.reviews?.average ?? 0)
-        ? "text-amber-400 fill-current"
-        : "text-stone-300"
-    }`}
-  />
-))}
-                  </div>
-<span className="text-amber-600 font-medium">
-  {product.reviews?.average ?? 0}
-</span>
-<span className="text-stone-500">
-  ({product.reviews?.count ?? 0} reviews)
-</span>
-                </div>
-                <span className="px-3 py-1 bg-amber-100 text-amber-800 text-sm rounded-full">
-                  {product.category}
-                </span>
-              </div>
-
               {/* Price */}
               <div className="mb-8">
                 <div className="flex items-center space-x-4 mb-2">
@@ -365,20 +400,6 @@ const ProductDetailPage = () => {
                     <Check className="w-4 h-4 mr-2" />
                     {product.availability}
                   </p>
-                </div>
-                <div>
-                  <p className="text-sm text-stone-600 mb-1">SKU</p>
-                  <p className="font-medium text-stone-800">{product.sku}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-stone-600 mb-1">Dimensions</p>
-                  <p className="font-medium text-stone-800">
-{product.dimensions?.width ?? 0}" × {product.dimensions?.height ?? 0}"
-                  </p>
-                </div>
-                <div>
-                  <p className="text-sm text-stone-600 mb-1">Medium</p>
-                  <p className="font-medium text-stone-800">{product.medium}</p>
                 </div>
               </div>
             </motion.div>
@@ -422,38 +443,11 @@ const ProductDetailPage = () => {
               <div className="space-y-4">
                 <button
                   onClick={addToCart}
-                  className={`w-full py-4 rounded-lg font-medium transition-all duration-300 flex items-center justify-center space-x-3 ${
-                    isInCart
-                      ? "bg-green-600 text-white"
-                      : "bg-amber-600 text-white hover:bg-amber-700"
-                  }`}
+                  className="w-full py-4 rounded-lg font-medium transition-all duration-300 flex items-center justify-center space-x-3 bg-amber-600 text-white hover:bg-amber-700"
                 >
-                  {isInCart ? (
-                    <>
-                      <Check className="w-5 h-5" />
-                      <span>Added to Cart</span>
-                    </>
-                  ) : (
-                    <>
-                      <ShoppingBag className="w-5 h-5" />
-                      <span>Add to Cart</span>
-                    </>
-                  )}
+                  <ShoppingBag className="w-5 h-5" />
+                  <span>{localLoading ? "Adding..." : "Add to Cart"}</span>
                 </button>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <button className="py-3 px-4 border border-stone-300 rounded-lg text-stone-700 hover:bg-stone-50 transition-colors flex items-center justify-center space-x-2">
-                    <Eye className="w-5 h-5" />
-                    <span>Virtual Preview</span>
-                  </button>
-                  <button
-                    onClick={() => setShowSizeGuide(true)}
-                    className="py-3 px-4 border border-stone-300 rounded-lg text-stone-700 hover:bg-stone-50 transition-colors flex items-center justify-center space-x-2"
-                  >
-                    <Ruler className="w-5 h-5" />
-                    <span>Size Guide</span>
-                  </button>
-                </div>
               </div>
 
               {/* Trust Indicators */}
@@ -521,12 +515,14 @@ const ProductDetailPage = () => {
                     }`}
                   >
                     <Icon className="w-5 h-5" />
-                    <span className="font-medium text-sm sm:text-base">{tab.name}</span>
-{tab.id === "reviews" && (
-  <span className="bg-stone-200 text-stone-700 px-2 py-1 rounded-full text-xs">
-    {product.reviews?.count ?? 0}
-  </span>
-)}
+                    <span className="font-medium text-sm sm:text-base">
+                      {tab.name}
+                    </span>
+                    {tab.id === "reviews" && (
+                      <span className="bg-stone-200 text-stone-700 px-2 py-1 rounded-full text-xs">
+                        {product.reviews?.count ?? 0}
+                      </span>
+                    )}
                   </button>
                 );
               })}
@@ -563,28 +559,6 @@ const ProductDetailPage = () => {
                       ))}
                   </div>
                 </div>
-
-                {/* Specifications - Made responsive */}
-                <div>
-                  <h3 className="font-serif text-xl sm:text-2xl text-stone-800 mb-4 sm:mb-6">
-                    Specifications
-                  </h3>
-                  <div className="grid grid-cols-1 gap-4 sm:gap-6">
-{Object.entries(product.specifications ?? {}).map(
-  ([key, value]) => (
-    <div
-      key={key}
-      className="flex flex-col sm:flex-row sm:justify-between py-3 border-b border-stone-100 space-y-1 sm:space-y-0"
-    >
-      <span className="font-medium text-stone-700 text-sm sm:text-base">
-        {key}
-      </span>
-      <span className="text-stone-600 text-sm sm:text-base">{value}</span>
-    </div>
-  )
-)}
-                  </div>
-                </div>
               </motion.div>
             )}
 
@@ -602,243 +576,11 @@ const ProductDetailPage = () => {
                   {/* Artist Photo and Basic Info - Responsive */}
                   <div className="lg:col-span-1">
                     <div className="bg-white rounded-lg p-4 sm:p-6 shadow-sm border border-stone-100">
-                      <img
-                        src={product.artist_info.avatar}
-                        alt={product.artist_info.name}
-                        className="w-24 h-24 sm:w-32 sm:h-32 rounded-full mx-auto mb-4 sm:mb-6 object-cover"
-                      />
                       <h3 className="font-serif text-lg sm:text-xl text-stone-800 text-center mb-4">
-                        {product.artist_info.name}
+                        {product.artist}
                       </h3>
-                      <div className="space-y-3 text-sm">
-                        <div className="flex items-center space-x-2">
-                          <MapPin className="w-4 h-4 text-stone-500 flex-shrink-0" />
-                          <span className="text-stone-600">
-                            {product.artist_info.location}
-                          </span>
-                        </div>
-                        <div className="flex items-center space-x-2">
-                          <Calendar className="w-4 h-4 text-stone-500 flex-shrink-0" />
-                          <span className="text-stone-600">
-                            {product.artist_info.experience}
-                          </span>
-                        </div>
-                      </div>
-                      <div className="mt-4 sm:mt-6 flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-2">
-                        <button className="flex-1 px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors text-sm">
-                          View Profile
-                        </button>
-                        <button className="px-4 py-2 border border-stone-300 rounded-lg text-stone-700 hover:bg-stone-50 transition-colors text-sm flex items-center justify-center">
-                          <MessageCircle className="w-4 h-4" />
-                        </button>
-                      </div>
                     </div>
                   </div>
-
-                  {/* Artist Biography and Achievements - Responsive */}
-                  <div className="lg:col-span-2 space-y-6 sm:space-y-8">
-                    <div>
-                      <h4 className="font-serif text-lg sm:text-xl text-stone-800 mb-3 sm:mb-4">
-                        Biography
-                      </h4>
-                      <p className="text-stone-600 leading-relaxed text-sm sm:text-base">
-                        {product.artist_info.bio}
-                      </p>
-                    </div>
-
-                    <div>
-                      <h4 className="font-serif text-lg sm:text-xl text-stone-800 mb-3 sm:mb-4">
-                        Notable Exhibitions
-                      </h4>
-                      <ul className="space-y-2">
-                        {product.artist_info.exhibitions.map(
-                          (exhibition, index) => (
-                            <li
-                              key={index}
-                              className="flex items-start space-x-3"
-                            >
-                              <div className="w-2 h-2 bg-amber-600 rounded-full mt-2 flex-shrink-0"></div>
-                              <span className="text-stone-600 text-sm sm:text-base">
-                                {exhibition}
-                              </span>
-                            </li>
-                          )
-                        )}
-                      </ul>
-                    </div>
-
-                    <div>
-                      <h4 className="font-serif text-lg sm:text-xl text-stone-800 mb-3 sm:mb-4">
-                        Awards & Recognition
-                      </h4>
-                      <ul className="space-y-2">
-                        {product.artist_info.awards.map((award, index) => (
-                          <li
-                            key={index}
-                            className="flex items-start space-x-3"
-                          >
-                            <Award className="w-4 h-4 text-amber-600 mt-1 flex-shrink-0" />
-                            <span className="text-stone-600 text-sm sm:text-base">{award}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
-            )}
-
-            {/* Reviews Tab - Made responsive */}
-            {activeTab === "reviews" && (
-              <motion.div
-                key="reviews"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
-                transition={{ duration: 0.3 }}
-                className="space-y-6 sm:space-y-8"
-              >
-                {/* Review Summary - Made responsive */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
-                  <div>
-                    <h3 className="font-serif text-xl sm:text-2xl text-stone-800 mb-4 sm:mb-6">
-                      Customer Reviews
-                    </h3>
-                    <div className="flex flex-col sm:flex-row sm:items-center space-y-4 sm:space-y-0 sm:space-x-4 mb-4 sm:mb-6">
-                      <div className="text-center sm:text-left">
-                        <div className="text-3xl sm:text-4xl font-serif text-stone-800 mb-2">
-                          {product.reviews.average}
-                        </div>
-                        <div className="flex items-center justify-center sm:justify-start space-x-1 mb-2">
-{[...Array(5)].map((_, i) => (
-  <Star
-    key={i}
-    className={`w-4 h-4 sm:w-5 sm:h-5 ${
-      i < Math.floor(product.reviews?.average ?? 0)
-        ? "text-amber-400 fill-current"
-        : "text-stone-300"
-    }`}
-  />
-))}
-                        </div>
-<p className="text-xs sm:text-sm text-stone-600">
-  Based on {product.reviews?.count ?? 0} reviews
-</p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div>
-                    <h4 className="font-medium text-stone-800 mb-4 text-sm sm:text-base">
-                      Rating Breakdown
-                    </h4>
-                    <div className="space-y-3">
-{[5, 4, 3, 2, 1].map((rating) => (
-  <div
-    key={rating}
-    className="flex items-center space-x-3"
-  >
-    <span className="text-xs sm:text-sm text-stone-600 w-6 sm:w-8">
-      {rating}★
-    </span>
-    <div className="flex-1 bg-stone-200 rounded-full h-2">
-      <div
-        className="bg-amber-500 h-2 rounded-full"
-        style={{
-          width: `${
-            ((product.reviews?.breakdown?.[rating] ?? 0) /
-              (product.reviews?.count ?? 1)) *
-            100
-          }%`,
-        }}
-      />
-    </div>
-    <span className="text-xs sm:text-sm text-stone-600 w-6 sm:w-8">
-      {product.reviews?.breakdown?.[rating] ?? 0}
-    </span>
-  </div>
-))}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Individual Reviews - Made responsive */}
-                <div className="space-y-4 sm:space-y-6">
-                  <h4 className="font-serif text-lg sm:text-xl text-stone-800">
-                    Recent Reviews
-                  </h4>
-{(product.reviews?.featured ?? []).map((review) => (
-  <div
-    key={review.id}
-    className="bg-white rounded-lg p-4 sm:p-6 shadow-sm border border-stone-100"
-  >
-    <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between mb-4 space-y-2 sm:space-y-0">
-      <div className="flex-1">
-        <div className="flex flex-col sm:flex-row sm:items-center space-y-2 sm:space-y-0 sm:space-x-3 mb-2">
-          <h5 className="font-medium text-stone-800 text-sm sm:text-base">
-            {review.author}
-          </h5>
-          {review.verified && (
-            <span className="px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full flex items-center space-x-1 w-fit">
-              <Check className="w-3 h-3" />
-              <span>Verified Purchase</span>
-            </span>
-          )}
-        </div>
-        <div className="flex flex-col sm:flex-row sm:items-center space-y-1 sm:space-y-0 sm:space-x-2">
-          <div className="flex items-center space-x-1">
-            {[...Array(5)].map((_, i) => (
-              <Star
-                key={i}
-                className={`w-3 h-3 sm:w-4 sm:h-4 ${
-                  i < review.rating
-                    ? "text-amber-400 fill-current"
-                    : "text-stone-300"
-                }`}
-              />
-            ))}
-          </div>
-          <span className="text-xs sm:text-sm text-stone-500">
-            {new Date(review.date).toLocaleDateString()}
-          </span>
-        </div>
-      </div>
-    </div>
-    <h6 className="font-medium text-stone-800 mb-2 text-sm sm:text-base">
-      {review.title}
-    </h6>
-    <p className="text-stone-600 leading-relaxed mb-4 text-sm sm:text-base">
-      {review.content}
-    </p>
-    {review.images && (
-      <div className="flex space-x-2 mb-4 overflow-x-auto">
-        {review.images.map((image, index) => (
-          <img
-            key={index}
-            src={image}
-            alt={`Review image ${index + 1}`}
-            className="w-12 h-12 sm:w-16 sm:h-16 rounded-lg object-cover cursor-pointer hover:opacity-75 transition-opacity flex-shrink-0"
-          />
-        ))}
-      </div>
-    )}
-    <div className="flex flex-col sm:flex-row sm:items-center space-y-2 sm:space-y-0 sm:space-x-4 text-xs sm:text-sm">
-      <button className="flex items-center space-x-1 text-stone-500 hover:text-stone-700 transition-colors w-fit">
-        <span>Helpful ({review.helpful})</span>
-      </button>
-      <button className="text-stone-500 hover:text-stone-700 transition-colors w-fit">
-        Reply
-      </button>
-    </div>
-  </div>
-))}
-                </div>
-
-                {/* Write Review Button */}
-                <div className="text-center pt-4 sm:pt-6 border-t border-stone-200">
-                  <button className="w-full sm:w-auto px-6 sm:px-8 py-3 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors text-sm sm:text-base">
-                    Write a Review
-                  </button>
                 </div>
               </motion.div>
             )}
@@ -853,92 +595,61 @@ const ProductDetailPage = () => {
                 transition={{ duration: 0.3 }}
                 className="space-y-6 sm:space-y-8"
               >
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
-                  {/* Shipping Options - Made responsive */}
-                  <div>
-                    <h3 className="font-serif text-xl sm:text-2xl text-stone-800 mb-4 sm:mb-6">
-                      Shipping Options
-                    </h3>
-                    <div className="space-y-3 sm:space-y-4">
-                      {Object.entries(product.shipping).map(([key, option]) => (
-                        <div
-                          key={key}
-                          className="flex flex-col sm:flex-row sm:items-center sm:justify-between p-3 sm:p-4 border border-stone-200 rounded-lg space-y-2 sm:space-y-0"
-                        >
-                          <div>
-                            <h4 className="font-medium text-stone-800 capitalize text-sm sm:text-base">
-                              {key.replace("_", " ")} Shipping
-                            </h4>
-                            <p className="text-xs sm:text-sm text-stone-600">
-                              {option.time}
-                            </p>
-                          </div>
-                          <span className="font-medium text-stone-800 text-sm sm:text-base">
-                            {option.price === 0 ? "FREE" : `${option.price}`}
-                          </span>
-                        </div>
-                      ))}
+                {/* Shipping Info - Full width now */}
+                <div>
+                  <h3 className="font-serif text-xl sm:text-2xl text-stone-800 mb-4 sm:mb-6">
+                    Shipping Information
+                  </h3>
+                  <div className="space-y-4 sm:space-y-6">
+                    <div className="flex items-start space-x-3 sm:space-x-4">
+                      <div className="p-2 sm:p-3 bg-blue-100 rounded-lg flex-shrink-0">
+                        <Truck className="w-5 h-5 sm:w-6 sm:h-6 text-blue-600" />
+                      </div>
+                      <div>
+                        <h4 className="font-medium text-stone-800 mb-2 text-sm sm:text-base">
+                          Professional Packaging
+                        </h4>
+                        <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
+                          All artworks are professionally packaged with archival
+                          materials and protective wrapping to ensure safe
+                          delivery.
+                        </p>
+                      </div>
                     </div>
-                  </div>
 
-                  {/* Shipping Info - Made responsive */}
-                  <div>
-                    <h3 className="font-serif text-xl sm:text-2xl text-stone-800 mb-4 sm:mb-6">
-                      Shipping Information
-                    </h3>
-                    <div className="space-y-4 sm:space-y-6">
-                      <div className="flex items-start space-x-3 sm:space-x-4">
-                        <div className="p-2 sm:p-3 bg-blue-100 rounded-lg flex-shrink-0">
-                          <Truck className="w-5 h-5 sm:w-6 sm:h-6 text-blue-600" />
-                        </div>
-                        <div>
-                          <h4 className="font-medium text-stone-800 mb-2 text-sm sm:text-base">
-                            Professional Packaging
-                          </h4>
-                          <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
-                            All artworks are professionally packaged with
-                            archival materials and protective wrapping to ensure
-                            safe delivery.
-                          </p>
-                        </div>
+                    <div className="flex items-start space-x-3 sm:space-x-4">
+                      <div className="p-2 sm:p-3 bg-green-100 rounded-lg flex-shrink-0">
+                        <Shield className="w-5 h-5 sm:w-6 sm:h-6 text-green-600" />
                       </div>
-
-                      <div className="flex items-start space-x-3 sm:space-x-4">
-                        <div className="p-2 sm:p-3 bg-green-100 rounded-lg flex-shrink-0">
-                          <Shield className="w-5 h-5 sm:w-6 sm:h-6 text-green-600" />
-                        </div>
-                        <div>
-                          <h4 className="font-medium text-stone-800 mb-2 text-sm sm:text-base">
-                            Fully Insured
-                          </h4>
-                          <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
-                            All shipments are fully insured for the purchase
-                            price and require signature confirmation upon
-                            delivery.
-                          </p>
-                        </div>
+                      <div>
+                        <h4 className="font-medium text-stone-800 mb-2 text-sm sm:text-base">
+                          Fully Insured
+                        </h4>
+                        <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
+                          All shipments are fully insured for the purchase price
+                          and require signature confirmation upon delivery.
+                        </p>
                       </div>
+                    </div>
 
-                      <div className="flex items-start space-x-3 sm:space-x-4">
-                        <div className="p-2 sm:p-3 bg-amber-100 rounded-lg flex-shrink-0">
-                          <Clock className="w-5 h-5 sm:w-6 sm:h-6 text-amber-600" />
-                        </div>
-                        <div>
-                          <h4 className="font-medium text-stone-800 mb-2 text-sm sm:text-base">
-                            Processing Time
-                          </h4>
-                          <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
-                            Orders are processed within 1-2 business days.
-                            You'll receive a tracking number once your order
-                            ships.
-                          </p>
-                        </div>
+                    <div className="flex items-start space-x-3 sm:space-x-4">
+                      <div className="p-2 sm:p-3 bg-amber-100 rounded-lg flex-shrink-0">
+                        <Clock className="w-5 h-5 sm:w-6 sm:h-6 text-amber-600" />
+                      </div>
+                      <div>
+                        <h4 className="font-medium text-stone-800 mb-2 text-sm sm:text-base">
+                          Processing Time
+                        </h4>
+                        <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
+                          Orders are processed within 1–2 business days. You'll
+                          receive a tracking number once your order ships.
+                        </p>
                       </div>
                     </div>
                   </div>
                 </div>
 
-                {/* Return Policy - Made responsive */}
+                {/* Return Policy */}
                 <div className="bg-stone-50 rounded-lg p-4 sm:p-8">
                   <h3 className="font-serif text-xl sm:text-2xl text-stone-800 mb-4 sm:mb-6">
                     Return Policy
@@ -982,37 +693,44 @@ const ProductDetailPage = () => {
             You May Also Like
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-           {product?.related_products?.length > 0 && product.related_products.map((item) => (
-  <Link
-    key={item.id}
-    to={`/product/${item.id}`}
-    className="group bg-white rounded-lg overflow-hidden shadow-sm border border-stone-100 hover:shadow-md transition-all duration-500"
-  >
-    <div className="relative h-48 sm:h-64 overflow-hidden">
-      <img
-        src={item.image}
-        alt={item.title}
-        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-      />
-      <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-opacity duration-300" />
-    </div>
-    <div className="p-4 sm:p-6">
-      <h3 className="font-serif text-base sm:text-lg text-stone-800 mb-2 group-hover:text-amber-700 transition-colors">
-        {item.title}
-      </h3>
-      <p className="text-sm sm:text-base text-stone-600 mb-3">{item.artist}</p>
-      <div className="flex items-center justify-between">
-        <span className="text-lg sm:text-xl font-medium text-stone-800">
-          ₹{item.price.toLocaleString()}
-        </span>
-        <span className="px-2 py-1 bg-stone-100 text-stone-700 text-xs rounded-full">
-          {item.category}
-        </span>
-      </div>
-    </div>
-  </Link>
-))}
-
+            {relatedProducts.length > 0 ? (
+              relatedProducts.map((item) => (
+                <Link
+                  key={item._id || item.id}
+                  to={`/product/${item._id || item.id}`}
+                  className="group bg-white rounded-lg overflow-hidden shadow-sm border border-stone-100 hover:shadow-md transition-all duration-500"
+                >
+                  <div className="relative h-48 sm:h-64 overflow-hidden">
+                    <img
+                      src={item.image}
+                      alt={item.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-opacity duration-300" />
+                  </div>
+                  <div className="p-4 sm:p-6">
+                    <h3 className="font-serif text-base sm:text-lg text-stone-800 mb-2 group-hover:text-amber-700 transition-colors">
+                      {item.title}
+                    </h3>
+                    <p className="text-sm sm:text-base text-stone-600 mb-3">
+                      {item.artist}
+                    </p>
+                    <div className="flex items-center justify-between">
+                      <span className="text-lg sm:text-xl font-medium text-stone-800">
+                        ₹{item.price.toLocaleString()}
+                      </span>
+                      <span className="px-2 py-1 bg-stone-100 text-stone-700 text-xs rounded-full">
+                        {item.category}
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              ))
+            ) : (
+              <p className="text-center col-span-full text-stone-500">
+                No related artworks found.
+              </p>
+            )}
           </div>
         </motion.div>
       </div>
@@ -1085,7 +803,9 @@ const ProductDetailPage = () => {
                   className="flex items-center space-x-2 sm:space-x-3 p-3 sm:p-4 border border-stone-200 rounded-lg hover:bg-stone-50 transition-colors"
                 >
                   <div className="w-6 h-6 sm:w-8 sm:h-8 bg-blue-600 rounded-full flex-shrink-0"></div>
-                  <span className="font-medium text-sm sm:text-base">Facebook</span>
+                  <span className="font-medium text-sm sm:text-base">
+                    Facebook
+                  </span>
                 </button>
 
                 <button
@@ -1093,7 +813,9 @@ const ProductDetailPage = () => {
                   className="flex items-center space-x-2 sm:space-x-3 p-3 sm:p-4 border border-stone-200 rounded-lg hover:bg-stone-50 transition-colors"
                 >
                   <div className="w-6 h-6 sm:w-8 sm:h-8 bg-sky-500 rounded-full flex-shrink-0"></div>
-                  <span className="font-medium text-sm sm:text-base">Twitter</span>
+                  <span className="font-medium text-sm sm:text-base">
+                    Twitter
+                  </span>
                 </button>
 
                 <button
@@ -1101,7 +823,9 @@ const ProductDetailPage = () => {
                   className="flex items-center space-x-2 sm:space-x-3 p-3 sm:p-4 border border-stone-200 rounded-lg hover:bg-stone-50 transition-colors"
                 >
                   <div className="w-6 h-6 sm:w-8 sm:h-8 bg-red-600 rounded-full flex-shrink-0"></div>
-                  <span className="font-medium text-sm sm:text-base">Pinterest</span>
+                  <span className="font-medium text-sm sm:text-base">
+                    Pinterest
+                  </span>
                 </button>
 
                 <button
@@ -1109,7 +833,9 @@ const ProductDetailPage = () => {
                   className="flex items-center space-x-2 sm:space-x-3 p-3 sm:p-4 border border-stone-200 rounded-lg hover:bg-stone-50 transition-colors"
                 >
                   <div className="w-6 h-6 sm:w-8 sm:h-8 bg-stone-600 rounded-full flex-shrink-0"></div>
-                  <span className="font-medium text-sm sm:text-base">Email</span>
+                  <span className="font-medium text-sm sm:text-base">
+                    Email
+                  </span>
                 </button>
               </div>
 
@@ -1126,89 +852,7 @@ const ProductDetailPage = () => {
           </motion.div>
         )}
       </AnimatePresence>
-
-      {/* Size Guide Modal - Made responsive */}
-      <AnimatePresence>
-        {showSizeGuide && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
-            onClick={() => setShowSizeGuide(false)}
-          >
-            <motion.div
-              initial={{ scale: 0.9, y: 20 }}
-              animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.9, y: 20 }}
-              className="bg-white rounded-lg p-4 sm:p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="flex items-center justify-between mb-4 sm:mb-6">
-                <h3 className="font-serif text-lg sm:text-xl text-stone-800">
-                  Size Guide
-                </h3>
-                <button
-                  onClick={() => setShowSizeGuide(false)}
-                  className="p-2 hover:bg-stone-100 rounded-lg transition-colors"
-                >
-                  <X className="w-4 h-4 sm:w-5 sm:h-5" />
-                </button>
-              </div>
-
-              <div className="space-y-4 sm:space-y-6">
-                <div className="text-center">
-                  <h4 className="font-medium text-stone-800 mb-4 text-sm sm:text-base">
-                    Artwork Dimensions
-                  </h4>
-                  <div className="bg-stone-50 rounded-lg p-4 sm:p-8">
-                    <div className="border-2 border-dashed border-stone-300 rounded-lg p-4 sm:p-8 relative">
-                      <div className="text-center">
-                        <p className="text-xl sm:text-2xl font-serif text-stone-800 mb-2">
-                          {product.dimensions.width}" ×{" "}
-                          {product.dimensions.height}"
-                        </p>
-                        <p className="text-sm sm:text-base text-stone-600">
-{((product.dimensions?.width ?? 0) * 2.54).toFixed(1)}cm ×{" "}
-{((product.dimensions?.height ?? 0) * 2.54).toFixed(1)}cm)
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-                  <div>
-                    <h4 className="font-medium text-stone-800 mb-3 text-sm sm:text-base">
-                      Recommended Viewing Distance
-                    </h4>
-                    <p className="text-xs sm:text-sm text-stone-600">
-                      For optimal viewing, stand 6-8 feet away from this
-                      artwork. This distance allows you to appreciate both the
-                      overall composition and the fine details of the brushwork.
-                    </p>
-                  </div>
-
-                  <div>
-                    <h4 className="font-medium text-stone-800 mb-3 text-sm sm:text-base">
-                      Wall Space Requirements
-                    </h4>
-                    <p className="text-xs sm:text-sm text-stone-600">
-                      Allow at least 6 inches of wall space on all sides for
-                      proper visual breathing room. Consider the height of
-                      furniture when planning placement.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </main>
   );
 };
-
 export default ProductDetailPage;
-// Note: Ensure to adjust the import path for useCart based on your project structure.
-// This component assumes that the product data structure includes fields like title, artist, price, images
