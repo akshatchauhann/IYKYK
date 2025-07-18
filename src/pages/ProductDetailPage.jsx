@@ -1,6 +1,9 @@
 /* eslint-disable no-unused-vars */
 import React, { useState, useEffect, useRef } from "react";
 import { useParams, useLocation, Link } from "react-router-dom";
+
+import { useNavigate } from "react-router-dom";
+
 import {
   Heart,
   ShoppingBag,
@@ -81,7 +84,22 @@ const ProductDetailPage = () => {
     getCart,
   } = useCart();
 
+  const navigate = useNavigate();
+  const [addedToCart, setAddedToCart] = useState(false);
+
+
   const [cartItems, setCartItems] = useState([]);
+
+
+  
+  const [buttonState, setButtonState] = useState("add"); // "add" or "added"
+
+  const handleAddToCart = async () => {
+    setLocalLoading(true);
+    await addToCart(); // existing function
+    // setLocalLoading(false);
+    setButtonState("added");
+  };
 
   useEffect(() => {
     if (initialArtwork) return;
@@ -441,13 +459,55 @@ const ProductDetailPage = () => {
 
               {/* Action Buttons */}
               <div className="space-y-4">
-                <button
+                {/* <button
                   onClick={addToCart}
                   className="w-full py-4 rounded-lg font-medium transition-all duration-300 flex items-center justify-center space-x-3 bg-amber-600 text-white hover:bg-amber-700"
                 >
                   <ShoppingBag className="w-5 h-5" />
                   <span>{localLoading ? "Adding..." : "Add to Cart"}</span>
-                </button>
+                </button> */}
+
+                <div className="relative w-full h-14">
+                    <AnimatePresence mode="wait">
+                        {!addedToCart ? (
+                          <motion.button
+                              key="add"
+                              initial={{ x: 100, opacity: 0 }}
+                              animate={{ x: 0, opacity: 1 }}
+                              exit={{ x: -100, opacity: 0 }}
+                              transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                              onClick={async () => {
+                               try {
+                                  await addToCart(product?._id, 1); // ✅ Use product ID
+                                  setAddedToCart(true); // ✅ change button
+                                } catch (e) {
+                                    console.error("Add to cart failed:", e);
+                                  }
+                              }}
+                              
+                              className="absolute inset-0 w-full h-full flex items-center justify-center bg-amber-600 text-white rounded-lg space-x-2 hover:bg-amber-700"
+                          >
+                            <ShoppingBag className="w-5 h-5" />
+                            <span>Add to Cart</span>
+                          </motion.button>
+                        ) : (
+                        <motion.button
+                            key="go"  
+                            initial={{ x: 100, opacity: 0 }}
+                            animate={{ x: 0, opacity: 1 }}
+                            exit={{ x: -100, opacity: 0 }}
+                            transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                            onClick={() => navigate("/cart")}
+                            className="absolute inset-0 w-full h-full flex items-center justify-center bg-green-600 text-white rounded-lg space-x-2 hover:bg-green-700"
+                        >
+                          <ShoppingBag className="w-5 h-5" />
+                          <span>Go to Cart</span>
+                        </motion.button>
+                      )}
+                    </AnimatePresence>
+                </div>
+
+
               </div>
 
               {/* Trust Indicators */}
