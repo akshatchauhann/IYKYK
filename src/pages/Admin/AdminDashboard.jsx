@@ -32,6 +32,9 @@ import ProductForm from "./components/ProductForm";
 import AllProducts from "./components/AllProducts";
 import Orders from "./components/Orders";
 import Notifications from "./components/Notifications";
+import AdminCustomers from "./components/AdminCustomers";
+import AdminAnalytics from "./components/AdminAnalytics";
+import AdminSettings from "./components/AdminSettings";
 
 const BASE_URL = "http://localhost:5005";
 
@@ -272,7 +275,6 @@ const AdminDashboard = () => {
     fetchProducts();
   }, []);
 
-
   const handleImageChange = (e) => {
     const files = Array.from(e.target.files);
     setProductData((prev) => ({ ...prev, images: files }));
@@ -363,11 +365,14 @@ const AdminDashboard = () => {
     productData.images.forEach((file) => formData.append("images", file));
 
     try {
-      const res = await fetch(`http://localhost:5005/products/${editingProduct._id}`, {
-        method: "PUT",
-        credentials: "include",
-        body: formData,
-      });
+      const res = await fetch(
+        `http://localhost:5005/products/${editingProduct._id}`,
+        {
+          method: "PUT",
+          credentials: "include",
+          body: formData,
+        }
+      );
       const result = await res.json();
       if (!res.ok) throw new Error("Failed to update product");
       setProducts((prev) =>
@@ -419,28 +424,29 @@ const AdminDashboard = () => {
       setLoadingProfile(false);
     }
   };
-    
-const deleteProduct = async (id) => {
-  if (!window.confirm("Are you sure you want to delete this product?")) return;
 
-  try {
-    const res = await fetch(`http://localhost:5005/products/${id}`, {
-      method: "DELETE",
-      credentials: "include", // required if using session/cookie auth
-    });
+  const deleteProduct = async (id) => {
+    if (!window.confirm("Are you sure you want to delete this product?"))
+      return;
 
-    if (!res.ok) throw new Error("Failed to delete");
+    try {
+      const res = await fetch(`http://localhost:5005/products/${id}`, {
+        method: "DELETE",
+        credentials: "include", // required if using session/cookie auth
+      });
 
-    const result = await res.json();
-    alert(result.message); // "Product deleted"
+      if (!res.ok) throw new Error("Failed to delete");
 
-    // Optional: update UI
-    setProducts((prev) => prev.filter((p) => p._id !== id));
-  } catch (err) {
-    console.error("Delete failed:", err);
-    alert("Failed to delete product");
-  }
-};
+      const result = await res.json();
+      alert(result.message); // "Product deleted"
+
+      // Optional: update UI
+      setProducts((prev) => prev.filter((p) => p._id !== id));
+    } catch (err) {
+      console.error("Delete failed:", err);
+      alert("Failed to delete product");
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gray-100">
@@ -457,7 +463,7 @@ const deleteProduct = async (id) => {
               </p>
             </div>
 
-              {/* Desktop Actions */}
+            {/* Desktop Actions */}
             <div className="hidden sm:flex items-center space-x-2 lg:space-x-4">
               <div className="bg-amber-600/20 backdrop-blur-sm rounded-full p-2 lg:p-3">
                 <Bell className="w-4 h-4 lg:w-5 lg:h-5 text-amber-200" />
@@ -707,9 +713,30 @@ const deleteProduct = async (id) => {
             setSelectedCustomer={setSelectedCustomer}
           />
         )}
-        </div>
-        </div>
-        
+
+        {/* Notifications
+        {activeTab === "notifications" && <Notifications />} */}
+
+        {/* Customers */}
+        {activeTab === "customers" && (
+          <AdminCustomers
+            customers={customers}
+            fetchCustomerProfile={fetchCustomerProfile}
+            loadingProfile={loadingProfile}
+            selectedCustomer={selectedCustomer}
+            setSelectedCustomer={setSelectedCustomer}
+          />
+        )}
+
+        {/* Analytics */}
+        {activeTab === "analytics" && (
+          <AdminAnalytics analytics={analytics} customers={customers} />
+        )}
+
+        {/* Settings */}
+        {activeTab === "settings" && <AdminSettings />}
+      </div>
+    </div>
   );
 };
 
