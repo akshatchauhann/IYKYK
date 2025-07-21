@@ -104,11 +104,6 @@ const AdminCustomers = ({
                               </span>
                             </p>
                             <p className="flex flex-col xs:flex-row xs:justify-between">
-<<<<<<< HEAD
-                              <strong className="text-stone-700">Registered:</strong>
-                              <span className="text-stone-600 text-xs sm:text-sm">
-                                {new Date(selectedCustomer.user.createdAt).toLocaleDateString()}
-=======
                               <strong className="text-stone-700">
                                 Registered:
                               </strong>
@@ -116,7 +111,6 @@ const AdminCustomers = ({
                                 {new Date(
                                   selectedCustomer.user.createdAt
                                 ).toLocaleDateString()}
->>>>>>> d3f4add77f2763ef67d06ff2b4d7e5395b9518a6
                               </span>
                             </p>
                           </div>
@@ -135,12 +129,8 @@ const AdminCustomers = ({
                                   className="bg-stone-50 rounded-lg p-3 border border-stone-200"
                                 >
                                   <p className="text-xs sm:text-sm text-stone-700 leading-relaxed">
-<<<<<<< HEAD
-                                    {addr.street}, {addr.city}, {addr.state} - {addr.pincode}
-=======
                                     {addr.street}, {addr.city}, {addr.state} -{" "}
                                     {addr.pincode}
->>>>>>> d3f4add77f2763ef67d06ff2b4d7e5395b9518a6
                                   </p>
                                   <p className="text-xs text-stone-500 mt-1">
                                     Phone: {addr.phone}
@@ -149,13 +139,9 @@ const AdminCustomers = ({
                               ))}
                             </div>
                           ) : (
-<<<<<<< HEAD
-                            <p className="text-sm text-stone-500 italic">No addresses found.</p>
-=======
                             <p className="text-sm text-stone-500 italic">
                               No addresses found.
                             </p>
->>>>>>> d3f4add77f2763ef67d06ff2b4d7e5395b9518a6
                           )}
                         </div>
                       </div>
@@ -178,13 +164,6 @@ const AdminCustomers = ({
                                       Order #{order.id}
                                     </p>
                                     <p className="text-xs sm:text-sm text-stone-600">
-<<<<<<< HEAD
-                                      Amount: ₹{order.total} • Status: {order.status} • Payment: {order.paymentStatus}
-                                    </p>
-                                  </div>
-                                  <span className="text-xs text-stone-500 sm:ml-4 flex-shrink-0">
-                                    {new Date(order.createdAt).toLocaleDateString()}
-=======
                                       Amount: ₹{order.total} • Status:{" "}
                                       {order.status} • Payment:{" "}
                                       {order.paymentStatus}
@@ -194,20 +173,15 @@ const AdminCustomers = ({
                                     {new Date(
                                       order.createdAt
                                     ).toLocaleDateString()}
->>>>>>> d3f4add77f2763ef67d06ff2b4d7e5395b9518a6
                                   </span>
                                 </div>
                               </div>
                             ))}
                           </div>
                         ) : (
-<<<<<<< HEAD
-                          <p className="text-sm text-stone-500 italic">No orders found.</p>
-=======
                           <p className="text-sm text-stone-500 italic">
                             No orders found.
                           </p>
->>>>>>> d3f4add77f2763ef67d06ff2b4d7e5395b9518a6
                         )}
                       </div>
                     </div>
@@ -220,13 +194,9 @@ const AdminCustomers = ({
             <div className="bg-stone-100 rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mx-auto mb-3 sm:mb-4">
               <Users className="w-6 h-6 sm:w-8 sm:h-8 text-stone-400" />
             </div>
-<<<<<<< HEAD
-            <p className="text-stone-600 text-sm sm:text-base">No customers registered yet</p>
-=======
             <p className="text-stone-600 text-sm sm:text-base">
               No customers registered yet
             </p>
->>>>>>> d3f4add77f2763ef67d06ff2b4d7e5395b9518a6
           </div>
         )}
       </CardContent>

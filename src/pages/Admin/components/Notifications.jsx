@@ -1,8 +1,4 @@
-<<<<<<< HEAD
-  import React from "react";
-=======
 import React from "react";
->>>>>>> d3f4add77f2763ef67d06ff2b4d7e5395b9518a6
 import { Card, CardContent } from "../AdminUI";
 import { Bell } from "lucide-react";
 
@@ -31,12 +27,7 @@ const Notifications = React.memo(({ notifications }) => {
                 </div>
                 <div className="flex-1 min-w-0">
                   <h3 className="font-semibold text-stone-800 text-sm sm:text-base">
-<<<<<<< HEAD
-                    {notif.type === "order" &&
-                      `New Order #${notif.orderId}`}
-=======
                     {notif.type === "order" && `New Order #${notif.orderId}`}
->>>>>>> d3f4add77f2763ef67d06ff2b4d7e5395b9518a6
                     {notif.type === "user" &&
                       `New User: ${notif.userName ?? "N/A"}`}
                     {notif.type === "stock" &&

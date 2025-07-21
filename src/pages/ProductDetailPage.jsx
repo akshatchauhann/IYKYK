@@ -1,6 +1,7 @@
 /* eslint-disable no-unused-vars */
 import React, { useState, useEffect, useRef } from "react";
 import { useParams, useLocation, Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import {
   Heart,
   ShoppingBag,
@@ -59,7 +60,6 @@ const ProductDetailPage = () => {
   const [selectedImage, setSelectedImage] = useState(0);
   const [showImageModal, setShowImageModal] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
-  const [showSizeGuide, setShowSizeGuide] = useState(false);
   const [relatedProducts, setRelatedProducts] = useState([]);
 
   const [activeTab, setActiveTab] = useState("details");
@@ -81,7 +81,19 @@ const ProductDetailPage = () => {
     getCart,
   } = useCart();
 
+  const navigate = useNavigate();
+  const [addedToCart, setAddedToCart] = useState(false);
+
   const [cartItems, setCartItems] = useState([]);
+
+  const [buttonState, setButtonState] = useState("add"); // "add" or "added"
+
+  const handleAddToCart = async () => {
+    setLocalLoading(true);
+    await addToCart(); // existing function
+    // setLocalLoading(false);
+    setButtonState("added");
+  };
 
   useEffect(() => {
     if (initialArtwork) return;
@@ -159,9 +171,7 @@ const ProductDetailPage = () => {
     const productUrl = `${window.location.origin}/product/${
       product._id || product.id
     }`;
-    const title = encodeURIComponent(
-      product.title || "Check out this artwork!"
-    );
+    const title = encodeURIComponent(product.name || "Check out this artwork!");
     const imageUrl = encodeURIComponent(product.images?.[0] || "");
     const description = encodeURIComponent(
       product.description?.slice(0, 150) || ""
@@ -214,7 +224,7 @@ const ProductDetailPage = () => {
               {product.category?.main}
             </Link>
             <span>/</span>
-            <span className="text-stone-800">{product.title}</span>
+            <span className="text-stone-800">{product.name}</span>
           </nav>
         </div>
       </section>
@@ -240,7 +250,7 @@ const ProductDetailPage = () => {
               >
                 <img
                   src={product.images[selectedImage]}
-                  alt={product.title}
+                  alt={product.name}
                   className={`w-full h-full object-cover transition-transform duration-300 ${
                     isZoomed ? "scale-150" : "scale-100"
                   }`}
@@ -327,7 +337,7 @@ const ProductDetailPage = () => {
                   >
                     <img
                       src={image}
-                      alt={`${product.title} view ${index + 1}`}
+                      alt={`${product.name} view ${index + 1}`}
                       className="w-full h-full object-cover"
                     />
                   </button>
@@ -347,7 +357,7 @@ const ProductDetailPage = () => {
               <div className="flex items-start justify-between mb-4">
                 <div className="flex-1">
                   <h1 className="font-serif text-4xl md:text-5xl font-light mb-4 text-stone-800 leading-tight">
-                    {product.title}
+                    {product.name}
                   </h1>
                   <Link
                     to={`/artists/${product.artist
@@ -441,13 +451,59 @@ const ProductDetailPage = () => {
 
               {/* Action Buttons */}
               <div className="space-y-4">
-                <button
+                {/* <button
                   onClick={() => addToCart(product._id, quantity)}
                   className="w-full py-4 rounded-lg font-medium transition-all duration-300 flex items-center justify-center space-x-3 bg-amber-600 text-white hover:bg-amber-700"
                 >
                   <ShoppingBag className="w-5 h-5" />
                   <span>{localLoading ? "Adding..." : "Add to Cart"}</span>
-                </button>
+                </button> */}
+                <div className="relative w-full h-14">
+                  <AnimatePresence mode="wait">
+                    {!addedToCart ? (
+                      <motion.button
+                        key="add"
+                        initial={{ x: 100, opacity: 0 }}
+                        animate={{ x: 0, opacity: 1 }}
+                        exit={{ x: -100, opacity: 0 }}
+                        transition={{
+                          type: "spring",
+                          stiffness: 400,
+                          damping: 30,
+                        }}
+                        onClick={async () => {
+                          try {
+                            await addToCart(product?._id, 1); // ✅ Use product ID
+                            setAddedToCart(true); // ✅ change button
+                          } catch (e) {
+                            console.error("Add to cart failed:", e);
+                          }
+                        }}
+                        className="absolute inset-0 w-full h-full flex items-center justify-center bg-amber-600 text-white rounded-lg space-x-2 hover:bg-amber-700"
+                      >
+                        <ShoppingBag className="w-5 h-5" />
+                        <span>Add to Cart</span>
+                      </motion.button>
+                    ) : (
+                      <motion.button
+                        key="go"
+                        initial={{ x: 100, opacity: 0 }}
+                        animate={{ x: 0, opacity: 1 }}
+                        exit={{ x: -100, opacity: 0 }}
+                        transition={{
+                          type: "spring",
+                          stiffness: 400,
+                          damping: 30,
+                        }}
+                        onClick={() => navigate("/cart")}
+                        className="absolute inset-0 w-full h-full flex items-center justify-center bg-green-600 text-white rounded-lg space-x-2 hover:bg-green-700"
+                      >
+                        <ShoppingBag className="w-5 h-5" />
+                        <span>Go to Cart</span>
+                      </motion.button>
+                    )}
+                  </AnimatePresence>
+                </div>
               </div>
 
               {/* Trust Indicators */}
@@ -755,7 +811,7 @@ const ProductDetailPage = () => {
               {/* Main Image */}
               <img
                 src={product.images[selectedImage]}
-                alt={product.title}
+                alt={product.name}
                 className="max-w-full max-h-full object-contain rounded-lg shadow-2xl"
               />
 

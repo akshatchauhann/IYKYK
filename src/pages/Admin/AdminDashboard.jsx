@@ -717,8 +717,8 @@ const deleteProduct = async (id) => {
           />
         )}
 
-        {/* Notifications
-        {activeTab === "notifications" && <Notifications />} */}
+        {/* Notifications */}
+        {activeTab === "notifications" && <Notifications notifications={notifications} />}
 
         {/* Customers */}
         {activeTab === "customers" && (
