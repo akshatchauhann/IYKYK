@@ -85,21 +85,29 @@ exports.updateProduct = async (req, res) => {
       .json({ message: "Error updating product", error: err.message });
   }
 };
+
 exports.getCategories = async (req, res) => {
   try {
     const categories = await Product.aggregate([
       {
+        $sort: { createdAt: -1 } // So $first gives the most recent product
+      },
+      {
         $group: {
           _id: "$category.main",
           subcategories: { $addToSet: "$category.sub" },
+          sampleImage: { $first: "$images" }, // Get image from latest product
+          count: { $sum: 1 } // Count products per category
         },
       },
       {
         $project: {
           _id: 0,
-          slug: { $toLower: "$_id" },
           name: "$_id",
+          slug: { $toLower: "$_id" },
           subcategories: 1,
+          image: { $arrayElemAt: ["$sampleImage", 0] },
+          count: 1,
         },
       },
     ]);
@@ -110,6 +118,8 @@ exports.getCategories = async (req, res) => {
     res.status(500).json({ message: "Failed to fetch categories" });
   }
 };
+
+
 
 // Delete product
 exports.deleteProduct = async (req, res) => {
