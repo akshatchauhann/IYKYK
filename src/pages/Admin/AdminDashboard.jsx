@@ -32,6 +32,9 @@ import ProductForm from "./components/ProductForm";
 import AllProducts from "./components/AllProducts";
 import Orders from "./components/Orders";
 import Notifications from "./components/Notifications";
+import AdminCustomers from "./components/AdminCustomers";
+import AdminAnalytics from "./components/AdminAnalytics";
+import AdminSettings from "./components/AdminSettings";
 
 const BASE_URL = "http://localhost:5005";
 
@@ -363,11 +366,14 @@ const AdminDashboard = () => {
     productData.images.forEach((file) => formData.append("images", file));
 
     try {
-      const res = await fetch(`http://localhost:5005/products/${editingProduct._id}`, {
-        method: "PUT",
-        credentials: "include",
-        body: formData,
-      });
+      const res = await fetch(
+        `http://localhost:5005/products/${editingProduct._id}`,
+        {
+          method: "PUT",
+          credentials: "include",
+          body: formData,
+        }
+      );
       const result = await res.json();
       if (!res.ok) throw new Error("Failed to update product");
       setProducts((prev) =>
@@ -441,6 +447,9 @@ const deleteProduct = async (id) => {
     alert("Failed to delete product");
   }
 };
+
+ 
+   
 
   return (
     <div className="min-h-screen bg-gray-100">
@@ -707,9 +716,30 @@ const deleteProduct = async (id) => {
             setSelectedCustomer={setSelectedCustomer}
           />
         )}
-        </div>
-        </div>
-        
+
+        {/* Notifications
+        {activeTab === "notifications" && <Notifications />} */}
+
+        {/* Customers */}
+        {activeTab === "customers" && (
+          <AdminCustomers
+            customers={customers}
+            fetchCustomerProfile={fetchCustomerProfile}
+            loadingProfile={loadingProfile}
+            selectedCustomer={selectedCustomer}
+            setSelectedCustomer={setSelectedCustomer}
+          />
+        )}
+
+        {/* Analytics */}
+        {activeTab === "analytics" && (
+          <AdminAnalytics analytics={analytics} customers={customers} />
+        )}
+
+        {/* Settings */}
+        {activeTab === "settings" && <AdminSettings />}
+      </div>
+    </div>
   );
 };
 
