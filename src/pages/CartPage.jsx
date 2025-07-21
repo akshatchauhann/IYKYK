@@ -69,7 +69,6 @@ const Cart = () => {
       }
     }
   };
-
   const removeItem = async (productId) => {
     try {
       await removeFromCart(productId);

@@ -74,7 +74,7 @@ const Shop = () => {
     error: cartError,
   } = useCart();
 
-  const { addToWishlist, removeFromWishlist } = useWishlist();
+  const { addToWishlist, removeFromWishlist, wishlistItems } = useWishlist();
 
   const filters = [
     { id: "all", name: "All Collections", count: 48 },
@@ -92,6 +92,49 @@ const Shop = () => {
     { id: "newest", name: "Newest First" },
     { id: "name", name: "Alphabetical" },
   ];
+
+  // Initialize favorites from wishlistItems when component mounts or wishlistItems changes
+  useEffect(() => {
+    if (wishlistItems && Array.isArray(wishlistItems)) {
+      const wishlistIds = new Set(wishlistItems.map(item => item.productId || item._id));
+      setFavorites(wishlistIds);
+    }
+  }, [wishlistItems]);
+
+  // Additional effect to ensure wishlist state is loaded on component mount
+  useEffect(() => {
+    // If your useWishlist hook has a method to fetch/refresh wishlist items, call it here
+    // This ensures the wishlist data is loaded when the component mounts
+    // Example: if your hook has a fetchWishlistItems function, uncomment the line below
+    // fetchWishlistItems?.();
+    
+    // Also check localStorage as a fallback (if your app stores wishlist data there)
+    const checkLocalStorageWishlist = () => {
+      try {
+        const localWishlist = localStorage.getItem('wishlist') || localStorage.getItem('wishlistItems');
+        if (localWishlist) {
+          const parsedWishlist = JSON.parse(localWishlist);
+          if (Array.isArray(parsedWishlist)) {
+            const wishlistIds = new Set(parsedWishlist.map(item => item.productId || item._id || item.id));
+            setFavorites(prev => {
+              // Only update if we don't already have favorites loaded
+              if (prev.size === 0) {
+                return wishlistIds;
+              }
+              return prev;
+            });
+          }
+        }
+      } catch (error) {
+        console.log('Could not load wishlist from localStorage:', error);
+      }
+    };
+
+    // Only check localStorage if wishlistItems is not available yet
+    if (!wishlistItems || wishlistItems.length === 0) {
+      checkLocalStorageWishlist();
+    }
+  }, []); // Run only once on mount
 
   // Notification system
   const showNotification = (message, type = "success") => {
@@ -263,14 +306,51 @@ const Shop = () => {
     navigate(location.pathname, { replace: true });
   };
 
-  const toggleFavorite = (id) => {
-    const newFavorites = new Set(favorites);
-    if (newFavorites.has(id)) {
-      newFavorites.delete(id);
-    } else {
-      newFavorites.add(id);
+  const toggleFavorite = async (product) => {
+    const isCurrentlyFavorited = favorites.has(product._id);
+
+    // Optimistic UI update - update the heart immediately
+    setFavorites(prev => {
+      const newFavorites = new Set(prev);
+      if (isCurrentlyFavorited) {
+        newFavorites.delete(product._id);
+      } else {
+        newFavorites.add(product._id);
+      }
+      return newFavorites;
+    });
+
+    try {
+      if (isCurrentlyFavorited) {
+        await removeFromWishlist(product._id);
+        showNotification(`${product.name} removed from wishlist.`, "success");
+      } else {
+        await addToWishlist(product._id, {
+          title: product.name,
+          artist: product.artist,
+          price: product.price,
+          image: product.images[0],
+          category: product.category.main,
+        });
+        showNotification(`${product.name} added to wishlist.`, "success");
+      }
+    } catch (err) {
+      console.error("Wishlist error:", err);
+      showNotification(err.message || "Wishlist update failed", "error");
+      
+      // Revert the optimistic update on error
+      setFavorites(prev => {
+        const newFavorites = new Set(prev);
+        if (isCurrentlyFavorited) {
+          // Was favorited, restore it
+          newFavorites.add(product._id);
+        } else {
+          // Was not favorited, remove it
+          newFavorites.delete(product._id);
+        }
+        return newFavorites;
+      });
     }
-    setFavorites(newFavorites);
   };
 
   const handleLoadMore = () => {
