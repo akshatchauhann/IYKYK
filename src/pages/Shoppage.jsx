@@ -20,61 +20,7 @@ import Waves from "../components/animations/wave_bgeffect"; // or wherever your 
 // Import the common cart service and hook
 import { useCart } from "../components/common/Addtocart"; // Adjust path as needed
 
-const API_BASE_URL = 'http://localhost:5005';
-
-const wishlistService = {
-  addToWishlist: async (productId) => {
-    try {
-      const response = await fetch(`${API_BASE_URL}/wishlist/add`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ productId }),
-        credentials: 'include',
-      });
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
-      }
-      return await response.json();
-    } catch (error) {
-      console.error('Error adding to wishlist:', error);
-      throw error;
-    }
-  },
-  removeFromWishlist: async (productId) => {
-    try {
-      const response = await fetch(`${API_BASE_URL}/wishlist/remove/${productId}`, {
-        method: 'DELETE',
-        credentials: 'include',
-      });
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
-      }
-      return await response.json();
-    } catch (error) {
-      console.error('Error removing from wishlist:', error);
-      throw error;
-    }
-  },
-  getWishlist: async () => {
-    try {
-      const response = await fetch(`${API_BASE_URL}/wishlist`, {
-        credentials: 'include',
-      });
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
-      }
-      return await response.json();
-    } catch (error) {
-      console.error('Error fetching wishlist:', error);
-      throw error;
-    }
-  }
-};
+import { useWishlist } from "/src/components/common/Addtowishlist.jsx";
 
 const Shop = () => {
   const [selectedFilter, setSelectedFilter] = useState("all");
@@ -127,6 +73,8 @@ const Shop = () => {
     loading: cartLoading,
     error: cartError,
   } = useCart();
+
+  const { addToWishlist, removeFromWishlist } = useWishlist();
 
   const filters = [
     { id: "all", name: "All Collections", count: 48 },
@@ -244,20 +192,24 @@ const Shop = () => {
   };
 
   // Enhanced filtering logic
+  const query = (searchQuery || "").toLowerCase();
+
   const filteredArtworks = artworks.filter((artwork) => {
     const matchesFilter =
-      selectedFilter === "all" || artwork.category === selectedFilter;
+      selectedFilter === "all" ||
+      artwork?.category?.main?.toLowerCase() === selectedFilter.toLowerCase();
 
     const matchesSearch =
-      !searchQuery ||
-      artwork.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      artwork.artist.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      artwork.medium.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      artwork.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (artwork.tags &&
-        artwork.tags.some((tag) =>
-          tag.toLowerCase().includes(searchQuery.toLowerCase())
-        ));
+      !query ||
+      (artwork?.name || artwork?.title || "").toLowerCase().includes(query) ||
+      (artwork?.artist || "").toLowerCase().includes(query) ||
+      (artwork?.medium || "").toLowerCase().includes(query) ||
+      (artwork?.description || "").toLowerCase().includes(query) ||
+      (artwork?.category?.sub || "").toLowerCase().includes(query) ||
+      (artwork?.category?.main || "").toLowerCase().includes(query) ||
+      (artwork?.tags || []).some((tag) =>
+        (tag || "").toLowerCase().includes(query)
+      );
 
     return matchesFilter && matchesSearch;
   });
@@ -311,69 +263,15 @@ const Shop = () => {
     navigate(location.pathname, { replace: true });
   };
 
-const toggleFavorite = async (id) => {
-  if (loadingItems.has(id)) {
-    // Prevent toggle if API call is in progress for this item
-    return;
-  }
-
-  setLoadingItems((prev) => new Set(prev).add(id));
-
-  if (favorites.has(id)) {
-    // Optimistically update UI
-    const newFavorites = new Set([...favorites].filter((favId) => favId !== id));
+  const toggleFavorite = (id) => {
+    const newFavorites = new Set(favorites);
+    if (newFavorites.has(id)) {
+      newFavorites.delete(id);
+    } else {
+      newFavorites.add(id);
+    }
     setFavorites(newFavorites);
-    setWishlistCount((prev) => Math.max(prev - 1, 0));
-    showNotification('Removed from wishlist', 'success');
-
-    try {
-      await wishlistService.removeFromWishlist(id);
-    } catch (error) {
-      // Revert state on failure
-      setFavorites(favorites);
-      setWishlistCount((prev) => prev + 1);
-      showNotification(error.message || 'Failed to remove from wishlist', 'error');
-    } finally {
-      setLoadingItems((prev) => {
-        const newSet = new Set(prev);
-        newSet.delete(id);
-        return newSet;
-      });
-    }
-  } else {
-    if (favorites.has(id)) {
-      // Already in favorites, avoid duplicate add
-      setLoadingItems((prev) => {
-        const newSet = new Set(prev);
-        newSet.delete(id);
-        return newSet;
-      });
-      return;
-    }
-
-    // Optimistically update UI
-    const newFavorites = new Set([...favorites, id]);
-    setFavorites(newFavorites);
-    setWishlistCount((prev) => prev + 1);
-    showNotification('Added to wishlist', 'success');
-
-    try {
-      await wishlistService.addToWishlist(id);
-    } catch (error) {
-      // Revert state on failure
-      setFavorites(favorites);
-      setWishlistCount((prev) => Math.max(prev - 1, 0));
-      showNotification(error.message || 'Failed to add to wishlist', 'error');
-    } finally {
-      setLoadingItems((prev) => {
-        const newSet = new Set(prev);
-        newSet.delete(id);
-        return newSet;
-      });
-    }
-  }
-};
-
+  };
 
   const handleLoadMore = () => {
     setItemsToShow((prev) => prev + 8); // Changed from 6 to 8
@@ -696,7 +594,7 @@ const toggleFavorite = async (id) => {
                           whileTap={{ scale: 0.9 }}
                           onClick={(e) => {
                             e.stopPropagation();
-                            toggleFavorite(artwork._id);
+                            toggleFavorite(artwork);
                           }}
                           className="p-2 bg-white rounded-full shadow-lg hover:shadow-xl transition-shadow"
                         >
@@ -758,7 +656,7 @@ const toggleFavorite = async (id) => {
                     {/* Category Badge */}
                     <div className="mb-2">
                       <span className="inline-block px-2 py-1 text-xs bg-amber-100 text-amber-800 rounded-full font-medium">
-                        {artwork.category}
+                        {artwork.category?.main}
                       </span>
                     </div>
 

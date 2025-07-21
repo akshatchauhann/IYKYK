@@ -16,74 +16,14 @@ import {
   Loader2,
 } from "lucide-react";
 
+import { Link } from "react-router-dom";
+
 // Import the common cart service and hook
 import { useCart } from "../components/common/Addtocart"; // Adjust path as needed
+import { useWishlist } from "../components/common/Addtowishlist";
 
 // API Configuration
 const API_BASE_URL = "http://localhost:5005";
-
-// Helper function to handle API responses
-const handleApiResponse = async (response) => {
-  if (!response.ok) {
-    const errorData = await response.json().catch(() => ({}));
-    throw new Error(
-      errorData.message || `HTTP error! status: ${response.status}`
-    );
-  }
-  return await response.json();
-};
-
-// Wishlist Service (separate from cart)
-const wishlistService = {
-  // Remove item from wishlist
-  removeFromWishlist: async (productId) => {
-    try {
-      const response = await fetch(
-        `${API_BASE_URL}/wishlist/remove/${productId}`,
-        {
-          method: "DELETE",
-          credentials: "include",
-        }
-      );
-
-      return await handleApiResponse(response);
-    } catch (error) {
-      console.error("Error removing from wishlist:", error);
-      throw error;
-    }
-  },
-
-  // Get wishlist items
-  getWishlist: async () => {
-    try {
-      const response = await fetch(`${API_BASE_URL}/wishlist`, {
-        method: "GET",
-        credentials: "include",
-      });
-
-      return await handleApiResponse(response);
-    } catch (error) {
-      console.error("Error fetching wishlist:", error);
-      throw error;
-    }
-  },
-
-  // Remove multiple items from wishlist
-  removeMultipleFromWishlist: async (productIds) => {
-    try {
-      const response = await fetch(`${API_BASE_URL}/wishlist/remove-multiple`, {
-        method: "DELETE",
-        credentials: "include",
-        body: JSON.stringify({ productIds }),
-      });
-
-      return await handleApiResponse(response);
-    } catch (error) {
-      console.error("Error removing multiple items from wishlist:", error);
-      throw error;
-    }
-  },
-};
 
 const Wishlist = () => {
   const [wishlistItems, setWishlistItems] = useState([]);
@@ -98,112 +38,55 @@ const Wishlist = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Use the common cart hook instead of custom implementation
   const {
-    addToCart: addSingleToCart,
+    addToCart,
     bulkAddToCart,
     loading: cartLoading,
     error: cartError,
   } = useCart();
+  const { getWishlist, removeFromWishlist, removeMultipleFromWishlist } =
+    useWishlist();
 
-  // Fetch wishlist data on component mount
   useEffect(() => {
     const fetchWishlistData = async () => {
       try {
-        setIsLoading(true);
-        setError(null);
+        const res = await getWishlist();
+        console.log("Wishlist response", res);
 
-        const response = await wishlistService.getWishlist();
-
-        if (response.success && response.data) {
-          // Transform the data to match the expected format
-          const transformedData = response.data.map((item) => ({
-            id: item.id || item.productId,
-            title: item.title || item.name,
-            artist: item.artist || item.artistName,
-            price: item.price || 0,
-            originalPrice: item.originalPrice,
-            image: item.image || item.imageUrl,
-            category: item.category || "Uncategorized",
-            medium: item.medium || "Mixed Media",
-            dimensions: item.dimensions || "Various",
-            year: item.year || new Date().getFullYear(),
-            rating: item.rating || 4.5,
-            reviews: item.reviews || 0,
-            availability: item.availability || "In Stock",
-            addedDate:
-              item.addedDate || item.createdAt || new Date().toISOString(),
-            description:
-              item.description || "Beautiful artwork for your collection.",
-          }));
-
-          setWishlistItems(transformedData);
-        } else {
-          setWishlistItems([]);
-        }
-      } catch (error) {
-        console.error("Error fetching wishlist:", error);
-        setError(error.message);
-        setWishlistItems([]);
+        setWishlistItems(
+          (res.items || [])
+            .filter((i) => i.product)
+            .map((i) => ({
+              ...i.product,
+              id: i.product._id || i._id,
+            }))
+        );
+      } catch (err) {
+        console.error("Error fetching wishlist:", err.message);
+        setError(err.message);
       } finally {
         setIsLoading(false);
       }
     };
-
     fetchWishlistData();
   }, []);
 
-  const categories = useMemo(
-    () => [
-      { id: "all", name: "All Items", count: wishlistItems.length },
-      {
-        id: "paintings",
-        name: "Paintings",
-        count: wishlistItems.filter((item) => item.category === "Paintings")
-          .length,
-      },
-      {
-        id: "antique-maps",
-        name: "Antique Maps",
-        count: wishlistItems.filter((item) => item.category === "Antique Maps")
-          .length,
-      },
-      {
-        id: "vintage-posters",
-        name: "Vintage Posters",
-        count: wishlistItems.filter(
-          (item) => item.category === "Vintage Posters"
-        ).length,
-      },
-      {
-        id: "sculptures",
-        name: "Sculptures",
-        count: wishlistItems.filter((item) => item.category === "Sculptures")
-          .length,
-      },
-      {
-        id: "fine-prints",
-        name: "Fine Prints",
-        count: wishlistItems.filter((item) => item.category === "Fine Prints")
-          .length,
-      },
-      {
-        id: "uncategorized",
-        name: "Other",
-        count: wishlistItems.filter(
-          (item) =>
-            ![
-              "Paintings",
-              "Antique Maps",
-              "Vintage Posters",
-              "Sculptures",
-              "Fine Prints",
-            ].includes(item.category)
-        ).length,
-      },
-    ],
-    [wishlistItems.length]
-  );
+  const handleRemoveItem = async (productId) => {
+    try {
+      await removeFromWishlist(productId);
+      const res = await getWishlist();
+      setWishlistItems(
+        (res.items || [])
+          .filter((i) => i.product)
+          .map((i) => ({
+            ...i.product,
+            id: i.product._id || i._id,
+          }))
+      );
+    } catch (err) {
+      console.error("Error updating wishlist:", err);
+    }
+  };
 
   const sortOptions = [
     { id: "newest", name: "Recently Added" },
@@ -251,80 +134,6 @@ const Wishlist = () => {
     });
   }, [wishlistItems, filterCategory, sortBy]);
 
-  // Notification system
-  const showNotification = useCallback((message, type = "success") => {
-    const id = Date.now();
-    setNotifications((prev) => [...prev, { id, message, type }]);
-    setTimeout(() => {
-      setNotifications((prev) => prev.filter((n) => n.id !== id));
-    }, 3000);
-  }, []);
-
-  // Add single item to cart using the common cart service
-  const handleAddToCart = useCallback(
-    async (item) => {
-      setLoadingItems((prev) => new Set(prev).add(item.id));
-
-      try {
-        await addSingleToCart(item.id, 1, {
-          title: item.title,
-          artist: item.artist,
-          price: item.price,
-          image: item.image,
-        });
-
-        showNotification(
-          `${item.title} added to cart successfully!`,
-          "success"
-        );
-      } catch (error) {
-        console.error("Error adding to cart:", error);
-        showNotification(
-          error.message || "Failed to add item to cart. Please try again.",
-          "error"
-        );
-      } finally {
-        setLoadingItems((prev) => {
-          const newSet = new Set(prev);
-          newSet.delete(item.id);
-          return newSet;
-        });
-      }
-    },
-    [addSingleToCart, showNotification]
-  );
-
-  // Remove item from wishlist
-  const removeFromWishlist = useCallback(
-    async (id) => {
-      const item = wishlistItems.find((item) => item.id === id);
-
-      try {
-        const response = await wishlistService.removeFromWishlist(id);
-
-        if (response.success) {
-          setWishlistItems((prev) => prev.filter((item) => item.id !== id));
-          showNotification(
-            `${item?.title || "Item"} removed from wishlist`,
-            "success"
-          );
-        } else {
-          throw new Error(
-            response.message || "Failed to remove item from wishlist"
-          );
-        }
-      } catch (error) {
-        console.error("Error removing from wishlist:", error);
-        showNotification(
-          error.message ||
-            "Failed to remove item from wishlist. Please try again.",
-          "error"
-        );
-      }
-    },
-    [wishlistItems, showNotification]
-  );
-
   const toggleSelection = useCallback((id) => {
     setSelectedItems((prev) => {
       const newSet = new Set(prev);
@@ -337,102 +146,26 @@ const Wishlist = () => {
     });
   }, []);
 
-  // Remove selected items with API integration
-  const removeSelectedItems = useCallback(async () => {
-    const itemsToRemove = Array.from(selectedItems);
+  const shareWishlist = useCallback((platform) => {
+    const url = window.location.href;
+    const text = "Check out my art wishlist";
 
-    try {
-      const response = await wishlistService.removeMultipleFromWishlist(
-        itemsToRemove
-      );
-
-      if (response.success) {
-        setWishlistItems((prev) =>
-          prev.filter((item) => !itemsToRemove.includes(item.id))
-        );
-        setSelectedItems(new Set());
-        showNotification(
-          `${itemsToRemove.length} items removed from wishlist`,
-          "success"
-        );
-      } else {
-        throw new Error(
-          response.message || "Failed to remove items from wishlist"
-        );
-      }
-    } catch (error) {
-      console.error("Error removing selected items:", error);
-      showNotification(
-        "Failed to remove selected items. Please try again.",
-        "error"
-      );
+    switch (platform) {
+      case "facebook":
+        window.open(`https://facebook.com/sharer/sharer.php?u=${url}`);
+        break;
+      case "twitter":
+        window.open(`https://twitter.com/intent/tweet?text=${text}&url=${url}`);
+        break;
+      case "email":
+        window.location.href = `mailto:?subject=${text}&body=${url}`;
+        break;
+      default:
+        navigator.clipboard.writeText(url);
+        showNotification("Link copied to clipboard!", "success");
     }
-  }, [selectedItems, showNotification]);
-
-  // Add selected items to cart using the common cart service
-  const addSelectedToCart = useCallback(async () => {
-    const itemsToAdd = wishlistItems.filter((item) =>
-      selectedItems.has(item.id)
-    );
-
-    if (itemsToAdd.length === 0) return;
-
-    setLoadingItems((prev) => new Set([...prev, ...selectedItems]));
-
-    try {
-      const cartItems = itemsToAdd.map((item) => ({
-        productId: item.id,
-        quantity: 1,
-        title: item.title,
-        artist: item.artist,
-        price: item.price,
-        image: item.image,
-      }));
-
-      await bulkAddToCart(cartItems);
-
-      setSelectedItems(new Set());
-      showNotification(
-        `${itemsToAdd.length} items added to cart successfully!`,
-        "success"
-      );
-    } catch (error) {
-      console.error("Error adding selected items to cart:", error);
-      showNotification(
-        error.message ||
-          "Failed to add selected items to cart. Please try again.",
-        "error"
-      );
-    } finally {
-      setLoadingItems(new Set());
-    }
-  }, [wishlistItems, selectedItems, bulkAddToCart, showNotification]);
-
-  const shareWishlist = useCallback(
-    (platform) => {
-      const url = window.location.href;
-      const text = "Check out my art wishlist";
-
-      switch (platform) {
-        case "facebook":
-          window.open(`https://facebook.com/sharer/sharer.php?u=${url}`);
-          break;
-        case "twitter":
-          window.open(
-            `https://twitter.com/intent/tweet?text=${text}&url=${url}`
-          );
-          break;
-        case "email":
-          window.location.href = `mailto:?subject=${text}&body=${url}`;
-          break;
-        default:
-          navigator.clipboard.writeText(url);
-          showNotification("Link copied to clipboard!", "success");
-      }
-      setShowShareModal(false);
-    },
-    [showNotification]
-  );
+    setShowShareModal(false);
+  });
 
   const getStatusBadgeClass = useCallback((availability) => {
     switch (availability) {
@@ -454,7 +187,7 @@ const Wishlist = () => {
     >
       <div className="relative">
         <img
-          src={item.image}
+          src={item.images?.[0]}
           alt={item.title}
           className="w-full h-64 object-cover"
         />
@@ -462,7 +195,7 @@ const Wishlist = () => {
         <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-all duration-300 flex items-center justify-center opacity-0 group-hover:opacity-100">
           <div className="flex space-x-3">
             <button
-              onClick={() => handleAddToCart(item)}
+              onClick={() => addToCart(item.id)}
               disabled={loadingItems.has(item.id)}
               className="p-3 bg-white/90 backdrop-blur-sm rounded-full hover:bg-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
@@ -475,10 +208,7 @@ const Wishlist = () => {
             <button className="p-3 bg-white/90 backdrop-blur-sm rounded-full hover:bg-white transition-colors">
               <Eye className="w-5 h-5 text-stone-800" />
             </button>
-            <button
-              onClick={() => removeFromWishlist(item.id)}
-              className="p-3 bg-white/90 backdrop-blur-sm rounded-full hover:bg-white transition-colors"
-            >
+            <button onClick={() => handleRemoveItem(item.id)}>
               <Heart className="w-5 h-5 text-red-600 fill-current" />
             </button>
           </div>
@@ -556,7 +286,7 @@ const Wishlist = () => {
 
         <div className="flex space-x-2">
           <button
-            onClick={() => handleAddToCart(item)}
+            onClick={() => addToCart(item)}
             disabled={loadingItems.has(item.id)}
             className="flex-1 px-4 py-2 bg-stone-900 text-white hover:bg-stone-800 transition-colors text-sm rounded disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center space-x-2"
           >
@@ -570,7 +300,7 @@ const Wishlist = () => {
             )}
           </button>
           <button
-            onClick={() => removeFromWishlist(item.id)}
+            onClick={() => handleRemoveItem(item.id)}
             className="px-4 py-2 border border-stone-300 text-stone-700 hover:bg-stone-50 transition-colors text-sm rounded"
           >
             <Trash2 className="w-4 h-4" />
@@ -665,7 +395,7 @@ const Wishlist = () => {
 
               <div className="flex space-x-3 w-full sm:w-auto">
                 <button
-                  onClick={() => handleAddToCart(item)}
+                  onClick={() => addToCart(item.id)}
                   disabled={loadingItems.has(item.id)}
                   className="flex-1 sm:flex-none flex items-center justify-center space-x-2 px-4 py-2 bg-stone-900 text-white hover:bg-stone-800 transition-colors text-sm rounded disabled:opacity-50 disabled:cursor-not-allowed"
                 >
@@ -685,7 +415,7 @@ const Wishlist = () => {
                   <Eye className="w-4 h-4" />
                 </button>
                 <button
-                  onClick={() => removeFromWishlist(item.id)}
+                  onClick={() => handleRemoveItem(item.id)}
                   className="p-2 border border-stone-300 text-red-600 hover:bg-red-50 transition-colors rounded flex items-center justify-center"
                 >
                   <Trash2 className="w-4 h-4" />
@@ -857,7 +587,7 @@ const Wishlist = () => {
                   {loadingItems.size > 0 ? "Adding..." : "Add to Cart"}
                 </button>
                 <button
-                  onClick={removeSelectedItems}
+                  onClick={() => handleRemoveItem(item.id)}
                   className="text-sm text-red-600 hover:text-red-700 font-medium"
                 >
                   Remove
@@ -977,9 +707,11 @@ const Wishlist = () => {
                 ? "Save artworks you love to build your perfect collection."
                 : "No items found in this category. Try browsing other categories."}
             </p>
-            <button className="inline-flex items-center space-x-3 px-8 py-4 bg-stone-900 text-white hover:bg-stone-800 transition-colors rounded">
-              <span>Discover Art</span>
-            </button>
+            <Link to="/shop">
+              <button className="inline-flex items-center space-x-3 px-8 py-4 bg-stone-900 text-white hover:bg-stone-800 transition-colors rounded">
+                <span>Discover Art</span>
+              </button>
+            </Link>
           </div>
         ) : (
           <div

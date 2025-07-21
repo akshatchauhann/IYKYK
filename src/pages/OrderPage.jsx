@@ -117,7 +117,9 @@ const Orders = () => {
   };
 
   if (loading) {
-    return <div className="text-center py-20 text-lg">Loading your orders...</div>;
+    return (
+      <div className="text-center py-20 text-lg">Loading your orders...</div>
+    );
   }
 
   if (error) {
@@ -130,10 +132,7 @@ const Orders = () => {
 
   return (
     <main className="min-h-screen bg-stone-50">
-
-
-
- {/* Hero Section */}
+      {/* Hero Section */}
       <section className="relative py-20 bg-gradient-to-br from-stone-100 via-amber-50/30 to-stone-200">
         <div className="container mx-auto px-4 max-w-7xl">
           <motion.div
@@ -648,7 +647,7 @@ const Orders = () => {
                           </p>
                           <div className="flex items-center space-x-4">
                             <span className="px-2 py-1 bg-amber-100 text-amber-800 text-xs rounded-full">
-                              {item.category}
+                              {item.category.main}
                             </span>
                             {item.quantity > 1 && (
                               <span className="text-sm text-stone-600">
@@ -961,7 +960,6 @@ const Orders = () => {
           </motion.div>
         )}
       </AnimatePresence>
-      
     </main>
   );
 };
