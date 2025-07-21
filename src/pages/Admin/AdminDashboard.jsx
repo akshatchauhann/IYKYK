@@ -275,6 +275,7 @@ const AdminDashboard = () => {
     fetchProducts();
   }, []);
 
+
   const handleImageChange = (e) => {
     const files = Array.from(e.target.files);
     setProductData((prev) => ({ ...prev, images: files }));
@@ -424,29 +425,31 @@ const AdminDashboard = () => {
       setLoadingProfile(false);
     }
   };
+    
+const deleteProduct = async (id) => {
+  if (!window.confirm("Are you sure you want to delete this product?")) return;
 
-  const deleteProduct = async (id) => {
-    if (!window.confirm("Are you sure you want to delete this product?"))
-      return;
+  try {
+    const res = await fetch(`http://localhost:5005/products/${id}`, {
+      method: "DELETE",
+      credentials: "include", // required if using session/cookie auth
+    });
 
-    try {
-      const res = await fetch(`http://localhost:5005/products/${id}`, {
-        method: "DELETE",
-        credentials: "include", // required if using session/cookie auth
-      });
+    if (!res.ok) throw new Error("Failed to delete");
 
-      if (!res.ok) throw new Error("Failed to delete");
+    const result = await res.json();
+    alert(result.message); // "Product deleted"
 
-      const result = await res.json();
-      alert(result.message); // "Product deleted"
+    // Optional: update UI
+    setProducts((prev) => prev.filter((p) => p._id !== id));
+  } catch (err) {
+    console.error("Delete failed:", err);
+    alert("Failed to delete product");
+  }
+};
 
-      // Optional: update UI
-      setProducts((prev) => prev.filter((p) => p._id !== id));
-    } catch (err) {
-      console.error("Delete failed:", err);
-      alert("Failed to delete product");
-    }
-  };
+ 
+   
 
   return (
     <div className="min-h-screen bg-gray-100">
@@ -463,7 +466,7 @@ const AdminDashboard = () => {
               </p>
             </div>
 
-            {/* Desktop Actions */}
+              {/* Desktop Actions */}
             <div className="hidden sm:flex items-center space-x-2 lg:space-x-4">
               <div className="bg-amber-600/20 backdrop-blur-sm rounded-full p-2 lg:p-3">
                 <Bell className="w-4 h-4 lg:w-5 lg:h-5 text-amber-200" />
@@ -714,8 +717,8 @@ const AdminDashboard = () => {
           />
         )}
 
-        {/* Notifications
-        {activeTab === "notifications" && <Notifications />} */}
+        {/* Notifications */}
+        {activeTab === "notifications" && <Notifications notifications={notifications} />}
 
         {/* Customers */}
         {activeTab === "customers" && (
