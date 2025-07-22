@@ -18,9 +18,9 @@ import Addresses from "./pages/AddressesPage";
 import Wishlist from "./pages/WishlistPage";
 import Notifications from "./pages/NotificationsPage";
 import Checkout from "./pages/CheckoutPage";
-import PaymentsPage from "./pages/PaymentsPage";
+// import PaymentsPage from "./pages/PaymentsPage";
 import Settings from "./pages/SettingsPage";
-import ReviewPage from "./pages/ReviewPage"
+// import ReviewPage from "./pages/ReviewPage"
 
 // Admin Components
 import AdminSignup from "./pages/Admin/AdminSignup";
@@ -127,9 +127,9 @@ const App = () => {
               <Route path="/wishlist" element={<Wishlist />} />
               <Route path="/notifications" element={<Notifications />} />
               <Route path="/checkout" element={<Checkout />} />
-              <Route path="/payments" element={<PaymentsPage />} />
+             
               <Route path="/settings" element={<Settings />} />
-              <Route path="/review" element={<ReviewPage />} />
+              
 
 
               {/* Category routes for shop filtering */}

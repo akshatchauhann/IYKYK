@@ -26,7 +26,7 @@ const Orders = React.memo(
             <div className="space-y-3 sm:space-y-4">
               {orders.map((order) => (
                 <div
-                  key={order._id || order.email}
+                  key={order._id ? order._id.toString() : order.email}
                   className="bg-gradient-to-r from-white to-blue-50/10 rounded-xl p-3 sm:p-4 lg:p-6 border border-blue-200/50 hover:shadow-md transition-all duration-300"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between space-y-3 sm:space-y-0">
@@ -66,6 +66,7 @@ const Orders = React.memo(
           )}
 
           {/* Enhanced responsive customer profile modal */}
+          
           {selectedCustomer && (
             <div className="mt-4 sm:mt-6 p-3 sm:p-4 lg:p-6 bg-white rounded-xl shadow-lg border border-stone-200">
               <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 space-y-2 sm:space-y-0">
@@ -81,7 +82,7 @@ const Orders = React.memo(
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-                {/* User Details */}
+                 User Details
                 <div className="space-y-3">
                   <h4 className="font-semibold text-stone-800 text-sm sm:text-base mb-3">
                     Personal Information
@@ -155,7 +156,7 @@ const Orders = React.memo(
                   <div className="space-y-3">
                     {selectedCustomer.orders.map((order) => (
                       <div
-                        key={order.id}
+                        key={order._id}
                         className="bg-stone-50 rounded-lg p-3 sm:p-4 border border-stone-200"
                       >
                         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start space-y-1 sm:space-y-0">

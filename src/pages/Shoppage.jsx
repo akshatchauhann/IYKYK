@@ -19,6 +19,7 @@ import Waves from "../components/animations/wave_bgeffect"; // or wherever your 
 import { useCart } from "../components/common/Addtocart"; // Adjust path as needed
 
 import { useWishlist } from "/src/components/common/Addtowishlist.jsx";
+import FilterComponent from "../components/common/FilterComponent";
 
 const Shop = () => {
   const [selectedFilter, setSelectedFilter] = useState("all");
@@ -51,15 +52,6 @@ const Shop = () => {
   } = useCart();
 
   const { addToWishlist, removeFromWishlist, wishlistItems } = useWishlist();
-
-  const filters = [
-    { id: "all", name: "All Collections", count: 48 },
-    { id: "paintings", name: "Paintings", count: 18 },
-    { id: "maps", name: "Antique Maps", count: 12 },
-    { id: "posters", name: "Vintage Posters", count: 15 },
-    { id: "sculptures", name: "Sculptures", count: 8 },
-    { id: "prints", name: "Fine Prints", count: 10 },
-  ];
 
   const sortOptions = [
     { id: "featured", name: "Featured" },
@@ -161,7 +153,7 @@ const Shop = () => {
 
     if (
       categoryParam &&
-      filters.some((filter) => filter.id === categoryParam)
+      categoryParam !== selectedFilter
     ) {
       setSelectedFilter(categoryParam);
     } else if (!categoryParam) {
@@ -174,11 +166,10 @@ const Shop = () => {
       setSearchQuery("");
     }
 
-    if (sortParam && sortOptions.some((option) => option.id === sortParam)) {
+    if (sortParam && sortParam !== sortBy) {
       setSortBy(sortParam);
     }
 
-    // Auto-open filters if there are active filters
     if (categoryParam && categoryParam !== "all") {
       setShowFilters(true);
     }
@@ -427,7 +418,7 @@ const Shop = () => {
                 {selectedFilter !== "all" && (
                   <span className="inline-flex items-center px-3 py-1 bg-amber-100/80 backdrop-blur-sm text-amber-800 text-sm rounded-full">
                     Category:{" "}
-                    {filters.find((f) => f.id === selectedFilter)?.name}
+                    {selectedFilter}
                     <button
                       onClick={() => handleFilterChange("all")}
                       className="ml-2 hover:text-amber-900"
@@ -536,24 +527,10 @@ const Shop = () => {
                 className="mt-6 pt-6 border-t border-stone-200"
               >
                 <div className="flex flex-wrap gap-3">
-                  {filters.map((filter) => (
-                    <button
-                      key={filter.id}
-                      onClick={() => handleFilterChange(filter.id)}
-                      className={`px-4 py-2 text-sm transition-all duration-300 ${
-                        selectedFilter === filter.id
-                          ? "bg-stone-800 text-white"
-                          : "bg-white border border-stone-200 hover:border-stone-300 text-stone-700"
-                      }`}
-                    >
-                      {filter.name} (
-                      {filter.id === "all"
-                        ? artworks.length
-                        : artworks.filter((a) => a.category === filter.id)
-                            .length}
-                      )
-                    </button>
-                  ))}
+                  <FilterComponent
+                    selectedFilter={selectedFilter}
+                    onFilterChange={handleFilterChange}
+                  />
                 </div>
               </motion.div>
             )}
@@ -575,8 +552,7 @@ const Shop = () => {
               {(selectedFilter !== "all" || searchQuery) && (
                 <span className="text-amber-600 ml-1">
                   {selectedFilter !== "all" &&
-                    ` in ${filters.find((f) => f.id === selectedFilter)?.name}`}
-                  {searchQuery && ` matching "${searchQuery}"`}
+                    ` in ${selectedFilter}`}
                 </span>
               )}
             </p>
