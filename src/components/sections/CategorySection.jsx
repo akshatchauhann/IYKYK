@@ -65,8 +65,8 @@ const CategorySection = () => {
               console.error(`Error fetching count for category ${categoryId}:`, err);
               return { categoryId, count: 0 };
             }
-          });
-
+           });
+         
           const results = await Promise.all(countPromises);
           const countsObj = results.reduce((acc, { categoryId, count }) => {
             acc[categoryId] = count;
