@@ -29,53 +29,77 @@ const Orders = React.memo(
                   key={order._id}
                   className="bg-gradient-to-r from-white to-blue-50/10 rounded-xl p-4 border border-blue-200/50 hover:shadow-md transition-all duration-300"
                 >
-                  <div className="mb-3">
-                    <h3 className="font-semibold text-stone-800 text-base">
-                      Order ID: {order._id}
-                    </h3>
-                    <p className="text-stone-600 text-sm">
-                      Customer: {order.user?.name} ({order.user?.email})<br />
-                      Phone: {order.shippingAddress?.phone}
-                    </p>
-                  </div>
+                  {/* Order Header */}
+                  <h3 className="font-semibold text-stone-800 text-base mb-2">
+                    Order ID: {order._id}
+                  </h3>
 
-                  <div className="mb-3 text-sm">
-                    <h4 className="font-semibold text-stone-800">Products:</h4>
-                    <ul className="list-disc list-inside text-stone-700 space-y-1 mt-1">
-                      {order.products?.map((item) => (
-                        <li key={item.productId}>
-                          {item.name} × {item.quantity} (₹{item.price} each)
+                  {/* Customer Info */}
+                  <p className="text-stone-700 text-sm mb-1">
+                    <strong>Customer:</strong> {order.user?.name} (
+                    {order.user?.email})
+                  </p>
+                  <p className="text-stone-700 text-sm mb-1">
+                    <strong>Phone:</strong>{" "}
+                    {order.user?.phone || "Not Provided"}
+                  </p>
+
+                  {/* Payment */}
+                  <p className="text-stone-700 text-sm mb-1">
+                    <strong>Payment:</strong> {order.paymentStatus} via{" "}
+                    {order.paymentMethod}
+                  </p>
+
+                  {/* Order Status */}
+                  <p className="text-stone-700 text-sm mb-1">
+                    <strong>Status:</strong> {order.status} |{" "}
+                    <strong>Delivered:</strong>{" "}
+                    {order.isDelivered ? "Yes" : "No"}
+                  </p>
+
+                  {/* Amount */}
+                  <p className="text-stone-700 text-sm mb-2">
+                    <strong>Total Amount:</strong> ₹{order.totalAmount}
+                  </p>
+
+                  {/* Shipping Address */}
+                  {order.shippingAddress && (
+                    <div className="text-sm text-stone-700 mb-2">
+                      <h4 className="font-semibold">Shipping Address:</h4>
+                      <p>
+                        {order.shippingAddress.fullName},{" "}
+                        {order.shippingAddress.address},{" "}
+                        {order.shippingAddress.city},{" "}
+                        {order.shippingAddress.state},{" "}
+                        {order.shippingAddress.country} -{" "}
+                        {order.shippingAddress.pin}
+                      </p>
+                      <p>Phone: {order.shippingAddress.mobile}</p>
+                    </div>
+                  )}
+
+                  {/* Product List */}
+                  <div className="text-sm text-stone-800 mb-2">
+                    <h4 className="font-semibold">Products:</h4>
+                    <ul className="list-disc list-inside text-stone-700 mt-1 space-y-1">
+                      {order.items.map((item, idx) => (
+                        <li key={item.product?._id || idx}>
+                          {item.product?.name || "Deleted Product"} ×{" "}
+                          {item.quantity}{" "}
+                          {item.product?.price &&
+                            `(₹${item.product.price} each)`}
                         </li>
                       ))}
                     </ul>
                   </div>
 
-                  <div className="mb-3 text-sm text-stone-700">
-                    <p>
-                      <span className="font-semibold">Payment:</span>{" "}
-                      {order.paymentStatus} via {order.paymentMode}
-                    </p>
-                    <p>
-                      <span className="font-semibold">Total Amount:</span> ₹
-                      {order.total}
-                    </p>
-                  </div>
-
-                  <div className="mb-3 text-sm text-stone-700">
-                    <h4 className="font-semibold">Shipping Address:</h4>
-                    <p className="text-stone-600">
-                      {order.shippingAddress?.street},{" "}
-                      {order.shippingAddress?.city},{" "}
-                      {order.shippingAddress?.state} -{" "}
-                      {order.shippingAddress?.pincode}
-                    </p>
-                  </div>
-
+                  {/* Profile Button */}
                   <Button
                     onClick={() => fetchCustomerProfile(order.user?._id)}
                     className="bg-blue-600 hover:bg-blue-700 text-white mt-3"
+                    disabled={loadingProfile}
                   >
-                    View Customer Profile
+                    {loadingProfile ? "Loading..." : "View Customer Profile"}
                   </Button>
                 </div>
               ))}
