@@ -44,6 +44,7 @@ const Orders = () => {
     const fetchOrders = async () => {
       try {
         const response = await fetch("http://localhost:5005/orders", {
+          method: "GET",
           credentials: "include",
           headers: {
             "Content-Type": "application/json",
@@ -88,7 +89,7 @@ const Orders = () => {
     const matchesStatus =
       filterStatus === "all" || order.status === filterStatus;
     const matchesSearch =
-      order.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      order._id.toLowerCase().includes(searchQuery.toLowerCase()) ||
       order.items?.some(
         (item) =>
           item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -129,6 +130,25 @@ const Orders = () => {
       </div>
     );
   }
+
+  const handleViewDetails = async (orderId) => {
+    try {
+      const response = await fetch(`http://localhost:5005/orders/${orderId}`, {
+        method: "GET",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+
+      if (!response.ok) throw new Error("Failed to fetch order details");
+
+      const data = await response.json();
+      setSelectedOrder(data.order);
+    } catch (err) {
+      console.error("Error fetching order details:", err);
+    }
+  };
 
   return (
     <main className="min-h-screen bg-stone-50">
@@ -295,11 +315,11 @@ const Orders = () => {
           <div className="space-y-6">
             {sortedOrders.map((order, index) => {
               const StatusIcon = getStatusIcon(order.status);
-              const isExpanded = expandedOrder === order.id;
+              const isExpanded = expandedOrder === order._id;
 
               return (
                 <motion.div
-                  key={order.id}
+                  key={order._id}
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.6, delay: index * 0.1 }}
@@ -318,7 +338,7 @@ const Orders = () => {
                         </div>
                         <div>
                           <h3 className="font-serif text-xl text-stone-800 mb-1">
-                            {order.id}
+                            {order._id}
                           </h3>
                           <div className="flex items-center space-x-4 text-sm text-stone-600">
                             <span>
@@ -364,7 +384,7 @@ const Orders = () => {
                       <div className="flex items-center space-x-4">
                         <div className="text-right">
                           <p className="text-2xl font-serif text-stone-800">
-                            ${order.total.toLocaleString()}
+                            $${(order.total ?? 0).toLocaleString()}
                           </p>
                           {order.refundAmount && (
                             <p className="text-sm text-green-600">
@@ -374,7 +394,7 @@ const Orders = () => {
                         </div>
                         <button
                           onClick={() =>
-                            setExpandedOrder(isExpanded ? null : order.id)
+                            setExpandedOrder(isExpanded ? null : order._id)
                           }
                           className="p-2 hover:bg-stone-100 rounded-lg transition-colors"
                         >
@@ -390,7 +410,7 @@ const Orders = () => {
                     {/* Quick Actions */}
                     <div className="flex flex-wrap items-center gap-3 mt-6">
                       <button
-                        onClick={() => setSelectedOrder(order)}
+                        onClick={() => handleViewDetails(order._id)}
                         className="flex items-center space-x-2 px-4 py-2 text-amber-600 border border-amber-600 rounded-lg hover:bg-amber-50 transition-colors text-sm"
                       >
                         <Eye className="w-4 h-4" />
@@ -564,7 +584,7 @@ const Orders = () => {
                 <div className="flex items-center justify-between">
                   <div>
                     <h2 className="font-serif text-2xl text-stone-800">
-                      {selectedOrder.id}
+                      {selectedorder._id}
                     </h2>
                     <p className="text-stone-600">
                       Order placed on{" "}

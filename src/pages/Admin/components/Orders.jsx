@@ -26,31 +26,81 @@ const Orders = React.memo(
             <div className="space-y-3 sm:space-y-4">
               {orders.map((order) => (
                 <div
-                  key={order._id ? order._id.toString() : order.email}
-                  className="bg-gradient-to-r from-white to-blue-50/10 rounded-xl p-3 sm:p-4 lg:p-6 border border-blue-200/50 hover:shadow-md transition-all duration-300"
+                  key={order._id}
+                  className="bg-gradient-to-r from-white to-blue-50/10 rounded-xl p-4 border border-blue-200/50 hover:shadow-md transition-all duration-300"
                 >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between space-y-3 sm:space-y-0">
-                    <div className="flex items-center space-x-3 sm:space-x-4 min-w-0 flex-1">
-                      <div className="bg-blue-100 rounded-full w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 flex items-center justify-center flex-shrink-0">
-                        <Users className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-blue-600" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <h3 className="font-semibold text-stone-800 text-sm sm:text-base truncate">
-                          {order.name}
-                        </h3>
-                        <p className="text-stone-600 text-xs sm:text-sm truncate">
-                          {order.email}
-                        </p>
-                      </div>
+                  {/* Order Header */}
+                  <h3 className="font-semibold text-stone-800 text-base mb-2">
+                    Order ID: {order._id}
+                  </h3>
+
+                  {/* Customer Info */}
+                  <p className="text-stone-700 text-sm mb-1">
+                    <strong>Customer:</strong> {order.user?.name} (
+                    {order.user?.email})
+                  </p>
+                  <p className="text-stone-700 text-sm mb-1">
+                    <strong>Phone:</strong>{" "}
+                    {order.user?.phone || "Not Provided"}
+                  </p>
+
+                  {/* Payment */}
+                  <p className="text-stone-700 text-sm mb-1">
+                    <strong>Payment:</strong> {order.paymentStatus} via{" "}
+                    {order.paymentMethod}
+                  </p>
+
+                  {/* Order Status */}
+                  <p className="text-stone-700 text-sm mb-1">
+                    <strong>Status:</strong> {order.status} |{" "}
+                    <strong>Delivered:</strong>{" "}
+                    {order.isDelivered ? "Yes" : "No"}
+                  </p>
+
+                  {/* Amount */}
+                  <p className="text-stone-700 text-sm mb-2">
+                    <strong>Total Amount:</strong> ₹{order.totalAmount}
+                  </p>
+
+                  {/* Shipping Address */}
+                  {order.shippingAddress && (
+                    <div className="text-sm text-stone-700 mb-2">
+                      <h4 className="font-semibold">Shipping Address:</h4>
+                      <p>
+                        {order.shippingAddress.fullName},{" "}
+                        {order.shippingAddress.address},{" "}
+                        {order.shippingAddress.city},{" "}
+                        {order.shippingAddress.state},{" "}
+                        {order.shippingAddress.country} -{" "}
+                        {order.shippingAddress.pin}
+                      </p>
+                      <p>Phone: {order.shippingAddress.mobile}</p>
                     </div>
-                    <Button
-                      onClick={() => fetchCustomerProfile(order._id)}
-                      className="bg-blue-600 hover:bg-blue-700 text-white px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm flex-shrink-0 w-full sm:w-auto"
-                      disabled={loadingProfile}
-                    >
-                      {loadingProfile ? "Loading..." : "View Profile"}
-                    </Button>
+                  )}
+
+                  {/* Product List */}
+                  <div className="text-sm text-stone-800 mb-2">
+                    <h4 className="font-semibold">Products:</h4>
+                    <ul className="list-disc list-inside text-stone-700 mt-1 space-y-1">
+                      {order.items.map((item, idx) => (
+                        <li key={item.product?._id || idx}>
+                          {item.product?.name || "Deleted Product"} ×{" "}
+                          {item.quantity}{" "}
+                          {item.product?.price &&
+                            `(₹${item.product.price} each)`}
+                        </li>
+                      ))}
+                    </ul>
                   </div>
+
+                  {/* Profile Button */}
+                  <Button
+                    onClick={() => fetchCustomerProfile(order.user?._id)}
+                    className="bg-blue-600 hover:bg-blue-700 text-white mt-3"
+                    disabled={loadingProfile}
+                  >
+                    {loadingProfile ? "Loading..." : "View Customer Profile"}
+                  </Button>
                 </div>
               ))}
             </div>
@@ -66,7 +116,7 @@ const Orders = React.memo(
           )}
 
           {/* Enhanced responsive customer profile modal */}
-          
+
           {selectedCustomer && (
             <div className="mt-4 sm:mt-6 p-3 sm:p-4 lg:p-6 bg-white rounded-xl shadow-lg border border-stone-200">
               <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 space-y-2 sm:space-y-0">
@@ -82,7 +132,7 @@ const Orders = React.memo(
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-                 User Details
+                User Details
                 <div className="space-y-3">
                   <h4 className="font-semibold text-stone-800 text-sm sm:text-base mb-3">
                     Personal Information
@@ -116,7 +166,6 @@ const Orders = React.memo(
                     </p>
                   </div>
                 </div>
-
                 {/* Addresses */}
                 <div className="space-y-3">
                   <h4 className="font-semibold text-stone-800 text-sm sm:text-base mb-3">
