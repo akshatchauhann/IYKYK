@@ -165,11 +165,10 @@ exports.getOrderById = async (req, res) => {
 exports.getAllOrders = async (req, res) => {
   // ✅ Already passed protectAdmin, so no need to check again
   try {
-    const orders = await Order.find()
+    const orders = await Order.find({ status: "confirmed" })
       .sort({ createdAt: -1 })
       .populate("user", "name email phone")
       .populate("items.product", "name price");
-
     res.json(orders);
   } catch (err) {
     res
