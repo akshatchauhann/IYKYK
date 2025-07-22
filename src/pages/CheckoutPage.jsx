@@ -334,8 +334,9 @@ body: JSON.stringify({
 
   const stepIndicators = [
     { number: 1, title: "Shipping", icon: MapPin },
-    { number: 2, title: "Payment", icon: CreditCard },
-    { number: 3, title: "Review", icon: Package },
+  //   { number: 2, title: "Payment", icon: CreditCard },
+  //   { number: 3, title: "Review", icon: Package },
+  // 
   ];
 
   const getStepStyle = (stepNumber) => {
@@ -687,248 +688,21 @@ body: JSON.stringify({
                   </div>
                 </motion.div>
               )}
-
-              {/* Step 2: Payment Selection */}
-              {activeStep === 2 && (
-                <motion.div
-                  key="step2"
-                  initial={{ opacity: 0, x: 20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -20 }}
-                  transition={{ duration: 0.5 }}
-                  className="bg-white border border-stone-200 rounded-lg shadow-sm p-8"
-                >
-                  <div className="flex items-center space-x-3 mb-8">
-                    <CreditCard className="w-6 h-6 text-stone-600" />
-                    <h2 className="font-serif text-2xl text-stone-800 font-light">
-                      Payment Method
-                    </h2>
-                  </div>
-
-                  <div className="space-y-4">
-                    <motion.div
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.4 }}
-                      className={`border rounded-lg p-6 cursor-pointer transition-all duration-300 ${
-                        paymentMethod === "razorpay"
-                          ? "border-amber-600 bg-amber-50 shadow-md"
-                          : "border-stone-200 hover:border-stone-300 hover:shadow-sm"
-                      }`}
-                      onClick={() => setPaymentMethod("razorpay")}
-                    >
-                      <div className="flex items-center space-x-4">
-                        <div
-                          className={`w-4 h-4 rounded-full border-2 transition-colors ${
-                            paymentMethod === "razorpay"
-                              ? "border-amber-600 bg-amber-600"
-                              : "border-stone-300"
-                          }`}
-                        >
-                          {paymentMethod === "razorpay" && (
-                            <div className="w-full h-full rounded-full bg-white scale-50"></div>
-                          )}
-                        </div>
-                        <div className="flex-1">
-                          <h3 className="font-serif text-lg text-stone-800 font-light mb-1">
-                            Credit/Debit Card
-                          </h3>
-                          <p className="text-stone-600 font-light text-sm">
-                            Secure payment via Razorpay
-                          </p>
-                        </div>
-                        <div className="flex space-x-2">
-                          <div className="w-8 h-5 bg-blue-600 rounded text-white text-xs flex items-center justify-center font-bold">
-                            VISA
-                          </div>
-                          <div className="w-8 h-5 bg-red-600 rounded text-white text-xs flex items-center justify-center font-bold">
-                            MC
-                          </div>
-                        </div>
-                      </div>
-                    </motion.div>
-
-                    <motion.div
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.4, delay: 0.1 }}
-                      className={`border rounded-lg p-6 cursor-pointer transition-all duration-300 ${
-                        paymentMethod === "cod"
-                          ? "border-amber-600 bg-amber-50 shadow-md"
-                          : "border-stone-200 hover:border-stone-300 hover:shadow-sm"
-                      }`}
-                      onClick={() => setPaymentMethod("cod")}
-                    >
-                      <div className="flex items-center space-x-4">
-                        <div
-                          className={`w-4 h-4 rounded-full border-2 transition-colors ${
-                            paymentMethod === "cod"
-                              ? "border-amber-600 bg-amber-600"
-                              : "border-stone-300"
-                          }`}
-                        >
-                          {paymentMethod === "cod" && (
-                            <div className="w-full h-full rounded-full bg-white scale-50"></div>
-                          )}
-                        </div>
-                        <div className="flex-1">
-                          <h3 className="font-serif text-lg text-stone-800 font-light mb-1">
-                            Cash on Delivery
-                          </h3>
-                          <p className="text-stone-600 font-light text-sm">
-                            Pay when your artwork arrives
-                          </p>
-                        </div>
-                      </div>
-                    </motion.div>
-                  </div>
-
-                  <div className="flex justify-between mt-8">
-                    <button
-                      onClick={() => setActiveStep(1)}
-                      className="flex items-center space-x-2 px-6 py-3 border border-stone-300 text-stone-700 hover:bg-stone-50 transition-colors rounded-lg font-light"
-                    >
-                      <ArrowLeft className="w-4 h-4" />
-                      <span>Back</span>
-                    </button>
-                    <button
-                      onClick={() => paymentMethod && setActiveStep(3)}
-                      className="bg-stone-900 text-white px-8 py-3 rounded-lg hover:bg-stone-800 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed font-light tracking-wide"
-                      disabled={!paymentMethod}
-                    >
-                      Review Order
-                    </button>
-                  </div>
-                </motion.div>
-              )}
-
-              {/* Step 3: Review & Confirm */}
-              {activeStep === 3 && (
-                <motion.div
-                  key="step3"
-                  initial={{ opacity: 0, x: 20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -20 }}
-                  transition={{ duration: 0.5 }}
-                  className="space-y-6"
-                >
-                  {/* Order Summary */}
-                  <div className="bg-white border border-stone-200 rounded-lg shadow-sm p-8">
-                    <div className="flex items-center space-x-3 mb-8">
-                      <Package className="w-6 h-6 text-stone-600" />
-                      <h2 className="font-serif text-2xl text-stone-800 font-light">
-                        Review Your Order
-                      </h2>
-                    </div>
-
-                    {/* Order Items */}
-                    <div className="space-y-6 mb-8">
-                      {cartItems.map((item, index) => (
-                        <motion.div
-                          key={item.id}
-                          initial={{ opacity: 0, y: 20 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ duration: 0.4, delay: index * 0.1 }}
-                          className="flex items-center space-x-4 pb-6 border-b border-stone-200 last:border-b-0"
-                        >
-                          <div className="w-20 h-20 bg-stone-100 rounded-lg overflow-hidden flex-shrink-0">
-                            <img
-                              src={item.image}
-                              alt={item.title}
-                              className="w-full h-full object-cover"
-                            />
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <h3 className="font-serif text-lg text-stone-800 font-light mb-1">
-                              {item.title}
-                            </h3>
-                            <p className="text-stone-600 font-light mb-1">
-                              {item.artist}
-                            </p>
-                            <p className="text-sm text-stone-500 font-light">
-                              {item.medium} • {item.dimensions}
-                            </p>
-                          </div>
-                          <div className="text-right">
-                            <p className="font-serif text-lg text-stone-800">
-                              ${item.price.toFixed(2)}
-                            </p>
-                          </div>
-                        </motion.div>
-                      ))}
-                    </div>
-
-                    {/* Shipping Address */}
+              {/* Shipping Address */}
                     <div className="border-t border-stone-200 pt-6 mb-6">
                       <div className="flex items-start justify-between">
                         <div>
-                          <h3 className="font-serif text-lg text-stone-800 font-light mb-3">
-                            Shipping Address
-                          </h3>
-                          <div className="text-stone-600 font-light space-y-1">
-                            <p className="font-medium">
-                              {selectedAddress?.nickname ||
-                                selectedAddress?.type}
-                            </p>
-                            <p>{selectedAddress?.street}</p>
-                            <p>
-                              {selectedAddress?.city}, {selectedAddress?.state}
-                            </p>
-                            <p>{selectedAddress?.phone}</p>
-                          </div>
+                          <h1 className="font-serif text-5xl text-stone-800 font-light mb-3">
+                            Your order has been successfully placed.
+                          </h1>
                         </div>
-                        <button
-                          onClick={() => setActiveStep(1)}
-                          className="text-amber-600 hover:text-amber-700 font-light text-sm"
-                        >
-                          Change
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Payment Method */}
-                    <div className="border-t border-stone-200 pt-6">
-                      <div className="flex items-start justify-between">
-                        <div>
-                          <h3 className="font-serif text-lg text-stone-800 font-light mb-3">
-                            Payment Method
-                          </h3>
-                          <p className="text-stone-600 font-light">
-                            {paymentMethod === "cod"
-                              ? "Cash on Delivery"
-                              : "Credit/Debit Card"}
-                          </p>
                         </div>
-                        <button
-                          onClick={() => setActiveStep(2)}
-                          className="text-amber-600 hover:text-amber-700 font-light text-sm"
-                        >
-                          Change
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex justify-between">
-                    <button
-                      onClick={() => setActiveStep(2)}
-                      className="flex items-center space-x-2 px-6 py-3 border border-stone-300 text-stone-700 hover:bg-stone-50 transition-colors rounded-lg font-light"
-                    >
-                      <ArrowLeft className="w-4 h-4" />
-                      <span>Back</span>
-                    </button>
-                    <button
-                      onClick={handlePlaceOrder}
-                      className="bg-green-600 text-white px-8 py-4 rounded-lg hover:bg-green-700 transition-all duration-300 flex items-center space-x-3 font-light tracking-wide"
-                    >
-                      <Lock className="w-5 h-5" />
-                      <span>Place Order</span>
-                    </button>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
+                        </div>
+                        
+                
+              
+                   </AnimatePresence>
+                   </div>
 
           {/* Order Summary Sidebar */}
           <div className="lg:col-span-1">
@@ -943,6 +717,23 @@ body: JSON.stringify({
               </h2>
 
               <div className="space-y-4 mb-6">
+                {/* Product list */}
+                <div className="mb-4">
+                  {cartItems.map((item) => (
+                    <div
+                      key={item.product._id}
+                      className="flex justify-between text-stone-700 font-light text-sm"
+                    >
+                      <span>
+                        {item.product.name} x {item.quantity || 1}
+                      </span>
+                      <span>
+                        ${(item.product.price * (item.quantity || 1)).toFixed(2)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
                 <div className="flex justify-between text-stone-600 font-light">
                   <span>
                     Subtotal ({cartItems.length}{" "}

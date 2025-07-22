@@ -10,6 +10,7 @@ import {
   ChevronDown,
   X,
   Loader2,
+  HeartOff,
 } from "lucide-react";
 
 // Import your Waves component (adjust the path according to your file structure)
@@ -19,6 +20,10 @@ import Waves from "../components/animations/wave_bgeffect"; // or wherever your 
 import { useCart } from "../components/common/Addtocart"; // Adjust path as needed
 
 import { useWishlist } from "/src/components/common/Addtowishlist.jsx";
+import FilterComponent from "../components/common/FilterComponent";
+
+// Import the notification context
+import { useNotifications } from "../components/common/NotificationContext"; // Adjust path as needed
 
 const Shop = () => {
   const [selectedFilter, setSelectedFilter] = useState("all");
@@ -28,8 +33,7 @@ const Shop = () => {
   const [viewMode, setViewMode] = useState("grid");
   const [favorites, setFavorites] = useState(new Set());
   const [loadingItems, setLoadingItems] = useState(new Set());
-  const [notifications, setNotifications] = useState([]);
-  const [itemsToShow, setItemsToShow] = useState(8); // Changed from 6 to 8 for 4-column layout
+  const [itemsToShow, setItemsToShow] = useState(8);
 
   // New state variables for fetched artworks, loading and error
   const [artworks, setArtworks] = useState([]);
@@ -38,7 +42,7 @@ const Shop = () => {
 
   // Pagination state
   const [offset, setOffset] = useState(0);
-  const limit = 8; // Changed from 6 to 8
+  const limit = 8;
 
   const location = useLocation();
   const navigate = useNavigate();
@@ -52,14 +56,13 @@ const Shop = () => {
 
   const { addToWishlist, removeFromWishlist, wishlistItems } = useWishlist();
 
-  const filters = [
-    { id: "all", name: "All Collections", count: 48 },
-    { id: "paintings", name: "Paintings", count: 18 },
-    { id: "maps", name: "Antique Maps", count: 12 },
-    { id: "posters", name: "Vintage Posters", count: 15 },
-    { id: "sculptures", name: "Sculptures", count: 8 },
-    { id: "prints", name: "Fine Prints", count: 10 },
-  ];
+  // Use the notification context
+  const {
+    showCartNotification,
+    showWishlistAddNotification,
+    showWishlistRemoveNotification,
+    showError
+  } = useNotifications();
 
   const sortOptions = [
     { id: "featured", name: "Featured" },
@@ -79,12 +82,6 @@ const Shop = () => {
 
   // Additional effect to ensure wishlist state is loaded on component mount
   useEffect(() => {
-    // If your useWishlist hook has a method to fetch/refresh wishlist items, call it here
-    // This ensures the wishlist data is loaded when the component mounts
-    // Example: if your hook has a fetchWishlistItems function, uncomment the line below
-    // fetchWishlistItems?.();
-    
-    // Also check localStorage as a fallback (if your app stores wishlist data there)
     const checkLocalStorageWishlist = () => {
       try {
         const localWishlist = localStorage.getItem('wishlist') || localStorage.getItem('wishlistItems');
@@ -93,7 +90,6 @@ const Shop = () => {
           if (Array.isArray(parsedWishlist)) {
             const wishlistIds = new Set(parsedWishlist.map(item => item.productId || item._id || item.id));
             setFavorites(prev => {
-              // Only update if we don't already have favorites loaded
               if (prev.size === 0) {
                 return wishlistIds;
               }
@@ -106,20 +102,10 @@ const Shop = () => {
       }
     };
 
-    // Only check localStorage if wishlistItems is not available yet
     if (!wishlistItems || wishlistItems.length === 0) {
       checkLocalStorageWishlist();
     }
-  }, []); // Run only once on mount
-
-  // Notification system
-  const showNotification = (message, type = "success") => {
-    const id = Date.now();
-    setNotifications((prev) => [...prev, { id, message, type }]);
-    setTimeout(() => {
-      setNotifications((prev) => prev.filter((n) => n.id !== id));
-    }, 3000);
-  };
+  }, []);
 
   // Add to cart handler using common cart service
   const handleAddToCart = async (product) => {
@@ -133,15 +119,19 @@ const Shop = () => {
         image: product.images[0],
       });
 
-      showNotification(
-        `${product.name} added to cart successfully!`,
-        "success"
+      showCartNotification(
+        "Item successfully added to your cart!",
+        {
+          name: product.name,
+          artist: product.artist,
+          image: product.images[0]
+        }
       );
     } catch (error) {
       console.error("Error adding to cart:", error);
-      showNotification(
+      showError(
         error.message || "Failed to add item to cart. Please try again.",
-        "error"
+        { title: "Cart Error" }
       );
     } finally {
       setLoadingItems((prev) => {
@@ -161,7 +151,7 @@ const Shop = () => {
 
     if (
       categoryParam &&
-      filters.some((filter) => filter.id === categoryParam)
+      categoryParam !== selectedFilter
     ) {
       setSelectedFilter(categoryParam);
     } else if (!categoryParam) {
@@ -174,11 +164,10 @@ const Shop = () => {
       setSearchQuery("");
     }
 
-    if (sortParam && sortOptions.some((option) => option.id === sortParam)) {
+    if (sortParam && sortParam !== sortBy) {
       setSortBy(sortParam);
     }
 
-    // Auto-open filters if there are active filters
     if (categoryParam && categoryParam !== "all") {
       setShowFilters(true);
     }
@@ -246,7 +235,6 @@ const Shop = () => {
         return a.title.localeCompare(b.title);
       case "featured":
       default:
-        // Featured items first, then by ID
         if (a.featured && !b.featured) return -1;
         if (!a.featured && b.featured) return 1;
         return a.id - b.id;
@@ -262,7 +250,6 @@ const Shop = () => {
     const newSearch = e.target.value;
     setSearchQuery(newSearch);
 
-    // Debounce URL update for search
     clearTimeout(window.searchTimeout);
     window.searchTimeout = setTimeout(() => {
       updateURL(selectedFilter, newSearch, sortBy);
@@ -285,7 +272,6 @@ const Shop = () => {
   const toggleFavorite = async (product) => {
     const isCurrentlyFavorited = favorites.has(product._id);
 
-    // Optimistic UI update - update the heart immediately
     setFavorites(prev => {
       const newFavorites = new Set(prev);
       if (isCurrentlyFavorited) {
@@ -299,7 +285,14 @@ const Shop = () => {
     try {
       if (isCurrentlyFavorited) {
         await removeFromWishlist(product._id);
-        showNotification(`${product.name} removed from wishlist.`, "success");
+        showWishlistRemoveNotification(
+          "Removed from your wishlist",
+          {
+            name: product.name,
+            artist: product.artist,
+            image: product.images[0]
+          }
+        );
       } else {
         await addToWishlist(product._id, {
           title: product.name,
@@ -308,20 +301,27 @@ const Shop = () => {
           image: product.images[0],
           category: product.category.main,
         });
-        showNotification(`${product.name} added to wishlist.`, "success");
+        showWishlistAddNotification(
+          "Added to your wishlist for later!",
+          {
+            name: product.name,
+            artist: product.artist,
+            image: product.images[0]
+          }
+        );
       }
     } catch (err) {
       console.error("Wishlist error:", err);
-      showNotification(err.message || "Wishlist update failed", "error");
+      showError(
+        err.message || "Wishlist update failed",
+        { title: "Wishlist Error" }
+      );
       
-      // Revert the optimistic update on error
       setFavorites(prev => {
         const newFavorites = new Set(prev);
         if (isCurrentlyFavorited) {
-          // Was favorited, restore it
           newFavorites.add(product._id);
         } else {
-          // Was not favorited, remove it
           newFavorites.delete(product._id);
         }
         return newFavorites;
@@ -330,7 +330,7 @@ const Shop = () => {
   };
 
   const handleLoadMore = () => {
-    setItemsToShow((prev) => prev + 8); // Changed from 6 to 8
+    setItemsToShow((prev) => prev + 8);
   };
 
   useEffect(() => {
@@ -356,37 +356,21 @@ const Shop = () => {
     fetchArtworks();
   }, []);
 
-  // Check if any filters are active
   const hasActiveFilters =
     selectedFilter !== "all" || searchQuery.trim() || sortBy !== "featured";
 
   return (
     <main className="min-h-screen bg-stone-50">
-      {/* Notifications */}
-      <div className="fixed top-4 right-4 z-50 space-y-2">
-        {notifications.map((notification) => (
-          <div
-            key={notification.id}
-            className={`px-6 py-3 rounded-lg shadow-lg text-white animate-slide-in ${
-              notification.type === "success" ? "bg-green-500" : "bg-red-500"
-            }`}
-          >
-            {notification.message}
-          </div>
-        ))}
-      </div>
-
       {/* Hero Section with Waves Background */}
       <section className="relative py-24 bg-gradient-to-br from-stone-100 via-amber-50/30 to-stone-200 overflow-hidden">
-        {/* Waves Background */}
         <Waves
-          lineColor="rgba(120, 53, 15, 0.1)" // Subtle amber color to match theme
+          lineColor="rgba(120, 53, 15, 0.1)"
           backgroundColor="transparent"
-          waveSpeedX={0.008} // Slower for more elegant movement
+          waveSpeedX={0.008}
           waveSpeedY={0.003}
-          waveAmpX={20} // Reduced amplitude for subtlety
+          waveAmpX={20}
           waveAmpY={12}
-          xGap={15} // Slightly wider gaps
+          xGap={15}
           yGap={40}
           friction={0.95}
           tension={0.003}
@@ -426,8 +410,7 @@ const Shop = () => {
               >
                 {selectedFilter !== "all" && (
                   <span className="inline-flex items-center px-3 py-1 bg-amber-100/80 backdrop-blur-sm text-amber-800 text-sm rounded-full">
-                    Category:{" "}
-                    {filters.find((f) => f.id === selectedFilter)?.name}
+                    Category: {selectedFilter}
                     <button
                       onClick={() => handleFilterChange("all")}
                       className="ml-2 hover:text-amber-900"
@@ -536,24 +519,10 @@ const Shop = () => {
                 className="mt-6 pt-6 border-t border-stone-200"
               >
                 <div className="flex flex-wrap gap-3">
-                  {filters.map((filter) => (
-                    <button
-                      key={filter.id}
-                      onClick={() => handleFilterChange(filter.id)}
-                      className={`px-4 py-2 text-sm transition-all duration-300 ${
-                        selectedFilter === filter.id
-                          ? "bg-stone-800 text-white"
-                          : "bg-white border border-stone-200 hover:border-stone-300 text-stone-700"
-                      }`}
-                    >
-                      {filter.name} (
-                      {filter.id === "all"
-                        ? artworks.length
-                        : artworks.filter((a) => a.category === filter.id)
-                            .length}
-                      )
-                    </button>
-                  ))}
+                  <FilterComponent
+                    selectedFilter={selectedFilter}
+                    onFilterChange={handleFilterChange}
+                  />
                 </div>
               </motion.div>
             )}
@@ -574,9 +543,7 @@ const Shop = () => {
               Showing {sortedArtworks.length} of {artworks.length} artworks
               {(selectedFilter !== "all" || searchQuery) && (
                 <span className="text-amber-600 ml-1">
-                  {selectedFilter !== "all" &&
-                    ` in ${filters.find((f) => f.id === selectedFilter)?.name}`}
-                  {searchQuery && ` matching "${searchQuery}"`}
+                  {selectedFilter !== "all" && ` in ${selectedFilter}`}
                 </span>
               )}
             </p>
@@ -594,8 +561,7 @@ const Shop = () => {
                   No artworks found
                 </h3>
                 <p className="text-stone-600 mb-6">
-                  Try adjusting your search terms or filters to find what you're
-                  looking for.
+                  Try adjusting your search terms or filters to find what you're looking for.
                 </p>
                 {hasActiveFilters && (
                   <button
@@ -695,28 +661,24 @@ const Shop = () => {
                   </div>
 
                   <div className="p-3 space-y-2">
-                    {/* Product Name - Reduced size */}
                     <div>
                       <h3 className="font-serif text-lg text-stone-800 mb-1 group-hover:text-amber-700 transition-colors line-clamp-1 leading-tight font-medium">
                         {artwork.name || artwork.title}
                       </h3>
                     </div>
 
-                    {/* Artist Name - Reduced size */}
                     <div>
                       <p className="text-stone-600 text-sm mb-1 line-clamp-1 font-light">
                         by {artwork.artist}
                       </p>
                     </div>
 
-                    {/* Category Badge */}
                     <div className="mb-2">
                       <span className="inline-block px-2 py-1 text-xs bg-amber-100 text-amber-800 rounded-full font-medium">
                         {artwork.category?.main}
                       </span>
                     </div>
 
-                    {/* Price */}
                     <div className="mb-2">
                       {artwork.discount && artwork.discount > 0 ? (
                         <div className="flex items-center space-x-2">
@@ -740,7 +702,6 @@ const Shop = () => {
                       )}
                     </div>
 
-                    {/* Description - Reduced lines */}
                     <div className="mb-2">
                       <p className="text-xs text-stone-600 line-clamp-2 leading-relaxed">
                         {artwork.description ||
