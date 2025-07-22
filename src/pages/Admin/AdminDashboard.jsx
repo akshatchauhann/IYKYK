@@ -178,9 +178,21 @@ const AdminDashboard = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [custRes] = await Promise.all([
-          // fetch(`${BASE_URL}/orders`).then((res) => res.json()),
-          // fetch(`${BASE_URL}/notifications`).then((res) => res.json()),
+        const [ordersRes, custRes] = await Promise.all([
+          fetch(`${BASE_URL}/orders/all`, {
+            method: "GET",
+            credentials: "include",
+          })
+            .then((res) => res.json())
+            .then((data) => {
+              console.log("Orders:", data);
+              return data; // ✅ Important: return data here
+            })
+            .catch((err) => {
+              console.error("Error fetching orders:", err);
+              return []; // ✅ Return empty array to avoid undefined
+            }),
+
           fetch(`${BASE_URL}/users/getAll`, {
             method: "GET",
             credentials: "include",
@@ -192,10 +204,8 @@ const AdminDashboard = () => {
             }),
         ]);
 
-        // setOrders(ordersRes);
-        // setNotifications(notifRes);
+        setOrders(ordersRes);
         setCustomers(custRes);
-        // setAnalytics(analyticsRes);
       } catch (err) {
         console.error("Failed to fetch:", err);
         setError("Failed to load dashboard data.");
@@ -274,7 +284,6 @@ const AdminDashboard = () => {
   useEffect(() => {
     fetchProducts();
   }, []);
-
 
   const handleImageChange = (e) => {
     const files = Array.from(e.target.files);
@@ -425,31 +434,29 @@ const AdminDashboard = () => {
       setLoadingProfile(false);
     }
   };
-    
-const deleteProduct = async (id) => {
-  if (!window.confirm("Are you sure you want to delete this product?")) return;
 
-  try {
-    const res = await fetch(`http://localhost:5005/products/${id}`, {
-      method: "DELETE",
-      credentials: "include", // required if using session/cookie auth
-    });
+  const deleteProduct = async (id) => {
+    if (!window.confirm("Are you sure you want to delete this product?"))
+      return;
 
-    if (!res.ok) throw new Error("Failed to delete");
+    try {
+      const res = await fetch(`http://localhost:5005/products/${id}`, {
+        method: "DELETE",
+        credentials: "include", // required if using session/cookie auth
+      });
 
-    const result = await res.json();
-    alert(result.message); // "Product deleted"
+      if (!res.ok) throw new Error("Failed to delete");
 
-    // Optional: update UI
-    setProducts((prev) => prev.filter((p) => p._id !== id));
-  } catch (err) {
-    console.error("Delete failed:", err);
-    alert("Failed to delete product");
-  }
-};
+      const result = await res.json();
+      alert(result.message); // "Product deleted"
 
- 
-   
+      // Optional: update UI
+      setProducts((prev) => prev.filter((p) => p._id !== id));
+    } catch (err) {
+      console.error("Delete failed:", err);
+      alert("Failed to delete product");
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gray-100">
@@ -466,7 +473,7 @@ const deleteProduct = async (id) => {
               </p>
             </div>
 
-              {/* Desktop Actions */}
+            {/* Desktop Actions */}
             <div className="hidden sm:flex items-center space-x-2 lg:space-x-4">
               <div className="bg-amber-600/20 backdrop-blur-sm rounded-full p-2 lg:p-3">
                 <Bell className="w-4 h-4 lg:w-5 lg:h-5 text-amber-200" />
@@ -718,7 +725,9 @@ const deleteProduct = async (id) => {
         )}
 
         {/* Notifications */}
-        {activeTab === "notifications" && <Notifications notifications={notifications} />}
+        {activeTab === "notifications" && (
+          <Notifications notifications={notifications} />
+        )}
 
         {/* Customers */}
         {activeTab === "customers" && (
