@@ -9,7 +9,12 @@ exports.createOrder = async (req, res) => {
   try {
     const { items, shippingAddress } = req.body;
 
-    console.log("createOrder called with items:", items, "and shippingAddress:", shippingAddress);
+    console.log(
+      "createOrder called with items:",
+      items,
+      "and shippingAddress:",
+      shippingAddress
+    );
 
     if (!items || items.length === 0) {
       console.log("No items in order");
@@ -24,12 +29,16 @@ exports.createOrder = async (req, res) => {
       const product = await Product.findById(item.product);
       if (!product) {
         console.log(`Product not found: ${item.product}`);
-        return res.status(404).json({ message: `Product not found: ${item.product}` });
+        return res
+          .status(404)
+          .json({ message: `Product not found: ${item.product}` });
       }
 
       // ✅ Check if enough stock
       if (product.stock < item.quantity) {
-        console.log(`Not enough stock for ${product.name}. Only ${product.stock} left.`);
+        console.log(
+          `Not enough stock for ${product.name}. Only ${product.stock} left.`
+        );
         return res.status(400).json({
           message: `Not enough stock for ${product.name}. Only ${product.stock} left.`,
         });
@@ -38,11 +47,16 @@ exports.createOrder = async (req, res) => {
       total += product.price * item.quantity;
 
       // ✅ Reduce stock using atomic update to avoid validation errors
-      await Product.updateOne({ _id: item.product }, { $inc: { stock: -item.quantity } });
+      await Product.updateOne(
+        { _id: item.product },
+        { $inc: { stock: -item.quantity } }
+      );
 
       // ⚠️ Notify admin if stock low
       if (product.stock < 3) {
-        console.log(`Low stock alert for product: ${product.name}, stock left: ${product.stock}`);
+        console.log(
+          `Low stock alert for product: ${product.name}, stock left: ${product.stock}`
+        );
         await sendEmail({
           to: process.env.ADMIN_EMAIL,
           subject: "⚠️ Low Stock Alert",
@@ -53,13 +67,13 @@ exports.createOrder = async (req, res) => {
           `,
         });
 
-      notifyAdmins({
-        type: "stock",
-        message: `⚠️ Low stock: ${product.name} has only ${product.stock} left`,
-        productId: product._id,
-        productName: product.name,
-        stock: product.stock,
-      });
+        notifyAdmins({
+          type: "stock",
+          message: `⚠️ Low stock: ${product.name} has only ${product.stock} left`,
+          productId: product._id,
+          productName: product.name,
+          stock: product.stock,
+        });
       }
     }
 
@@ -84,9 +98,13 @@ exports.createOrder = async (req, res) => {
       html: `
         <h3>New Order Received</h3>
         <p><strong>Order ID:</strong> ${order._id}</p>
-        <p><strong>User:</strong> ${user?.name || "N/A"} (${user?.email || "N/A"})</p>
+        <p><strong>User:</strong> ${user?.name || "N/A"} (${
+        user?.email || "N/A"
+      })</p>
         <p><strong>Total:</strong> ₹${order.totalAmount}</p>
-        <p><strong>Date:</strong> ${new Date(order.createdAt).toLocaleString()}</p>
+        <p><strong>Date:</strong> ${new Date(
+          order.createdAt
+        ).toLocaleString()}</p>
       `,
     });
 
@@ -103,7 +121,9 @@ exports.createOrder = async (req, res) => {
     res.status(201).json({ message: "Order created successfully", order });
   } catch (err) {
     console.error("Error creating order:", err);
-    res.status(500).json({ message: "Error creating order", error: err.message });
+    res
+      .status(500)
+      .json({ message: "Error creating order", error: err.message });
   }
 };
 // ✅ Get logged-in user's orders
@@ -112,9 +132,11 @@ exports.getMyOrders = async (req, res) => {
     const orders = await Order.find({ user: req.userId })
       .sort({ createdAt: -1 })
       .populate("items.product");
-    res.json(orders);
+    res.json({ orders });
   } catch (err) {
-    res.status(500).json({ message: "Error fetching orders", error: err.message });
+    res
+      .status(500)
+      .json({ message: "Error fetching orders", error: err.message });
   }
 };
 
@@ -133,22 +155,26 @@ exports.getOrderById = async (req, res) => {
 
     res.json(order);
   } catch (err) {
-    res.status(500).json({ message: "Error fetching order", error: err.message });
+    res
+      .status(500)
+      .json({ message: "Error fetching order", error: err.message });
   }
 };
 
 // ✅ Admin: Get all orders
 exports.getAllOrders = async (req, res) => {
+  // ✅ Already passed protectAdmin, so no need to check again
   try {
-    if (req.userRole !== "admin")
-      return res.status(403).json({ message: "Forbidden" });
-
     const orders = await Order.find()
       .sort({ createdAt: -1 })
-      .populate("user", "name email");
+      .populate("user", "name email phone")
+      .populate("items.product", "name price");
+
     res.json(orders);
   } catch (err) {
-    res.status(500).json({ message: "Error fetching all orders", error: err.message });
+    res
+      .status(500)
+      .json({ message: "Error fetching all orders", error: err.message });
   }
 };
 
@@ -175,7 +201,9 @@ exports.updateOrderStatus = async (req, res) => {
         html: `
           <h3>Payment Completed</h3>
           <p><strong>Order ID:</strong> ${order._id}</p>
-          <p><strong>User:</strong> ${user?.name || "N/A"} (${user?.email || "N/A"})</p>
+          <p><strong>User:</strong> ${user?.name || "N/A"} (${
+          user?.email || "N/A"
+        })</p>
           <p><strong>Amount:</strong> ₹${order.totalAmount}</p>
           <p><strong>Paid At:</strong> ${new Date().toLocaleString()}</p>
         `,
@@ -183,13 +211,15 @@ exports.updateOrderStatus = async (req, res) => {
 
       notifyAdmins({
         type: "payment",
-        message: `✅ Payment completed for Order ${order._id} (₹${order.totalAmount})`
+        message: `✅ Payment completed for Order ${order._id} (₹${order.totalAmount})`,
       });
     }
 
     res.json({ message: "Order updated", order });
   } catch (err) {
-    res.status(500).json({ message: "Error updating order", error: err.message });
+    res
+      .status(500)
+      .json({ message: "Error updating order", error: err.message });
   }
 };
 
@@ -204,9 +234,13 @@ exports.initOrder = async (req, res) => {
       paymentStatus: "pending",
     });
     await order.save();
-    res.status(201).json({ message: "Order token created", orderId: order._id });
+    res
+      .status(201)
+      .json({ message: "Order token created", orderId: order._id });
   } catch (err) {
-    res.status(500).json({ message: "Failed to initialize order", error: err.message });
+    res
+      .status(500)
+      .json({ message: "Failed to initialize order", error: err.message });
   }
 };
 
@@ -219,12 +253,22 @@ exports.addShipping = async (req, res) => {
     const order = await Order.findById(orderId);
     if (!order) return res.status(404).json({ message: "Order not found" });
 
-    order.shippingAddress = { fullName, mobile, pin, address, city, state, country };
+    order.shippingAddress = {
+      fullName,
+      mobile,
+      pin,
+      address,
+      city,
+      state,
+      country,
+    };
     order.status = "shipping-added";
     await order.save();
 
     res.json({ message: "Shipping details added", order });
   } catch (err) {
-    res.status(500).json({ message: "Failed to add shipping", error: err.message });
+    res
+      .status(500)
+      .json({ message: "Failed to add shipping", error: err.message });
   }
 };

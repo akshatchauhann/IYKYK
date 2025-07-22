@@ -14,9 +14,9 @@ const adminMiddleware = require("../middleware/adminMiddleware");
 
 router.post("/", authMiddleware, createOrder);
 router.get("/", authMiddleware, getMyOrders);
-router.get("/:id", authMiddleware, getOrderById);
-
 router.get("/all", adminMiddleware, getAllOrders); // Admin
+
+router.get("/:id", authMiddleware, getOrderById);
 
 //  Create order token
 router.post("/init", authMiddleware, initOrder);
@@ -25,6 +25,5 @@ router.post("/init", authMiddleware, initOrder);
 router.patch("/:orderId/shipping", authMiddleware, addShipping);
 
 router.patch("/:id", authMiddleware, updateOrderStatus);
-
 
 module.exports = router;
