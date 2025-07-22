@@ -1,46 +1,115 @@
-import React from "react";
-import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
+import React, { useState, useEffect } from "react";
 
 const CategorySection = () => {
-  // Category data - reduced to 5 items for horizontal layout
-  const categories = [
-    {
-      name: "Paintings",
-      slug: "paintings",
-      image: "/images/art-1.jpg",
-      description: "Original paintings and canvas artworks",
-      itemCount: "124 items"
-    },
-    {
-      name: "Photography",
-      slug: "photography", 
-      image: "/images/art-2.jpg",
-      description: "Fine art and contemporary photography",
-      itemCount: "89 items"
-    },
-    {
-      name: "Sculptures",
-      slug: "sculptures",
-      image: "/images/art-3.jpg", 
-      description: "Three-dimensional artistic expressions",
-      itemCount: "67 items"
-    },
-    {
-      name: "Digital Art",
-      slug: "digital-art",
-      image: "/images/art-4.jpg",
-      description: "Modern digital and mixed media works",
-      itemCount: "156 items"
-    },
-    {
-      name: "Abstract",
-      slug: "abstract",
-      image: "/images/art-5.jpg",
-      description: "Contemporary abstract compositions",
-      itemCount: "92 items"
-    }
-  ];
+  const [categories, setCategories] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [productCounts, setProductCounts] = useState({});
+  const [countsLoading, setCountsLoading] = useState(true);
+
+  // Fetch categories from backend
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        setLoading(true);
+        const response = await fetch('http://localhost:5005/products/categories');
+        
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const data = await response.json();
+        setCategories(data);
+      } catch (err) {
+        console.error('Error fetching categories:', err);
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchCategories();
+  }, []);
+
+  // Fetch real-time product counts for each category
+  useEffect(() => {
+    const fetchProductCounts = async () => {
+      if (categories.length === 0) return;
+
+      try {
+        setCountsLoading(true);
+        
+        // Method 1: Batch API call (recommended)
+        // If your backend supports getting all counts in one call
+        const response = await fetch('http://localhost:5005/products/categories/counts');
+        
+        if (response.ok) {
+          const counts = await response.json();
+          setProductCounts(counts);
+        } else {
+          // Method 2: Individual API calls for each category
+          const countPromises = categories.map(async (category) => {
+            try {
+              const categoryId = category.id || category.slug;
+              const countResponse = await fetch(`http://localhost:5005/products/categories/${categoryId}/count`);
+              
+              if (countResponse.ok) {
+                const countData = await countResponse.json();
+                return { 
+                  categoryId, 
+                  count: countData.count || countData.total || 0 
+                };
+              }
+              return { categoryId, count: 0 };
+            } catch (err) {
+              console.error(`Error fetching count for category ${categoryId}:`, err);
+              return { categoryId, count: 0 };
+            }
+          });
+
+          const results = await Promise.all(countPromises);
+          const countsObj = results.reduce((acc, { categoryId, count }) => {
+            acc[categoryId] = count;
+            return acc;
+          }, {});
+          
+          setProductCounts(countsObj);
+        }
+      } catch (err) {
+        console.error('Error fetching product counts:', err);
+        // Set default counts to avoid showing undefined
+        const defaultCounts = categories.reduce((acc, category) => {
+          acc[category.id || category.slug] = 0;
+          return acc;
+        }, {});
+        setProductCounts(defaultCounts);
+      } finally {
+        setCountsLoading(false);
+      }
+    };
+
+    fetchProductCounts();
+  }, [categories]);
+
+  // Optional: Set up real-time updates with polling or WebSocket
+  useEffect(() => {
+    if (categories.length === 0) return;
+
+    // Polling approach - update counts every 30 seconds
+    const interval = setInterval(async () => {
+      try {
+        const response = await fetch('http://localhost:5005/products/categories/counts');
+        if (response.ok) {
+          const counts = await response.json();
+          setProductCounts(counts);
+        }
+      } catch (err) {
+        console.error('Error updating product counts:', err);
+      }
+    }, 30000); // 30 seconds
+
+    return () => clearInterval(interval);
+  }, [categories]);
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -65,23 +134,89 @@ const CategorySection = () => {
     }
   };
 
+  // Loading state
+  if (loading) {
+    return (
+      <section className="py-12 md:py-16 bg-white">
+        <div className="container mx-auto px-4 max-w-7xl">
+          <div className="text-center mb-10 md:mb-12">
+            <div className="h-px bg-gray-200 w-20 mx-auto mb-6" />
+            <h2 className="font-cormorant text-3xl md:text-4xl font-light mb-4 text-stone-800">
+              Explore Categories
+            </h2>
+            <p className="text-lg text-stone-600 font-light max-w-2xl mx-auto leading-relaxed">
+              Loading categories...
+            </p>
+          </div>
+          
+          {/* Loading skeleton */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4 md:gap-6">
+            {[1, 2, 3, 4, 5].map((index) => (
+              <div key={index} className="animate-pulse">
+                <div className="bg-gray-200 w-full h-48 md:h-56 mb-3 rounded-lg" />
+                <div className="text-center">
+                  <div className="bg-gray-200 h-4 w-20 mx-auto mb-1 rounded" />
+                  <div className="bg-gray-200 h-3 w-16 mx-auto rounded" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  // Error state
+  if (error) {
+    return (
+      <section className="py-12 md:py-16 bg-white">
+        <div className="container mx-auto px-4 max-w-7xl">
+          <div className="text-center">
+            <h2 className="font-cormorant text-3xl md:text-4xl font-light mb-4 text-stone-800">
+              Explore Categories
+            </h2>
+            <p className="text-lg text-red-600 font-light max-w-2xl mx-auto leading-relaxed">
+              Error loading categories: {error}
+            </p>
+            <button 
+              onClick={() => window.location.reload()} 
+              className="mt-4 px-6 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors"
+            >
+              Try Again
+            </button>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  // Empty state
+  if (categories.length === 0) {
+    return (
+      <section className="py-12 md:py-16 bg-white">
+        <div className="container mx-auto px-4 max-w-7xl">
+          <div className="text-center">
+            <h2 className="font-cormorant text-3xl md:text-4xl font-light mb-4 text-stone-800">
+              Explore Categories
+            </h2>
+            <p className="text-lg text-stone-600 font-light max-w-2xl mx-auto leading-relaxed">
+              No categories available at the moment.
+            </p>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="py-12 md:py-16 bg-white">
       <div className="container mx-auto px-4 max-w-7xl">
         {/* Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
+        <div
           className="text-center mb-10 md:mb-12"
         >
-          <motion.div
-            initial={{ width: 0 }}
-            whileInView={{ width: "80px" }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            className="h-px bg-amber-600 mx-auto mb-6"
+          <div
+            className="h-px bg-amber-600 mx-auto mb-6 w-20"
           />
 
           <h2 className="font-cormorant text-3xl md:text-4xl font-light mb-4 text-stone-800">
@@ -91,36 +226,36 @@ const CategorySection = () => {
           <p className="text-lg text-stone-600 font-light max-w-2xl mx-auto leading-relaxed">
             Discover our curated collections across diverse artistic mediums
           </p>
-        </motion.div>
+        </div>
 
-        {/* Categories Horizontal Layout */}
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
-          className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4 md:gap-6"
+        {/* Categories Grid - Responsive layout */}
+        <div
+          className={`grid gap-4 md:gap-6 ${
+            categories.length === 1 ? 'grid-cols-1 max-w-md mx-auto' :
+            categories.length === 2 ? 'grid-cols-1 sm:grid-cols-2 max-w-2xl mx-auto' :
+            categories.length === 3 ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3' :
+            categories.length === 4 ? 'grid-cols-2 md:grid-cols-4' :
+            'grid-cols-2 sm:grid-cols-3 md:grid-cols-5'
+          }`}
         >
           {categories.map((category, index) => (
-            <motion.div
-              key={category.slug}
-              variants={itemVariants}
+            <div
+              key={category.id || category.slug || index}
               className="group cursor-pointer w-full"
             >
-              <Link 
-                to={`/category/${category.slug}`}
+              <a 
+                href={`/category/${category.slug || category.id}`}
                 className="block w-full"
               >
                 <div className="relative overflow-hidden w-full h-48 md:h-56 mb-3 rounded-lg shadow-lg">
                   {/* Category Image */}
-                  <motion.img
-                    src={category.image}
-                    alt={category.name}
-                    className="w-full h-full object-cover object-center transition-all duration-700 group-hover:scale-110"
-                    initial={{ filter: "grayscale(100%)" }}
-                    whileInView={{ filter: "grayscale(20%)" }}
-                    viewport={{ once: false, amount: 0.4 }}
-                    transition={{ duration: 1.2 }}
+                  <img
+                    src={category.image || category.imageUrl || '/images/placeholder.jpg'}
+                    alt={category.name || category.title}
+                    className="w-full h-full object-cover object-center transition-all duration-700 group-hover:scale-110 filter grayscale-20"
+                    onError={(e) => {
+                      e.target.src = '/images/placeholder.jpg';
+                    }}
                   />
 
                   {/* Overlay */}
@@ -128,24 +263,17 @@ const CategorySection = () => {
 
                   {/* Category Name Overlay */}
                   <div className="absolute inset-0 flex items-end p-3 md:p-4">
-                    <motion.div
-                      initial={{ opacity: 0, y: 10 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 0.6, delay: index * 0.1 + 0.3 }}
+                    <div
                       className="text-white w-full"
                     >
                       <h3 className="font-cormorant text-lg md:text-xl font-light group-hover:text-amber-200 transition-colors duration-300 text-center">
-                        {category.name}
+                        {category.name || category.title}
                       </h3>
-                    </motion.div>
+                    </div>
                   </div>
 
                   {/* Hover Arrow */}
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    whileHover={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.3 }}
+                  <div
                     className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-all duration-300"
                   >
                     <div className="w-6 h-6 md:w-8 md:h-8 border border-white/50 rounded-full flex items-center justify-center backdrop-blur-sm bg-white/10">
@@ -163,22 +291,31 @@ const CategorySection = () => {
                         />
                       </svg>
                     </div>
-                  </motion.div>
+                  </div>
+
+                  {/* Real-time Count Badge (Optional overlay display) */}
+{category.count !== undefined && (
+  <div className="absolute top-3 left-3">
+    <div className="bg-amber-600 text-white text-xs px-2 py-1 rounded-full backdrop-blur-sm">
+      {category.count}
+    </div>
+  </div>
+                  )}
                 </div>
 
-                {/* Category Title and Count (Below Image) */}
+                {/* Category Title and Real-time Count (Below Image) */}
                 <div className="text-center">
                   <h4 className="font-cormorant text-base md:text-lg text-stone-800 group-hover:text-amber-700 transition-colors duration-300 mb-1">
-                    {category.name}
+                    {category.name || category.title}
                   </h4>
-                  <p className="text-xs md:text-sm text-stone-600 font-light">
-                    {category.itemCount}
-                  </p>
+<p className="text-xs md:text-sm text-stone-600 font-light">
+  {category.count} item{category.count !== 1 ? 's' : ''}
+</p>
                 </div>
-              </Link>
-            </motion.div>
+              </a>
+            </div>
           ))}
-        </motion.div>
+        </div>
       </div>
     </section>
   );
