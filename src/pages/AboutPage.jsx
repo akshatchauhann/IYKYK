@@ -69,32 +69,6 @@ const About = () => {
     },
   ];
 
-  const timeline = [
-    {
-      year: "1995",
-      title: "The Beginning",
-      description:
-        "Founded with a passion for preserving cultural heritage through art",
-    },
-    {
-      year: "2001",
-      title: "Global Expansion",
-      description:
-        "Established partnerships with galleries and collectors worldwide",
-    },
-    {
-      year: "2015",
-      title: "Digital Renaissance",
-      description: "Launched our online platform to reach art lovers globally",
-    },
-    {
-      year: "2024",
-      title: "Today",
-      description:
-        "Continuing to bridge the past and present through timeless art",
-    },
-  ];
-
   return (
     <main className="w-full bg-stone-50">
       {/* Hero Section */}
@@ -124,9 +98,9 @@ const About = () => {
 
               <div className="space-y-4 text-lg text-stone-600 leading-relaxed">
                 <p>
-                  Born from a profound love for artistic heritage, Gurugram Gallery of Art has
-                  been the guardian of cultural treasures for nearly three
-                  decades.
+                  Born from a profound love for artistic heritage, Gurugram
+                  Gallery of Art has been the guardian of cultural treasures for
+                  nearly three decades.
                 </p>
                 <p>
                   We believe that art transcends time, carrying the whispers of
@@ -242,78 +216,6 @@ const About = () => {
         </div>
       </section>
 
-      {/* Timeline Section */}
-      <section className="py-16 bg-white">
-        <div className="container mx-auto px-4 max-w-4xl">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8 }}
-            className="text-center mb-16"
-          >
-            <motion.div
-              initial={{ width: 0 }}
-              whileInView={{ width: "80px" }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.8 }}
-              className="h-px bg-amber-600 mx-auto mb-6"
-            ></motion.div>
-
-            <h2 className="font-cormorant text-3xl md:text-4xl font-light mb-4 text-stone-800">
-              Our Journey
-            </h2>
-
-            <p className="text-lg text-stone-600 font-light max-w-2xl mx-auto leading-relaxed">
-              Three decades of dedication to preserving cultural heritage
-            </p>
-          </motion.div>
-
-          <div className="relative">
-            {/* Timeline Line */}
-            <div className="absolute left-1/2 transform -translate-x-1/2 w-px h-full bg-amber-200"></div>
-
-            <div className="space-y-12">
-              {timeline.map((item, index) => (
-                <motion.div
-                  key={item.year}
-                  initial={{ opacity: 0, x: index % 2 === 0 ? -40 : 40 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.8, delay: index * 0.2 }}
-                  className={`flex items-center ${
-                    index % 2 === 0 ? "flex-row" : "flex-row-reverse"
-                  }`}
-                >
-                  <div
-                    className={`w-1/2 ${
-                      index % 2 === 0 ? "pr-8 text-right" : "pl-8"
-                    }`}
-                  >
-                    <div className="bg-white p-6 shadow-lg border-l-4 border-amber-600">
-                      <div className="text-amber-700 font-bold text-lg mb-2">
-                        {item.year}
-                      </div>
-                      <h3 className="font-cormorant text-xl text-stone-800 mb-2">
-                        {item.title}
-                      </h3>
-                      <p className="text-stone-600 font-light leading-relaxed">
-                        {item.description}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Timeline Dot */}
-                  <div className="relative z-10 w-4 h-4 bg-amber-600 rounded-full border-4 border-white shadow-lg"></div>
-
-                  <div className="w-1/2"></div>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* Mission Statement */}
       <section className="py-20 bg-white relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-amber-50 to-stone-50 opacity-50"></div>
@@ -347,11 +249,12 @@ const About = () => {
               </p>
 
               <p>
-                At Gurugram Gallery of Art, we believe that every antique map tells the story
-                of brave explorers, every vintage poster captures the zeitgeist
-                of its era, and every painting holds the soul of its creator. We
-                are not just collectors; we are storytellers, guardians of
-                memory, and champions of artistic legacy.
+                At Gurugram Gallery of Art, we believe that every antique map
+                tells the story of brave explorers, every vintage poster
+                captures the zeitgeist of its era, and every painting holds the
+                soul of its creator. We are not just collectors; we are
+                storytellers, guardians of memory, and champions of artistic
+                legacy.
               </p>
             </div>
 

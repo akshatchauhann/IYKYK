@@ -28,6 +28,7 @@ import {
   Download,
 } from "lucide-react";
 import { useCart } from "../components/common/Addtocart"; // ✅ adjust path as needed
+import { useWishlist } from "../components/common/Addtowishlist"; // ✅ adjust path as needed
 import { motion, AnimatePresence } from "framer-motion";
 
 // ✅ Get wishlist from localStorage
@@ -81,19 +82,31 @@ const ProductDetailPage = () => {
     getCart,
   } = useCart();
 
+  const { getWishlist, addToWishlist, removeFromWishlist } = useWishlist();
+
+  useEffect(() => {
+    const fetchWishlist = async () => {
+      try {
+        const res = await getWishlist();
+        const productIds = new Set(
+          (res.items || [])
+            .filter((item) => item.product?._id)
+            .map((item) => item.product._id)
+        );
+        setWishlist(productIds);
+      } catch (err) {
+        console.error("Failed to fetch wishlist:", err);
+      }
+    };
+    fetchWishlist();
+  }, []);
+
   const navigate = useNavigate();
   const [addedToCart, setAddedToCart] = useState(false);
 
   const [cartItems, setCartItems] = useState([]);
 
   const [buttonState, setButtonState] = useState("add"); // "add" or "added"
-
-  const handleAddToCart = async () => {
-    setLocalLoading(true);
-    await addToCart(); // existing function
-    // setLocalLoading(false);
-    setButtonState("added");
-  };
 
   useEffect(() => {
     if (initialArtwork) return;
@@ -149,15 +162,25 @@ const ProductDetailPage = () => {
     setZoomPosition({ x, y });
   };
 
-  const toggleFavorite = () => {
-    const updated = new Set(wishlist);
-    if (updated.has(id)) {
-      updated.delete(id);
-    } else {
-      updated.add(id);
+  const toggleFavorite = async () => {
+    try {
+      setLocalLoading(true);
+      if (wishlist.has(id)) {
+        await removeFromWishlist(id);
+        setWishlist((prev) => {
+          const updated = new Set(prev);
+          updated.delete(id);
+          return updated;
+        });
+      } else {
+        await addToWishlist(id);
+        setWishlist((prev) => new Set(prev).add(id));
+      }
+    } catch (err) {
+      console.error("Wishlist toggle failed:", err);
+    } finally {
+      setLocalLoading(false);
     }
-    setWishlist(updated);
-    localStorage.setItem("wishlist", JSON.stringify(Array.from(updated)));
   };
 
   if (isLoading) return <div className="text-center py-20">Loading...</div>;
