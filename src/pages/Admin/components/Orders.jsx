@@ -26,31 +26,57 @@ const Orders = React.memo(
             <div className="space-y-3 sm:space-y-4">
               {orders.map((order) => (
                 <div
-                  key={order._id || order.email}
-                  className="bg-gradient-to-r from-white to-blue-50/10 rounded-xl p-3 sm:p-4 lg:p-6 border border-blue-200/50 hover:shadow-md transition-all duration-300"
+                  key={order._id}
+                  className="bg-gradient-to-r from-white to-blue-50/10 rounded-xl p-4 border border-blue-200/50 hover:shadow-md transition-all duration-300"
                 >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between space-y-3 sm:space-y-0">
-                    <div className="flex items-center space-x-3 sm:space-x-4 min-w-0 flex-1">
-                      <div className="bg-blue-100 rounded-full w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 flex items-center justify-center flex-shrink-0">
-                        <Users className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-blue-600" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <h3 className="font-semibold text-stone-800 text-sm sm:text-base truncate">
-                          {order.name}
-                        </h3>
-                        <p className="text-stone-600 text-xs sm:text-sm truncate">
-                          {order.email}
-                        </p>
-                      </div>
-                    </div>
-                    <Button
-                      onClick={() => fetchCustomerProfile(order._id)}
-                      className="bg-blue-600 hover:bg-blue-700 text-white px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm flex-shrink-0 w-full sm:w-auto"
-                      disabled={loadingProfile}
-                    >
-                      {loadingProfile ? "Loading..." : "View Profile"}
-                    </Button>
+                  <div className="mb-3">
+                    <h3 className="font-semibold text-stone-800 text-base">
+                      Order ID: {order._id}
+                    </h3>
+                    <p className="text-stone-600 text-sm">
+                      Customer: {order.user?.name} ({order.user?.email})<br />
+                      Phone: {order.shippingAddress?.phone}
+                    </p>
                   </div>
+
+                  <div className="mb-3 text-sm">
+                    <h4 className="font-semibold text-stone-800">Products:</h4>
+                    <ul className="list-disc list-inside text-stone-700 space-y-1 mt-1">
+                      {order.products?.map((item) => (
+                        <li key={item.productId}>
+                          {item.name} × {item.quantity} (₹{item.price} each)
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="mb-3 text-sm text-stone-700">
+                    <p>
+                      <span className="font-semibold">Payment:</span>{" "}
+                      {order.paymentStatus} via {order.paymentMode}
+                    </p>
+                    <p>
+                      <span className="font-semibold">Total Amount:</span> ₹
+                      {order.total}
+                    </p>
+                  </div>
+
+                  <div className="mb-3 text-sm text-stone-700">
+                    <h4 className="font-semibold">Shipping Address:</h4>
+                    <p className="text-stone-600">
+                      {order.shippingAddress?.street},{" "}
+                      {order.shippingAddress?.city},{" "}
+                      {order.shippingAddress?.state} -{" "}
+                      {order.shippingAddress?.pincode}
+                    </p>
+                  </div>
+
+                  <Button
+                    onClick={() => fetchCustomerProfile(order.user?._id)}
+                    className="bg-blue-600 hover:bg-blue-700 text-white mt-3"
+                  >
+                    View Customer Profile
+                  </Button>
                 </div>
               ))}
             </div>
@@ -66,6 +92,7 @@ const Orders = React.memo(
           )}
 
           {/* Enhanced responsive customer profile modal */}
+
           {selectedCustomer && (
             <div className="mt-4 sm:mt-6 p-3 sm:p-4 lg:p-6 bg-white rounded-xl shadow-lg border border-stone-200">
               <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 space-y-2 sm:space-y-0">
@@ -81,7 +108,7 @@ const Orders = React.memo(
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-                {/* User Details */}
+                User Details
                 <div className="space-y-3">
                   <h4 className="font-semibold text-stone-800 text-sm sm:text-base mb-3">
                     Personal Information
@@ -115,7 +142,6 @@ const Orders = React.memo(
                     </p>
                   </div>
                 </div>
-
                 {/* Addresses */}
                 <div className="space-y-3">
                   <h4 className="font-semibold text-stone-800 text-sm sm:text-base mb-3">
@@ -155,7 +181,7 @@ const Orders = React.memo(
                   <div className="space-y-3">
                     {selectedCustomer.orders.map((order) => (
                       <div
-                        key={order.id}
+                        key={order._id}
                         className="bg-stone-50 rounded-lg p-3 sm:p-4 border border-stone-200"
                       >
                         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start space-y-1 sm:space-y-0">

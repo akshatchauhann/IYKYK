@@ -285,6 +285,12 @@ const AdminDashboard = () => {
     fetchProducts();
   }, []);
 
+  useEffect(() => {
+    if (activeTab !== "customers") {
+      setSelectedCustomer(null);
+    }
+  }, [activeTab]);
+
   const handleImageChange = (e) => {
     const files = Array.from(e.target.files);
     setProductData((prev) => ({ ...prev, images: files }));
