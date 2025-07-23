@@ -19,6 +19,8 @@ import { Link } from "react-router-dom";
 // Import the common cart service and hook
 import { useCart } from "../components/common/Addtocart"; // Adjust path as needed
 import { useWishlist } from "../components/common/Addtowishlist";
+// Import the notification hook
+import { useNotifications } from "../components/common/NotificationContext"; // Adjust path as needed
 
 // API Configuration
 const API_BASE_URL = "http://localhost:5005";
@@ -31,7 +33,6 @@ const Wishlist = () => {
   const [selectedItems, setSelectedItems] = useState(new Set());
   const [showShareModal, setShowShareModal] = useState(false);
   const [loadingItems, setLoadingItems] = useState(new Set());
-  const [notifications, setNotifications] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -43,6 +44,14 @@ const Wishlist = () => {
   } = useCart();
   const { getWishlist, removeFromWishlist, removeMultipleFromWishlist } =
     useWishlist();
+
+  // Use the common notification system
+  const { 
+    showCartNotification, 
+    showWishlistRemoveNotification, 
+    showSuccess, 
+    showError 
+  } = useNotifications();
 
   useEffect(() => {
     const fetchWishlistData = async () => {
@@ -70,20 +79,30 @@ const Wishlist = () => {
 
   const handleRemoveItem = async (productId) => {
     try {
+      // Find the product info for the notification
+      const product = wishlistItems.find(item => item.id === productId);
+      
       // Optimistically update the UI first
-      setWishlistItems(prev => prev.filter(item => item.id !== productId));
-      
+      setWishlistItems((prev) => prev.filter((item) => item.id !== productId));
+
       // Show loading state for this specific item
-      setLoadingItems(prev => new Set([...prev, productId]));
-      
+      setLoadingItems((prev) => new Set([...prev, productId]));
+
       // Make the API call
       await removeFromWishlist(productId);
       
-      // Show success notification
-      showNotification("Item removed from wishlist", "success");
+      // Show success notification with product info
+      showWishlistRemoveNotification(
+        `"${product?.title || 'Item'}" removed from wishlist`,
+        {
+          name: product?.title,
+          artist: product?.artist,
+          image: product?.images?.[0]
+        }
+      );
     } catch (err) {
       console.error("Error removing item from wishlist:", err);
-      
+
       // Revert the optimistic update on error
       try {
         const res = await getWishlist();
@@ -96,15 +115,44 @@ const Wishlist = () => {
             }))
         );
       } catch (fetchErr) {
-        console.error("Error fetching wishlist after failed removal:", fetchErr);
+        console.error(
+          "Error fetching wishlist after failed removal:",
+          fetchErr
+        );
       }
       
-      showNotification("Failed to remove item from wishlist", "error");
+      showError("Failed to remove item from wishlist");
     } finally {
       // Remove loading state
-      setLoadingItems(prev => {
+      setLoadingItems((prev) => {
         const newSet = new Set(prev);
         newSet.delete(productId);
+        return newSet;
+      });
+    }
+  };
+
+  const handleAddToCart = async (product) => {
+    try {
+      setLoadingItems(prev => new Set([...prev, product.id]));
+      await addToCart(product.id);
+      
+      // Show cart notification with product info
+      showCartNotification(
+        `"${product.title}" added to cart`,
+        {
+          name: product.title,
+          artist: product.artist,
+          image: product.images?.[0]
+        }
+      );
+    } catch (error) {
+      console.error("Error adding item to cart:", error);
+      showError("Failed to add item to cart");
+    } finally {
+      setLoadingItems(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(product.id);
         return newSet;
       });
     }
@@ -121,12 +169,50 @@ const Wishlist = () => {
 
   const categories = [
     { id: "all", name: "All Categories", count: wishlistItems.length },
-    { id: "paintings", name: "Paintings", count: wishlistItems.filter(item => item.category === "Paintings").length },
-    { id: "antique-maps", name: "Antique Maps", count: wishlistItems.filter(item => item.category === "Antique Maps").length },
-    { id: "vintage-posters", name: "Vintage Posters", count: wishlistItems.filter(item => item.category === "Vintage Posters").length },
-    { id: "sculptures", name: "Sculptures", count: wishlistItems.filter(item => item.category === "Sculptures").length },
-    { id: "fine-prints", name: "Fine Prints", count: wishlistItems.filter(item => item.category === "Fine Prints").length },
-    { id: "uncategorized", name: "Other", count: wishlistItems.filter(item => !["Paintings", "Antique Maps", "Vintage Posters", "Sculptures", "Fine Prints"].includes(item.category)).length },
+    {
+      id: "paintings",
+      name: "Paintings",
+      count: wishlistItems.filter((item) => item.category === "Paintings")
+        .length,
+    },
+    {
+      id: "antique-maps",
+      name: "Antique Maps",
+      count: wishlistItems.filter((item) => item.category === "Antique Maps")
+        .length,
+    },
+    {
+      id: "vintage-posters",
+      name: "Vintage Posters",
+      count: wishlistItems.filter((item) => item.category === "Vintage Posters")
+        .length,
+    },
+    {
+      id: "sculptures",
+      name: "Sculptures",
+      count: wishlistItems.filter((item) => item.category === "Sculptures")
+        .length,
+    },
+    {
+      id: "fine-prints",
+      name: "Fine Prints",
+      count: wishlistItems.filter((item) => item.category === "Fine Prints")
+        .length,
+    },
+    {
+      id: "uncategorized",
+      name: "Other",
+      count: wishlistItems.filter(
+        (item) =>
+          ![
+            "Paintings",
+            "Antique Maps",
+            "Vintage Posters",
+            "Sculptures",
+            "Fine Prints",
+          ].includes(item.category)
+      ).length,
+    },
   ];
 
   const sortedItems = useMemo(() => {
@@ -180,38 +266,31 @@ const Wishlist = () => {
 
   const addSelectedToCart = useCallback(async () => {
     if (selectedItems.size === 0) return;
-    
+
     try {
       setLoadingItems(new Set(selectedItems));
-      const selectedProducts = wishlistItems.filter(item => selectedItems.has(item.id));
-      
+      const selectedProducts = wishlistItems.filter((item) =>
+        selectedItems.has(item.id)
+      );
+
       for (const item of selectedProducts) {
         await addToCart(item.id);
       }
-      
+
       setSelectedItems(new Set());
-      showNotification("Items added to cart successfully!", "success");
+      showSuccess(`${selectedProducts.length} items added to cart successfully!`);
     } catch (error) {
       console.error("Error adding items to cart:", error);
-      showNotification("Failed to add items to cart", "error");
+      showError("Failed to add items to cart");
     } finally {
       setLoadingItems(new Set());
     }
-  }, [selectedItems, wishlistItems, addToCart]);
+  }, [selectedItems, wishlistItems, addToCart, showSuccess, showError]);
 
-  const showNotification = useCallback((message, type) => {
-    const id = Date.now();
-    const notification = { id, message, type };
-    setNotifications(prev => [...prev, notification]);
-    
-    setTimeout(() => {
-      setNotifications(prev => prev.filter(n => n.id !== id));
-    }, 3000);
-  }, []);
-
-  const shareWishlist = useCallback((platform) => {
-    const url = window.location.href;
-    const text = "Check out my art wishlist";
+  const shareWishlist = useCallback(
+    (platform) => {
+      const url = window.location.href;
+      const text = "Check out my art wishlist";
 
     switch (platform) {
       case "facebook":
@@ -225,10 +304,10 @@ const Wishlist = () => {
         break;
       default:
         navigator.clipboard.writeText(url);
-        showNotification("Link copied to clipboard!", "success");
+        showSuccess("Link copied to clipboard!");
     }
     setShowShareModal(false);
-  }, [showNotification]);
+  }, [showSuccess]);
 
   const getStatusBadgeClass = useCallback((availability) => {
     switch (availability) {
@@ -254,14 +333,14 @@ const Wishlist = () => {
       <div className="relative">
         <img
           src={item.images?.[0]}
-          alt={item.title}
+          alt={item.name}
           className="w-full h-64 object-cover"
         />
 
         <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-all duration-300 flex items-center justify-center opacity-0 group-hover:opacity-100">
           <div className="flex space-x-3">
             <button
-              onClick={() => addToCart(item.id)}
+              onClick={() => handleAddToCart(item)}
               disabled={loadingItems.has(item.id)}
               className="p-3 bg-white/90 backdrop-blur-sm rounded-full hover:bg-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
@@ -274,7 +353,7 @@ const Wishlist = () => {
             <button className="p-3 bg-white/90 backdrop-blur-sm rounded-full hover:bg-white transition-colors">
               <Eye className="w-5 h-5 text-stone-800" />
             </button>
-            <button 
+            <button
               onClick={() => handleRemoveItem(item.id)}
               disabled={loadingItems.has(item.id)}
               className="p-3 bg-white/90 backdrop-blur-sm rounded-full hover:bg-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
@@ -288,10 +367,6 @@ const Wishlist = () => {
           </div>
         </div>
 
-
-
-
-
         {item.originalPrice && (
           <div className="absolute bottom-4 left-4">
             <span className="px-2 py-1 bg-red-600 text-white text-xs font-medium rounded">
@@ -302,24 +377,8 @@ const Wishlist = () => {
       </div>
 
       <div className="p-6">
-        <div className="flex items-center space-x-2 mb-3">
-          <div className="flex items-center space-x-1">
-            {[...Array(5)].map((_, i) => (
-              <Star
-                key={i}
-                className={`w-3 h-3 ${
-                  i < Math.floor(item.rating)
-                    ? "text-amber-400 fill-current"
-                    : "text-stone-300"
-                }`}
-              />
-            ))}
-          </div>
-          <span className="text-sm text-stone-500">({item.reviews})</span>
-        </div>
-
         <h3 className="font-serif text-lg text-stone-800 mb-2 truncate">
-          {item.title}
+          {item.name}
         </h3>
         <p className="text-stone-600 text-sm mb-3">{item.artist}</p>
 
@@ -336,16 +395,9 @@ const Wishlist = () => {
           </div>
         </div>
 
-        <div className="text-xs text-stone-500 mb-4">
-          <p>
-            {item.medium} • {item.dimensions}
-          </p>
-          <p>Added {new Date(item.addedDate).toLocaleDateString()}</p>
-        </div>
-
         <div className="flex space-x-2">
           <button
-            onClick={() => addToCart(item)}
+            onClick={() => handleAddToCart(item)}
             disabled={loadingItems.has(item.id)}
             className="flex-1 px-4 py-2 bg-stone-900 text-white hover:bg-stone-800 transition-colors text-sm rounded disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center space-x-2"
           >
@@ -452,20 +504,6 @@ const Wishlist = () => {
 
   return (
     <main className="min-h-screen bg-stone-50">
-      {/* Notifications */}
-      <div className="fixed top-4 right-4 z-50 space-y-2">
-        {notifications.map((notification) => (
-          <div
-            key={notification.id}
-            className={`px-6 py-3 rounded-lg shadow-lg text-white animate-slide-in ${
-              notification.type === "success" ? "bg-green-500" : "bg-red-500"
-            }`}
-          >
-            {notification.message}
-          </div>
-        ))}
-      </div>
-
       {/* Hero Section */}
       <section className="relative py-24 bg-gradient-to-br from-stone-100 via-amber-50/10 to-stone-200">
         <div className="container mx-auto px-4 max-w-6xl">
@@ -525,7 +563,7 @@ const Wishlist = () => {
                 </button>
                 <button
                   onClick={() => {
-                    selectedItems.forEach(id => handleRemoveItem(id));
+                    selectedItems.forEach((id) => handleRemoveItem(id));
                     setSelectedItems(new Set());
                   }}
                   className="text-sm text-red-600 hover:text-red-700 font-medium"
@@ -631,7 +669,7 @@ const Wishlist = () => {
             </Link>
           </div>
         ) : (
-          <motion.div 
+          <motion.div
             layout
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8"
           >
@@ -763,23 +801,6 @@ const Wishlist = () => {
           </motion.div>
         )}
       </AnimatePresence>
-
-      <style jsx>{`
-        @keyframes slide-in {
-          from {
-            transform: translateX(100%);
-            opacity: 0;
-          }
-          to {
-            transform: translateX(0);
-            opacity: 1;
-          }
-        }
-
-        .animate-slide-in {
-          animation: slide-in 0.3s ease-out;
-        }
-      `}</style>
     </main>
   );
 };
