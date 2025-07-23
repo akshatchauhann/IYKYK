@@ -106,7 +106,7 @@ const ProductDetailPage = () => {
 
   const [cartItems, setCartItems] = useState([]);
 
-  const [buttonState, setButtonState] = useState("add"); // "add" or "added"
+  
 
 
   
@@ -507,8 +507,11 @@ const ProductDetailPage = () => {
                         }}
                         onClick={async () => {
                           try {
-                            await addToCart(product?._id, 1); // ✅ Use product ID
-                            setAddedToCart(true); // ✅ change button
+                            // await addToCart(product?._id, 1); // Use product ID
+
+                            await addToCart(product?._id, quantity); // Use selected quantity
+                            
+                            setAddedToCart(true); // change button
                           } catch (e) {
                             console.error("Add to cart failed:", e);
                           }
