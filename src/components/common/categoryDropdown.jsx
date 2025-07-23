@@ -14,6 +14,10 @@ const CategoryDropdown = ({
   setMobileCategoryDropdownOpen,
   mobileExpandedCategory,
   handleMobileCategoryExpand,
+  selectedFilter,
+  setSelectedFilter,
+  selectedSubcategory,
+  setSelectedSubcategory,
 }) => {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -37,6 +41,22 @@ const CategoryDropdown = ({
 
     fetchCategories();
   }, []);
+
+  const onCategoryClick = (categorySlug) => {
+    setSelectedFilter(categorySlug);
+    setSelectedSubcategory("all");
+    if (handleCategoryClick) {
+      handleCategoryClick(categorySlug);
+    }
+  };
+
+  const onSubcategoryClick = (categorySlug, subcategory) => {
+    setSelectedFilter(categorySlug);
+    setSelectedSubcategory(subcategory);
+    if (handleSubcategoryClick) {
+      handleSubcategoryClick(categorySlug, subcategory);
+    }
+  };
 
   if (mode === "mobile") {
     return (
@@ -83,7 +103,7 @@ const CategoryDropdown = ({
                   <div key={category.slug}>
                     <div className="flex items-center">
                       <button
-                        onClick={() => handleCategoryClick(category.slug)}
+                        onClick={() => onCategoryClick(category.slug)}
                         className="flex-1 text-left text-sm py-3 font-light tracking-[0.1em] text-stone-600 hover:text-amber-700 hover:bg-gradient-to-r hover:from-amber-50/30 hover:to-transparent rounded-xl px-4 transition-all duration-500 ease-out font-sans uppercase"
                       >
                         {category.name}
@@ -144,10 +164,7 @@ const CategoryDropdown = ({
                                   ease: [0.23, 1, 0.32, 1],
                                 }}
                                 onClick={() =>
-                                  handleSubcategoryClick(
-                                    category.slug,
-                                    subcategory
-                                  )
+                                  onSubcategoryClick(category.slug, subcategory)
                                 }
                                 className="block w-full text-left text-xs py-2 px-4 font-light tracking-[0.08em] text-stone-500 hover:text-amber-600 hover:bg-amber-50/20 rounded-lg transition-all duration-400 ease-out font-sans"
                               >
@@ -225,7 +242,7 @@ const CategoryDropdown = ({
                 >
                   <div className="flex items-center">
                     <button
-                      onClick={() => handleCategoryClick(category.slug)}
+                      onClick={() => onCategoryClick(category.slug)}
                       className="group flex-1 text-left px-8 py-3 hover:bg-gradient-to-r hover:from-amber-50/70 hover:to-amber-100/40 transition-all duration-500 ease-out"
                     >
                       <span className="text-sm font-extralight tracking-[0.1em] text-stone-700 group-hover:text-amber-800 transition-all duration-500 font-sans uppercase">

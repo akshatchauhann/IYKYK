@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation, useNavigate } from "react-router-dom";
+
 import {
   Filter,
   Search,
@@ -27,6 +28,7 @@ import { useNotifications } from "../components/common/NotificationContext"; // 
 
 const Shop = () => {
   const [selectedFilter, setSelectedFilter] = useState("all");
+  const [selectedSubcategory, setSelectedSubcategory] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("featured");
   const [showFilters, setShowFilters] = useState(false);
@@ -72,6 +74,7 @@ const Shop = () => {
     { id: "name", name: "Alphabetical" },
   ];
 
+   
   // Initialize favorites from wishlistItems when component mounts or wishlistItems changes
   useEffect(() => {
     if (wishlistItems && Array.isArray(wishlistItems)) {
@@ -146,6 +149,7 @@ const Shop = () => {
   useEffect(() => {
     const urlParams = new URLSearchParams(location.search);
     const categoryParam = urlParams.get("category");
+    const subcategoryParam = urlParams.get("subcategory");
     const searchParam = urlParams.get("search");
     const sortParam = urlParams.get("sort");
 
@@ -158,6 +162,15 @@ const Shop = () => {
       setSelectedFilter("all");
     }
 
+    if (
+      subcategoryParam &&
+      subcategoryParam !== selectedSubcategory
+    ) {
+      setSelectedSubcategory(subcategoryParam);
+    } else if (!subcategoryParam) {
+      setSelectedSubcategory("all");
+    }
+
     if (searchParam) {
       setSearchQuery(decodeURIComponent(searchParam));
     } else {
@@ -168,7 +181,7 @@ const Shop = () => {
       setSortBy(sortParam);
     }
 
-    if (categoryParam && categoryParam !== "all") {
+    if ((categoryParam && categoryParam !== "all") || (subcategoryParam && subcategoryParam !== "all")) {
       setShowFilters(true);
     }
   }, [location.search]);
@@ -176,6 +189,7 @@ const Shop = () => {
   // Update URL when filters change
   const updateURL = (
     newFilter = selectedFilter,
+    newSubcategory = selectedSubcategory,
     newSearch = searchQuery,
     newSort = sortBy
   ) => {
@@ -183,6 +197,10 @@ const Shop = () => {
 
     if (newFilter && newFilter !== "all") {
       params.set("category", newFilter);
+    }
+
+    if (newSubcategory && newSubcategory !== "all") {
+      params.set("subcategory", newSubcategory);
     }
 
     if (newSearch && newSearch.trim()) {
@@ -207,6 +225,12 @@ const Shop = () => {
       selectedFilter === "all" ||
       artwork?.category?.main?.toLowerCase() === selectedFilter.toLowerCase();
 
+    const normalize = (str) => str?.toLowerCase().replace(/\s+/g, "-") || "";
+
+    const matchesSubcategory =
+      selectedSubcategory === "all" ||
+      normalize(artwork?.category?.sub) === normalize(selectedSubcategory);
+
     const matchesSearch =
       !query ||
       (artwork?.name || artwork?.title || "").toLowerCase().includes(query) ||
@@ -219,7 +243,7 @@ const Shop = () => {
         (tag || "").toLowerCase().includes(query)
       );
 
-    return matchesFilter && matchesSearch;
+    return matchesFilter && matchesSubcategory && matchesSearch;
   });
 
   // Sort filtered artworks
@@ -243,7 +267,13 @@ const Shop = () => {
 
   const handleFilterChange = (filterId) => {
     setSelectedFilter(filterId);
-    updateURL(filterId, searchQuery, sortBy);
+    setSelectedSubcategory("all");
+    updateURL(filterId, "all", searchQuery, sortBy);
+  };
+
+  const handleSubcategoryChange = (subcategory) => {
+    setSelectedSubcategory(subcategory);
+    updateURL(selectedFilter, subcategory, searchQuery, sortBy);
   };
 
   const handleSearchChange = (e) => {
@@ -522,6 +552,8 @@ const Shop = () => {
                   <FilterComponent
                     selectedFilter={selectedFilter}
                     onFilterChange={handleFilterChange}
+                    selectedSubcategory={selectedSubcategory}
+                    onSubcategoryChange={handleSubcategoryChange}
                   />
                 </div>
               </motion.div>
