@@ -131,12 +131,30 @@ exports.getMyOrders = async (req, res) => {
   try {
     const orders = await Order.find({ user: req.userId })
       .sort({ createdAt: -1 })
-      .populate("items.product");
-    res.json({ orders });
+      .populate("items.product", "name images price"); // only fetch necessary fields
+
+    const formattedOrders = orders.map((order) => ({
+      _id: order._id,
+      status: order.status,
+      isDelivered: order.isDelivered,
+      paymentStatus: order.paymentStatus,
+      createdAt: order.createdAt,
+      totalAmount: order.totalAmount,
+      items: order.items.map((item) => ({
+        productId: item.product?._id,
+        name: item.product?.name || "Deleted Product",
+        image: item.product?.images?.[0] || "", // handle missing image
+        quantity: item.quantity,
+        price: item.product?.price || 0,
+      })),
+    }));
+
+    res.json({ orders: formattedOrders });
   } catch (err) {
-    res
-      .status(500)
-      .json({ message: "Error fetching orders", error: err.message });
+    res.status(500).json({
+      message: "Error fetching orders",
+      error: err.message,
+    });
   }
 };
 
