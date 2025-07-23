@@ -328,8 +328,8 @@ const AdminDashboard = () => {
     Object.entries(productData).forEach(([key, value]) => {
       if (key !== "images") formData.append(key, value);
     });
-    formData.append("category[main]", mainCategory);
-    formData.append("category[sub]", subCategory);
+    formData.append("category_main", mainCategory);
+    formData.append("category_sub", subCategory);
     productData.images.forEach((file) => formData.append("images", file));
 
     try {
