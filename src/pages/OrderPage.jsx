@@ -92,7 +92,7 @@ const Orders = () => {
       order._id.toLowerCase().includes(searchQuery.toLowerCase()) ||
       order.items?.some(
         (item) =>
-          item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
           item.artist.toLowerCase().includes(searchQuery.toLowerCase())
       );
     return matchesStatus && matchesSearch;
@@ -101,13 +101,13 @@ const Orders = () => {
   const sortedOrders = [...filteredOrders].sort((a, b) => {
     switch (sortBy) {
       case "newest":
-        return new Date(b.date) - new Date(a.date);
+        return new Date(b.createdAt) - new Date(a.createdAt);
       case "oldest":
-        return new Date(a.date) - new Date(b.date);
+        return new Date(a.createdAt) - new Date(b.createdAt);
       case "highest":
-        return b.total - a.total;
+        return b.totalAmount - a.totalAmount;
       case "lowest":
-        return a.total - b.total;
+        return a.totalAmount - b.totalAmount;
       default:
         return 0;
     }
@@ -343,13 +343,15 @@ const Orders = () => {
                           <div className="flex items-center space-x-4 text-sm text-stone-600">
                             <span>
                               Ordered{" "}
-                              {new Date(order.date).toLocaleDateString()}
+                              {new Date(order.createdAt).toLocaleDateString()}
                             </span>
+
                             <span>•</span>
                             <span>
-                              {order.itemCount}{" "}
-                              {order.itemCount === 1 ? "item" : "items"}
+                              {order.items.length}{" "}
+                              {order.items.length === 1 ? "item" : "items"}
                             </span>
+
                             <span>•</span>
                             <span
                               className={`capitalize ${getStatusColor(
@@ -384,8 +386,9 @@ const Orders = () => {
                       <div className="flex items-center space-x-4">
                         <div className="text-right">
                           <p className="text-2xl font-serif text-stone-800">
-                            $${(order.total ?? 0).toLocaleString()}
+                            ₹{(order.totalAmount ?? 0).toLocaleString("en-IN")}
                           </p>
+
                           {order.refundAmount && (
                             <p className="text-sm text-green-600">
                               Refunded ${order.refundAmount.toLocaleString()}
@@ -455,45 +458,58 @@ const Orders = () => {
                               Order Items
                             </h4>
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                              {order.items.map((item) => (
+                              {order.items.map((item, idx) => (
                                 <div
-                                  key={item.id}
-                                  className="bg-white rounded-lg p-4 border border-stone-100"
+                                  key={idx}
+                                  className="flex items-center justify-between border-t pt-3"
                                 >
-                                  <div className="flex items-start space-x-4">
+                                  <div className="flex items-center gap-3">
                                     <img
                                       src={item.image}
-                                      alt={item.title}
-                                      className="w-16 h-16 rounded-lg object-cover"
+                                      alt={item.name}
+                                      className="w-16 h-16 object-cover rounded-md border"
                                     />
-                                    <div className="flex-1 min-w-0">
-                                      <h5 className="font-medium text-stone-800 truncate">
-                                        {item.title}
-                                      </h5>
+                                    <div>
+                                      <h4 className="font-medium text-stone-800">
+                                        {item.name}
+                                      </h4>
                                       <p className="text-sm text-stone-600">
-                                        {item.artist}
+                                        Qty: {item.quantity}
                                       </p>
-                                      <p className="text-sm text-stone-500">
-                                        {item.medium}
+                                      <p className="text-sm text-stone-600">
+                                        ₹{item.price}
                                       </p>
-                                      <div className="flex items-center justify-between mt-2">
-                                        <span className="text-amber-600 font-medium">
-                                          ${item.price.toLocaleString()}
-                                        </span>
-                                        {item.quantity > 1 && (
-                                          <span className="text-sm text-stone-500">
-                                            Qty: {item.quantity}
-                                          </span>
-                                        )}
-                                      </div>
-                                      {order.status === "delivered" &&
-                                        !item.reviewed && (
-                                          <button className="flex items-center space-x-1 mt-2 text-xs text-amber-600 hover:text-amber-700 transition-colors">
-                                            <Star className="w-3 h-3" />
-                                            <span>Write Review</span>
-                                          </button>
-                                        )}
                                     </div>
+                                  </div>
+                                  <div className="text-right text-sm text-stone-700">
+                                    <p>
+                                      Status:{" "}
+                                      <span className="capitalize">
+                                        {order.status}
+                                      </span>
+                                    </p>
+                                    <p>
+                                      Payment:{" "}
+                                      {order.paymentStatus === "paid"
+                                        ? "Paid ✅"
+                                        : order.paymentStatus === "pending"
+                                        ? "Pending ⏳"
+                                        : "Failed ❌"}
+                                    </p>
+                                    <p>
+                                      <p className="text-sm text-stone-600">
+                                        Ordered{" "}
+                                        {order.createdAt
+                                          ? new Date(
+                                              order.createdAt
+                                            ).toLocaleDateString("en-IN", {
+                                              year: "numeric",
+                                              month: "short",
+                                              day: "numeric",
+                                            })
+                                          : "Date not available"}
+                                      </p>
+                                    </p>
                                   </div>
                                 </div>
                               ))}
@@ -652,12 +668,12 @@ const Orders = () => {
                       >
                         <img
                           src={item.image}
-                          alt={item.title}
+                          alt={item.name}
                           className="w-24 h-24 rounded-lg object-cover"
                         />
                         <div className="flex-1">
                           <h4 className="font-serif text-lg text-stone-800 mb-2">
-                            {item.title}
+                            {item.name}
                           </h4>
                           <p className="text-stone-600 mb-1">
                             by {item.artist}
