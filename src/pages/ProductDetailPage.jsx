@@ -106,7 +106,18 @@ const ProductDetailPage = () => {
 
   const [cartItems, setCartItems] = useState([]);
 
+  
+
+
+  
   const [buttonState, setButtonState] = useState("add"); // "add" or "added"
+
+  const handleAddToCart = async () => {
+    setLocalLoading(true);
+    await addToCart(); // existing function
+    // setLocalLoading(false);
+    setButtonState("added");
+  };
 
   useEffect(() => {
     if (initialArtwork) return;
@@ -496,8 +507,11 @@ const ProductDetailPage = () => {
                         }}
                         onClick={async () => {
                           try {
-                            await addToCart(product?._id, 1); // ✅ Use product ID
-                            setAddedToCart(true); // ✅ change button
+                            // await addToCart(product?._id, 1); // Use product ID
+
+                            await addToCart(product?._id, quantity); // Use selected quantity
+                            
+                            setAddedToCart(true); // change button
                           } catch (e) {
                             console.error("Add to cart failed:", e);
                           }

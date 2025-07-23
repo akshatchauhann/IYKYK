@@ -257,26 +257,22 @@ const Wishlist = () => {
       const url = window.location.href;
       const text = "Check out my art wishlist";
 
-      switch (platform) {
-        case "facebook":
-          window.open(`https://facebook.com/sharer/sharer.php?u=${url}`);
-          break;
-        case "twitter":
-          window.open(
-            `https://twitter.com/intent/tweet?text=${text}&url=${url}`
-          );
-          break;
-        case "email":
-          window.location.href = `mailto:?subject=${text}&body=${url}`;
-          break;
-        default:
-          navigator.clipboard.writeText(url);
-          showNotification("Link copied to clipboard!", "success");
-      }
-      setShowShareModal(false);
-    },
-    [showNotification]
-  );
+    switch (platform) {
+      case "facebook":
+        window.open(`https://facebook.com/sharer/sharer.php?u=${url}`);
+        break;
+      case "twitter":
+        window.open(`https://twitter.com/intent/tweet?text=${text}&url=${url}`);
+        break;
+      case "email":
+        window.location.href = `mailto:?subject=${text}&body=${url}`;
+        break;
+      default:
+        navigator.clipboard.writeText(url);
+        showNotification("Link copied to clipboard!", "success");
+    }
+    setShowShareModal(false);
+  });
 
   const getStatusBadgeClass = useCallback((availability) => {
     switch (availability) {
