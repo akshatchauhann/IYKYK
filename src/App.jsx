@@ -29,6 +29,7 @@ import AdminDashboard from "./pages/Admin/AdminDashboard";
 
 // Import the Notification Provider
 import { NotificationProvider } from "./components/common/NotificationContext";
+import { RealTimeDataProvider } from "./context/realTimeDataContext";
 
 // Component to conditionally show floating text
 const ConditionalFloatingText = () => {
@@ -70,14 +71,16 @@ const MainLayout = ({ children }) => (
     position="top-right" 
     maxNotifications={5} // More notifications for user interactions
   >
-    <div className="relative">
-      <CustomCursor />
-      <ScrollToTop />
-      <ConditionalFloatingText />
-      <Navbar />
-      {children}
-      <Footer />
-    </div>
+    <RealTimeDataProvider>
+      <div className="relative">
+        <CustomCursor />
+        <ScrollToTop />
+        <ConditionalFloatingText />
+        <Navbar />
+        {children}
+        <Footer />
+      </div>
+    </RealTimeDataProvider>
   </NotificationProvider>
 );
 

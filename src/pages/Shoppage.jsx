@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation, useNavigate } from "react-router-dom";
+import { useRealTimeData } from "../context/realTimeDataContext"; // adjust path if needed
 
 import {
   Filter,
@@ -41,6 +42,28 @@ const Shop = () => {
   const [artworks, setArtworks] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [fetchError, setFetchError] = useState(null);
+  const { setWishlistCount, wishlistCount } = useRealTimeData();
+
+
+  // Fetch wishlist on mount to initialize favorites
+  useEffect(() => {
+    const fetchWishlist = async () => {
+      try {
+        const wishlist = await wishlistService.getWishlist();
+        if (wishlist && wishlist.items) {
+          const favSet = new Set(
+            wishlist.items
+              .filter(item => item && item.product)
+              .map(item => item.product._id || item.product)
+          );
+          setFavorites(favSet);
+        }
+      } catch (error) {
+        console.error('Failed to fetch wishlist on shop page:', error);
+      }
+    };
+    fetchWishlist();
+  }, []);
 
   // Pagination state
   const [offset, setOffset] = useState(0);

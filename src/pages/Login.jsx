@@ -60,6 +60,11 @@ export default function LoginForm() {
 
       if (!res.ok) throw new Error(data.message || "Login failed");
 
+      // Save token to localStorage for API auth
+      if (data.token) {
+        localStorage.setItem('token', data.token);
+      }
+
       login(data.user); // 👈 Set user in context
       navigate("/"); // ✅ Redirect to homepage/dashboard
     } catch (err) {
