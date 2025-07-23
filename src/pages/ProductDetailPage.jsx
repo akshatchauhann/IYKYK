@@ -1,9 +1,7 @@
 /* eslint-disable no-unused-vars */
 import React, { useState, useEffect, useRef } from "react";
 import { useParams, useLocation, Link } from "react-router-dom";
-
 import { useNavigate } from "react-router-dom";
-
 import {
   Heart,
   ShoppingBag,
@@ -30,6 +28,7 @@ import {
   Download,
 } from "lucide-react";
 import { useCart } from "../components/common/Addtocart"; // ✅ adjust path as needed
+import { useWishlist } from "../components/common/Addtowishlist"; // ✅ adjust path as needed
 import { motion, AnimatePresence } from "framer-motion";
 
 // ✅ Get wishlist from localStorage
@@ -62,7 +61,6 @@ const ProductDetailPage = () => {
   const [selectedImage, setSelectedImage] = useState(0);
   const [showImageModal, setShowImageModal] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
-  const [showSizeGuide, setShowSizeGuide] = useState(false);
   const [relatedProducts, setRelatedProducts] = useState([]);
 
   const [activeTab, setActiveTab] = useState("details");
@@ -84,11 +82,31 @@ const ProductDetailPage = () => {
     getCart,
   } = useCart();
 
+  const { getWishlist, addToWishlist, removeFromWishlist } = useWishlist();
+
+  useEffect(() => {
+    const fetchWishlist = async () => {
+      try {
+        const res = await getWishlist();
+        const productIds = new Set(
+          (res.items || [])
+            .filter((item) => item.product?._id)
+            .map((item) => item.product._id)
+        );
+        setWishlist(productIds);
+      } catch (err) {
+        console.error("Failed to fetch wishlist:", err);
+      }
+    };
+    fetchWishlist();
+  }, []);
+
   const navigate = useNavigate();
   const [addedToCart, setAddedToCart] = useState(false);
 
-
   const [cartItems, setCartItems] = useState([]);
+
+  const [buttonState, setButtonState] = useState("add"); // "add" or "added"
 
 
   
@@ -155,15 +173,25 @@ const ProductDetailPage = () => {
     setZoomPosition({ x, y });
   };
 
-  const toggleFavorite = () => {
-    const updated = new Set(wishlist);
-    if (updated.has(id)) {
-      updated.delete(id);
-    } else {
-      updated.add(id);
+  const toggleFavorite = async () => {
+    try {
+      setLocalLoading(true);
+      if (wishlist.has(id)) {
+        await removeFromWishlist(id);
+        setWishlist((prev) => {
+          const updated = new Set(prev);
+          updated.delete(id);
+          return updated;
+        });
+      } else {
+        await addToWishlist(id);
+        setWishlist((prev) => new Set(prev).add(id));
+      }
+    } catch (err) {
+      console.error("Wishlist toggle failed:", err);
+    } finally {
+      setLocalLoading(false);
     }
-    setWishlist(updated);
-    localStorage.setItem("wishlist", JSON.stringify(Array.from(updated)));
   };
 
   if (isLoading) return <div className="text-center py-20">Loading...</div>;
@@ -177,9 +205,7 @@ const ProductDetailPage = () => {
     const productUrl = `${window.location.origin}/product/${
       product._id || product.id
     }`;
-    const title = encodeURIComponent(
-      product.title || "Check out this artwork!"
-    );
+    const title = encodeURIComponent(product.name || "Check out this artwork!");
     const imageUrl = encodeURIComponent(product.images?.[0] || "");
     const description = encodeURIComponent(
       product.description?.slice(0, 150) || ""
@@ -232,7 +258,7 @@ const ProductDetailPage = () => {
               {product.category?.main}
             </Link>
             <span>/</span>
-            <span className="text-stone-800">{product.title}</span>
+            <span className="text-stone-800">{product.name}</span>
           </nav>
         </div>
       </section>
@@ -258,7 +284,7 @@ const ProductDetailPage = () => {
               >
                 <img
                   src={product.images[selectedImage]}
-                  alt={product.title}
+                  alt={product.name}
                   className={`w-full h-full object-cover transition-transform duration-300 ${
                     isZoomed ? "scale-150" : "scale-100"
                   }`}
@@ -345,7 +371,7 @@ const ProductDetailPage = () => {
                   >
                     <img
                       src={image}
-                      alt={`${product.title} view ${index + 1}`}
+                      alt={`${product.name} view ${index + 1}`}
                       className="w-full h-full object-cover"
                     />
                   </button>
@@ -365,7 +391,7 @@ const ProductDetailPage = () => {
               <div className="flex items-start justify-between mb-4">
                 <div className="flex-1">
                   <h1 className="font-serif text-4xl md:text-5xl font-light mb-4 text-stone-800 leading-tight">
-                    {product.title}
+                    {product.name}
                   </h1>
                   <Link
                     to={`/artists/${product.artist
@@ -460,54 +486,58 @@ const ProductDetailPage = () => {
               {/* Action Buttons */}
               <div className="space-y-4">
                 {/* <button
-                  onClick={addToCart}
+                  onClick={() => addToCart(product._id, quantity)}
                   className="w-full py-4 rounded-lg font-medium transition-all duration-300 flex items-center justify-center space-x-3 bg-amber-600 text-white hover:bg-amber-700"
                 >
                   <ShoppingBag className="w-5 h-5" />
                   <span>{localLoading ? "Adding..." : "Add to Cart"}</span>
                 </button> */}
-
                 <div className="relative w-full h-14">
-                    <AnimatePresence mode="wait">
-                        {!addedToCart ? (
-                          <motion.button
-                              key="add"
-                              initial={{ x: 100, opacity: 0 }}
-                              animate={{ x: 0, opacity: 1 }}
-                              exit={{ x: -100, opacity: 0 }}
-                              transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                              onClick={async () => {
-                               try {
-                                  await addToCart(product?._id, 1); // ✅ Use product ID
-                                  setAddedToCart(true); // ✅ change button
-                                } catch (e) {
-                                    console.error("Add to cart failed:", e);
-                                  }
-                              }}
-                              
-                              className="absolute inset-0 w-full h-full flex items-center justify-center bg-amber-600 text-white rounded-lg space-x-2 hover:bg-amber-700"
-                          >
-                            <ShoppingBag className="w-5 h-5" />
-                            <span>Add to Cart</span>
-                          </motion.button>
-                        ) : (
-                        <motion.button
-                            key="go"  
-                            initial={{ x: 100, opacity: 0 }}
-                            animate={{ x: 0, opacity: 1 }}
-                            exit={{ x: -100, opacity: 0 }}
-                            transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                            onClick={() => navigate("/cart")}
-                            className="absolute inset-0 w-full h-full flex items-center justify-center bg-green-600 text-white rounded-lg space-x-2 hover:bg-green-700"
-                        >
-                          <ShoppingBag className="w-5 h-5" />
-                          <span>Go to Cart</span>
-                        </motion.button>
-                      )}
-                    </AnimatePresence>
+                  <AnimatePresence mode="wait">
+                    {!addedToCart ? (
+                      <motion.button
+                        key="add"
+                        initial={{ x: 100, opacity: 0 }}
+                        animate={{ x: 0, opacity: 1 }}
+                        exit={{ x: -100, opacity: 0 }}
+                        transition={{
+                          type: "spring",
+                          stiffness: 400,
+                          damping: 30,
+                        }}
+                        onClick={async () => {
+                          try {
+                            await addToCart(product?._id, 1); // ✅ Use product ID
+                            setAddedToCart(true); // ✅ change button
+                          } catch (e) {
+                            console.error("Add to cart failed:", e);
+                          }
+                        }}
+                        className="absolute inset-0 w-full h-full flex items-center justify-center bg-amber-600 text-white rounded-lg space-x-2 hover:bg-amber-700"
+                      >
+                        <ShoppingBag className="w-5 h-5" />
+                        <span>Add to Cart</span>
+                      </motion.button>
+                    ) : (
+                      <motion.button
+                        key="go"
+                        initial={{ x: 100, opacity: 0 }}
+                        animate={{ x: 0, opacity: 1 }}
+                        exit={{ x: -100, opacity: 0 }}
+                        transition={{
+                          type: "spring",
+                          stiffness: 400,
+                          damping: 30,
+                        }}
+                        onClick={() => navigate("/cart")}
+                        className="absolute inset-0 w-full h-full flex items-center justify-center bg-green-600 text-white rounded-lg space-x-2 hover:bg-green-700"
+                      >
+                        <ShoppingBag className="w-5 h-5" />
+                        <span>Go to Cart</span>
+                      </motion.button>
+                    )}
+                  </AnimatePresence>
                 </div>
-
-
               </div>
 
               {/* Trust Indicators */}
@@ -795,41 +825,70 @@ const ProductDetailPage = () => {
         </motion.div>
       </div>
 
-      {/* Image Modal - Made responsive */}
+      {/* Image Modal - Just the image with minimal controls */}
       <AnimatePresence>
         {showImageModal && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/90 flex items-center justify-center z-50 p-4"
+            className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4"
             onClick={() => setShowImageModal(false)}
           >
             <motion.div
-              initial={{ scale: 0.8 }}
-              animate={{ scale: 1 }}
-              exit={{ scale: 0.8 }}
-              className="relative max-w-6xl max-h-full w-full"
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.8, opacity: 0 }}
+              className="relative max-w-5xl max-h-[90vh] w-full h-full flex items-center justify-center"
               onClick={(e) => e.stopPropagation()}
             >
-              {/* <img
+              {/* Main Image */}
+              <img
                 src={product.images[selectedImage]}
-                alt={product.title}
-                className="max-w-full max-h-full object-contain w-full"
-              /> */}
-              <div className="flex items-center justify-center w-full h-full">
-                <img
-                  src={product.images[selectedImage]}
-                  alt={product.title}
-                  className="max-w-full max-h-[90vh] object-contain"
-                />
-              </div>
+                alt={product.name}
+                className="max-w-full max-h-full object-contain rounded-lg shadow-2xl"
+              />
+
+              {/* Close Button */}
               <button
                 onClick={() => setShowImageModal(false)}
-                className="absolute top-2 right-2 sm:top-4 sm:right-4 p-2 bg-white/20 backdrop-blur-sm rounded-full text-white hover:bg-white/30 transition-colors"
+                className="absolute top-4 right-4 p-3 bg-black/50 backdrop-blur-md border border-white/20 rounded-full shadow-lg hover:bg-black/70 transition-all duration-300 text-white"
               >
-                <X className="w-5 h-5 sm:w-6 sm:h-6" />
+                <X className="w-6 h-6" />
               </button>
+
+              {/* Navigation arrows for multiple images */}
+              {product.images.length > 1 && (
+                <>
+                  <button
+                    onClick={() =>
+                      setSelectedImage((prev) =>
+                        prev > 0 ? prev - 1 : product.images.length - 1
+                      )
+                    }
+                    className="absolute left-4 top-1/2 transform -translate-y-1/2 p-3 bg-black/50 backdrop-blur-md border border-white/20 rounded-full shadow-lg hover:bg-black/70 transition-all duration-300 text-white"
+                  >
+                    <ChevronLeft className="w-6 h-6" />
+                  </button>
+                  <button
+                    onClick={() =>
+                      setSelectedImage((prev) =>
+                        prev < product.images.length - 1 ? prev + 1 : 0
+                      )
+                    }
+                    className="absolute right-4 top-1/2 transform -translate-y-1/2 p-3 bg-black/50 backdrop-blur-md border border-white/20 rounded-full shadow-lg hover:bg-black/70 transition-all duration-300 text-white"
+                  >
+                    <ChevronRight className="w-6 h-6" />
+                  </button>
+                </>
+              )}
+
+              {/* Image counter */}
+              {product.images.length > 1 && (
+                <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 bg-black/50 backdrop-blur-md border border-white/20 text-white px-4 py-2 rounded-full text-sm">
+                  {selectedImage + 1} / {product.images.length}
+                </div>
+              )}
             </motion.div>
           </motion.div>
         )}

@@ -7,8 +7,6 @@ import {
   Share2,
   Trash2,
   Star,
-  Grid,
-  List,
   Filter,
   ArrowUpDown,
   X,
@@ -27,7 +25,6 @@ const API_BASE_URL = "http://localhost:5005";
 
 const Wishlist = () => {
   const [wishlistItems, setWishlistItems] = useState([]);
-  const [viewMode, setViewMode] = useState("grid");
   const [sortBy, setSortBy] = useState("newest");
   const [filterCategory, setFilterCategory] = useState("all");
   const [showFilters, setShowFilters] = useState(false);
@@ -73,18 +70,46 @@ const Wishlist = () => {
 
   const handleRemoveItem = async (productId) => {
     try {
+      // Optimistically update the UI first
+      setWishlistItems((prev) => prev.filter((item) => item.id !== productId));
+
+      // Show loading state for this specific item
+      setLoadingItems((prev) => new Set([...prev, productId]));
+
+      // Make the API call
       await removeFromWishlist(productId);
-      const res = await getWishlist();
-      setWishlistItems(
-        (res.items || [])
-          .filter((i) => i.product)
-          .map((i) => ({
-            ...i.product,
-            id: i.product._id || i._id,
-          }))
-      );
+
+      // Show success notification
+      showNotification("Item removed from wishlist", "success");
     } catch (err) {
-      console.error("Error updating wishlist:", err);
+      console.error("Error removing item from wishlist:", err);
+
+      // Revert the optimistic update on error
+      try {
+        const res = await getWishlist();
+        setWishlistItems(
+          (res.items || [])
+            .filter((i) => i.product)
+            .map((i) => ({
+              ...i.product,
+              id: i.product._id || i._id,
+            }))
+        );
+      } catch (fetchErr) {
+        console.error(
+          "Error fetching wishlist after failed removal:",
+          fetchErr
+        );
+      }
+
+      showNotification("Failed to remove item from wishlist", "error");
+    } finally {
+      // Remove loading state
+      setLoadingItems((prev) => {
+        const newSet = new Set(prev);
+        newSet.delete(productId);
+        return newSet;
+      });
     }
   };
 
@@ -95,6 +120,54 @@ const Wishlist = () => {
     { id: "price-low", name: "Price: Low to High" },
     { id: "artist", name: "Artist A-Z" },
     { id: "title", name: "Title A-Z" },
+  ];
+
+  const categories = [
+    { id: "all", name: "All Categories", count: wishlistItems.length },
+    {
+      id: "paintings",
+      name: "Paintings",
+      count: wishlistItems.filter((item) => item.category === "Paintings")
+        .length,
+    },
+    {
+      id: "antique-maps",
+      name: "Antique Maps",
+      count: wishlistItems.filter((item) => item.category === "Antique Maps")
+        .length,
+    },
+    {
+      id: "vintage-posters",
+      name: "Vintage Posters",
+      count: wishlistItems.filter((item) => item.category === "Vintage Posters")
+        .length,
+    },
+    {
+      id: "sculptures",
+      name: "Sculptures",
+      count: wishlistItems.filter((item) => item.category === "Sculptures")
+        .length,
+    },
+    {
+      id: "fine-prints",
+      name: "Fine Prints",
+      count: wishlistItems.filter((item) => item.category === "Fine Prints")
+        .length,
+    },
+    {
+      id: "uncategorized",
+      name: "Other",
+      count: wishlistItems.filter(
+        (item) =>
+          ![
+            "Paintings",
+            "Antique Maps",
+            "Vintage Posters",
+            "Sculptures",
+            "Fine Prints",
+          ].includes(item.category)
+      ).length,
+    },
   ];
 
   const sortedItems = useMemo(() => {
@@ -146,9 +219,43 @@ const Wishlist = () => {
     });
   }, []);
 
-  const shareWishlist = useCallback((platform) => {
-    const url = window.location.href;
-    const text = "Check out my art wishlist";
+  const addSelectedToCart = useCallback(async () => {
+    if (selectedItems.size === 0) return;
+
+    try {
+      setLoadingItems(new Set(selectedItems));
+      const selectedProducts = wishlistItems.filter((item) =>
+        selectedItems.has(item.id)
+      );
+
+      for (const item of selectedProducts) {
+        await addToCart(item.id);
+      }
+
+      setSelectedItems(new Set());
+      showNotification("Items added to cart successfully!", "success");
+    } catch (error) {
+      console.error("Error adding items to cart:", error);
+      showNotification("Failed to add items to cart", "error");
+    } finally {
+      setLoadingItems(new Set());
+    }
+  }, [selectedItems, wishlistItems, addToCart]);
+
+  const showNotification = useCallback((message, type) => {
+    const id = Date.now();
+    const notification = { id, message, type };
+    setNotifications((prev) => [...prev, notification]);
+
+    setTimeout(() => {
+      setNotifications((prev) => prev.filter((n) => n.id !== id));
+    }, 3000);
+  }, []);
+
+  const shareWishlist = useCallback(
+    (platform) => {
+      const url = window.location.href;
+      const text = "Check out my art wishlist";
 
     switch (platform) {
       case "facebook":
@@ -180,15 +287,18 @@ const Wishlist = () => {
 
   const GridItem = ({ item, index }) => (
     <motion.div
+      key={item.id}
       initial={{ opacity: 0, y: 30 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6, delay: index * 0.1 }}
+      exit={{ opacity: 0, scale: 0.8, y: -20 }}
+      transition={{ duration: 0.3 }}
+      layout
       className="bg-white border border-stone-200 hover:border-stone-300 transition-all duration-300 group hover:shadow-lg"
     >
       <div className="relative">
         <img
           src={item.images?.[0]}
-          alt={item.title}
+          alt={item.name}
           className="w-full h-64 object-cover"
         />
 
@@ -208,29 +318,18 @@ const Wishlist = () => {
             <button className="p-3 bg-white/90 backdrop-blur-sm rounded-full hover:bg-white transition-colors">
               <Eye className="w-5 h-5 text-stone-800" />
             </button>
-            <button onClick={() => handleRemoveItem(item.id)}>
-              <Heart className="w-5 h-5 text-red-600 fill-current" />
+            <button
+              onClick={() => handleRemoveItem(item.id)}
+              disabled={loadingItems.has(item.id)}
+              className="p-3 bg-white/90 backdrop-blur-sm rounded-full hover:bg-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {loadingItems.has(item.id) ? (
+                <Loader2 className="w-5 h-5 text-stone-800 animate-spin" />
+              ) : (
+                <Heart className="w-5 h-5 text-red-600 fill-current" />
+              )}
             </button>
           </div>
-        </div>
-
-        <div className="absolute top-4 left-4">
-          <input
-            type="checkbox"
-            checked={selectedItems.has(item.id)}
-            onChange={() => toggleSelection(item.id)}
-            className="w-5 h-5 text-stone-800 border-stone-300 focus:ring-stone-800"
-          />
-        </div>
-
-        <div className="absolute top-4 right-4">
-          <span
-            className={`px-2 py-1 text-xs font-medium rounded ${getStatusBadgeClass(
-              item.availability
-            )}`}
-          >
-            {item.availability}
-          </span>
         </div>
 
         {item.originalPrice && (
@@ -243,24 +342,8 @@ const Wishlist = () => {
       </div>
 
       <div className="p-6">
-        <div className="flex items-center space-x-2 mb-3">
-          <div className="flex items-center space-x-1">
-            {[...Array(5)].map((_, i) => (
-              <Star
-                key={i}
-                className={`w-3 h-3 ${
-                  i < Math.floor(item.rating)
-                    ? "text-amber-400 fill-current"
-                    : "text-stone-300"
-                }`}
-              />
-            ))}
-          </div>
-          <span className="text-sm text-stone-500">({item.reviews})</span>
-        </div>
-
         <h3 className="font-serif text-lg text-stone-800 mb-2 truncate">
-          {item.title}
+          {item.name}
         </h3>
         <p className="text-stone-600 text-sm mb-3">{item.artist}</p>
 
@@ -275,13 +358,6 @@ const Wishlist = () => {
               </span>
             )}
           </div>
-        </div>
-
-        <div className="text-xs text-stone-500 mb-4">
-          <p>
-            {item.medium} • {item.dimensions}
-          </p>
-          <p>Added {new Date(item.addedDate).toLocaleDateString()}</p>
         </div>
 
         <div className="flex space-x-2">
@@ -301,128 +377,15 @@ const Wishlist = () => {
           </button>
           <button
             onClick={() => handleRemoveItem(item.id)}
-            className="px-4 py-2 border border-stone-300 text-stone-700 hover:bg-stone-50 transition-colors text-sm rounded"
+            disabled={loadingItems.has(item.id)}
+            className="px-4 py-2 border border-stone-300 text-stone-700 hover:bg-stone-50 transition-colors text-sm rounded disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
           >
-            <Trash2 className="w-4 h-4" />
+            {loadingItems.has(item.id) ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <Trash2 className="w-4 h-4" />
+            )}
           </button>
-        </div>
-      </div>
-    </motion.div>
-  );
-
-  const ListItem = ({ item, index }) => (
-    <motion.div
-      initial={{ opacity: 0, y: 30 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6, delay: index * 0.1 }}
-      className="bg-white border border-stone-200 hover:border-stone-300 transition-all duration-300 group hover:shadow-lg rounded"
-    >
-      <div className="p-6">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center space-y-4 sm:space-y-0 sm:space-x-6">
-          <div className="relative flex-shrink-0 w-full sm:w-48 h-48 bg-stone-100 rounded overflow-hidden">
-            <img
-              src={item.image}
-              alt={item.title}
-              className="w-full h-full object-cover"
-            />
-            <div className="absolute top-4 left-4">
-              <input
-                type="checkbox"
-                checked={selectedItems.has(item.id)}
-                onChange={() => toggleSelection(item.id)}
-                className="w-5 h-5 text-stone-800 border-stone-300 focus:ring-stone-800"
-              />
-            </div>
-          </div>
-
-          <div className="flex-1 w-full">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 space-y-2 sm:space-y-0 sm:space-x-4">
-              <div className="flex-1 min-w-0">
-                <h3 className="font-serif text-xl text-stone-800 truncate">
-                  {item.title}
-                </h3>
-                <p className="text-stone-600">{item.artist}</p>
-                <p className="text-sm text-stone-500">
-                  {item.medium} • {item.dimensions}
-                </p>
-              </div>
-
-              <div className="text-right flex-shrink-0">
-                <div className="text-2xl font-medium text-stone-800 mb-1">
-                  ${item.price.toLocaleString()}
-                </div>
-                {item.originalPrice && (
-                  <div className="text-stone-500 line-through">
-                    ${item.originalPrice.toLocaleString()}
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div className="flex items-center space-x-4 mb-4">
-              <div className="flex items-center space-x-1">
-                {[...Array(5)].map((_, i) => (
-                  <Star
-                    key={i}
-                    className={`w-4 h-4 ${
-                      i < Math.floor(item.rating)
-                        ? "text-amber-400 fill-current"
-                        : "text-stone-300"
-                    }`}
-                  />
-                ))}
-              </div>
-              <span className="text-sm text-stone-500">
-                ({item.reviews} reviews)
-              </span>
-              <span
-                className={`px-2 py-1 text-xs font-medium rounded ${getStatusBadgeClass(
-                  item.availability
-                )}`}
-              >
-                {item.availability}
-              </span>
-            </div>
-
-            <p className="text-stone-600 text-sm mb-4 line-clamp-2">
-              {item.description}
-            </p>
-
-            <div className="flex flex-col sm:flex-row items-center justify-between space-y-2 sm:space-y-0 sm:space-x-3">
-              <div className="text-xs text-stone-500">
-                Added {new Date(item.addedDate).toLocaleDateString()}
-              </div>
-
-              <div className="flex space-x-3 w-full sm:w-auto">
-                <button
-                  onClick={() => addToCart(item.id)}
-                  disabled={loadingItems.has(item.id)}
-                  className="flex-1 sm:flex-none flex items-center justify-center space-x-2 px-4 py-2 bg-stone-900 text-white hover:bg-stone-800 transition-colors text-sm rounded disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {loadingItems.has(item.id) ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Adding...</span>
-                    </>
-                  ) : (
-                    <>
-                      <ShoppingBag className="w-4 h-4" />
-                      <span>Add to Cart</span>
-                    </>
-                  )}
-                </button>
-                <button className="p-2 border border-stone-300 text-stone-700 hover:bg-stone-50 transition-colors rounded flex items-center justify-center">
-                  <Eye className="w-4 h-4" />
-                </button>
-                <button
-                  onClick={() => handleRemoveItem(item.id)}
-                  className="p-2 border border-stone-300 text-red-600 hover:bg-red-50 transition-colors rounded flex items-center justify-center"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
     </motion.div>
@@ -506,15 +469,6 @@ const Wishlist = () => {
 
   return (
     <main className="min-h-screen bg-stone-50">
-      <style jsx>{`
-        .line-clamp-2 {
-          overflow: hidden;
-          display: -webkit-box;
-          -webkit-line-clamp: 2;
-          -webkit-box-orient: vertical;
-        }
-      `}</style>
-
       {/* Notifications */}
       <div className="fixed top-4 right-4 z-50 space-y-2">
         {notifications.map((notification) => (
@@ -587,7 +541,10 @@ const Wishlist = () => {
                   {loadingItems.size > 0 ? "Adding..." : "Add to Cart"}
                 </button>
                 <button
-                  onClick={() => handleRemoveItem(item.id)}
+                  onClick={() => {
+                    selectedItems.forEach((id) => handleRemoveItem(id));
+                    setSelectedItems(new Set());
+                  }}
                   className="text-sm text-red-600 hover:text-red-700 font-medium"
                 >
                   Remove
@@ -602,29 +559,6 @@ const Wishlist = () => {
               <Share2 className="w-4 h-4" />
               <span>Share</span>
             </button>
-
-            <div className="flex items-center border border-stone-300 rounded overflow-hidden">
-              <button
-                onClick={() => setViewMode("grid")}
-                className={`p-2 ${
-                  viewMode === "grid"
-                    ? "bg-stone-800 text-white"
-                    : "text-stone-600 hover:bg-stone-50"
-                } transition-colors`}
-              >
-                <Grid className="w-4 h-4" />
-              </button>
-              <button
-                onClick={() => setViewMode("list")}
-                className={`p-2 ${
-                  viewMode === "list"
-                    ? "bg-stone-800 text-white"
-                    : "text-stone-600 hover:bg-stone-50"
-                } transition-colors`}
-              >
-                <List className="w-4 h-4" />
-              </button>
-            </div>
           </div>
         </motion.div>
 
@@ -691,7 +625,7 @@ const Wishlist = () => {
           </AnimatePresence>
         </motion.div>
 
-        {/* Wishlist Items */}
+        {/* Wishlist Items - Grid View Only */}
         {sortedItems.length === 0 ? (
           <div className="text-center py-24">
             <div className="w-24 h-24 mx-auto mb-8 bg-stone-200 rounded-full flex items-center justify-center">
@@ -714,21 +648,16 @@ const Wishlist = () => {
             </Link>
           </div>
         ) : (
-          <div
-            className={
-              viewMode === "grid"
-                ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8"
-                : "flex flex-col space-y-6"
-            }
+          <motion.div
+            layout
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8"
           >
-            {sortedItems.map((item, index) =>
-              viewMode === "grid" ? (
+            <AnimatePresence mode="popLayout">
+              {sortedItems.map((item, index) => (
                 <GridItem key={item.id} item={item} index={index} />
-              ) : (
-                <ListItem key={item.id} item={item} index={index} />
-              )
-            )}
-          </div>
+              ))}
+            </AnimatePresence>
+          </motion.div>
         )}
 
         {/* Trust Section */}

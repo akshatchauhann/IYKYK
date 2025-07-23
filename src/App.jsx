@@ -18,14 +18,17 @@ import Addresses from "./pages/AddressesPage";
 import Wishlist from "./pages/WishlistPage";
 import Notifications from "./pages/NotificationsPage";
 import Checkout from "./pages/CheckoutPage";
-import PaymentsPage from "./pages/PaymentsPage";
+// import PaymentsPage from "./pages/PaymentsPage";
 import Settings from "./pages/SettingsPage";
-import ReviewPage from "./pages/ReviewPage"
+// import ReviewPage from "./pages/ReviewPage"
 
 // Admin Components
 import AdminSignup from "./pages/Admin/AdminSignup";
 import AdminLogin from "./pages/Admin/AdminLogin";
 import AdminDashboard from "./pages/Admin/AdminDashboard";
+
+// Import the Notification Provider
+import { NotificationProvider } from "./components/common/NotificationContext";
 
 // Component to conditionally show floating text
 const ConditionalFloatingText = () => {
@@ -46,25 +49,36 @@ const ConditionalFloatingText = () => {
 };
 
 // Admin Route Wrapper - only shows content without main navbar/footer
+// Admin routes get their own notification provider for admin-specific notifications
 const AdminLayout = ({ children }) => (
-  <div className="relative">
-    <CustomCursor />
-    <ScrollToTop />
-    
-    {children}
-  </div>
+  <NotificationProvider 
+    position="top-right" 
+    maxNotifications={3} // Fewer notifications for admin interface
+  >
+    <div className="relative">
+      <CustomCursor />
+      <ScrollToTop />
+      {children}
+    </div>
+  </NotificationProvider>
 );
 
 // Main App Layout - shows navbar and footer
+// Main site gets full notification features
 const MainLayout = ({ children }) => (
-  <div className="relative">
-    <CustomCursor />
-    <ScrollToTop />
-    <ConditionalFloatingText />
-    <Navbar />
-    {children}
-    <Footer />
-  </div>
+  <NotificationProvider 
+    position="top-right" 
+    maxNotifications={5} // More notifications for user interactions
+  >
+    <div className="relative">
+      <CustomCursor />
+      <ScrollToTop />
+      <ConditionalFloatingText />
+      <Navbar />
+      {children}
+      <Footer />
+    </div>
+  </NotificationProvider>
 );
 
 const App = () => {
@@ -127,10 +141,7 @@ const App = () => {
               <Route path="/wishlist" element={<Wishlist />} />
               <Route path="/notifications" element={<Notifications />} />
               <Route path="/checkout" element={<Checkout />} />
-              <Route path="/payments" element={<PaymentsPage />} />
               <Route path="/settings" element={<Settings />} />
-              <Route path="/review" element={<ReviewPage />} />
-
 
               {/* Category routes for shop filtering */}
               <Route path="/shop/category/:category" element={<Shop />} />
@@ -154,9 +165,7 @@ const App = () => {
                         </p>
                         <a
                           href="/"
-                          className="inline-block px-8 py-4 bg-stone-800 text-white hover:bg-stone-700 transition-colors rounded-lg"
-                        >
-                          Return Home
+                          className="inline-block px-8 py-4 bg-stone-800 text-white hover:bg-stone-700 transition-colors rounded-lg">
                         </a>
                       </div>
                     </div>

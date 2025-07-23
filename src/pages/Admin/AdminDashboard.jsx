@@ -28,6 +28,14 @@ import {
   X,
 } from "lucide-react";
 
+import ProductForm from "./components/ProductForm";
+import AllProducts from "./components/AllProducts";
+import Orders from "./components/Orders";
+import Notifications from "./components/Notifications";
+import AdminCustomers from "./components/AdminCustomers";
+import AdminAnalytics from "./components/AdminAnalytics";
+import AdminSettings from "./components/AdminSettings";
+
 const BASE_URL = "http://localhost:5005";
 
 // Enhanced TabsList Component with Perfect Responsiveness
@@ -147,6 +155,17 @@ const AdminDashboard = () => {
   const [categories, setCategories] = useState([]);
   const [mainCategory, setMainCategory] = useState("");
   const [subCategory, setSubCategory] = useState("");
+  const [productData, setProductData] = useState({
+    name: "",
+    description: "",
+    price: "",
+    discount: "",
+    artist: "",
+    stock: "",
+    images: [],
+  });
+  const [formMode, setFormMode] = useState("add");
+  const [editingProduct, setEditingProduct] = useState(null);
 
   const [selectedCustomer, setSelectedCustomer] = useState(null);
   const [loadingProfile, setLoadingProfile] = useState(false);
@@ -159,9 +178,21 @@ const AdminDashboard = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [custRes] = await Promise.all([
-          // fetch(`${BASE_URL}/orders`).then((res) => res.json()),
-          // fetch(`${BASE_URL}/notifications`).then((res) => res.json()),
+        const [ordersRes, custRes] = await Promise.all([
+          fetch(`${BASE_URL}/orders/all`, {
+            method: "GET",
+            credentials: "include",
+          })
+            .then((res) => res.json())
+            .then((data) => {
+              console.log("Orders:", data);
+              return data; // ✅ Important: return data here
+            })
+            .catch((err) => {
+              console.error("Error fetching orders:", err);
+              return []; // ✅ Return empty array to avoid undefined
+            }),
+
           fetch(`${BASE_URL}/users/getAll`, {
             method: "GET",
             credentials: "include",
@@ -173,10 +204,8 @@ const AdminDashboard = () => {
             }),
         ]);
 
-        // setOrders(ordersRes);
-        // setNotifications(notifRes);
+        setOrders(ordersRes);
         setCustomers(custRes);
-        // setAnalytics(analyticsRes);
       } catch (err) {
         console.error("Failed to fetch:", err);
         setError("Failed to load dashboard data.");
@@ -256,63 +285,119 @@ const AdminDashboard = () => {
     fetchProducts();
   }, []);
 
+  useEffect(() => {
+    if (activeTab !== "customers") {
+      setSelectedCustomer(null);
+    }
+  }, [activeTab]);
+
   const handleImageChange = (e) => {
     const files = Array.from(e.target.files);
-    const validFiles = files.filter((file) =>
-      ["image/jpeg", "image/jpg", "image/png", "image/webp"].includes(file.type)
-    );
+    setProductData((prev) => ({ ...prev, images: files }));
+    setImageFiles(files);
+    const previews = files.map((file) => URL.createObjectURL(file));
+    setPreviewUrls(previews);
 
-    if (validFiles.length === 0) {
-      alert("Please upload valid image files (JPG, JPEG, PNG, WEBP).");
-      return;
-    }
+    // Revoke previous object URLs to avoid memory leaks
+    return () => {
+      previews.forEach((url) => URL.revokeObjectURL(url));
+    };
+  };
 
-    setImageFiles(validFiles);
-    setPreviewUrls(validFiles.map((file) => URL.createObjectURL(file)));
+  const resetForm = () => {
+    setProductData({
+      name: "",
+      description: "",
+      price: "",
+      discount: "",
+      artist: "",
+      stock: "",
+      images: [],
+    });
+    setMainCategory("");
+    setSubCategory("");
+    setPreviewUrls([]);
+    setEditingProduct(null);
+    setFormMode("add");
   };
 
   const handleAddProduct = async (e) => {
     e.preventDefault();
-    const form = e.target;
-
-    if (!imageFiles || imageFiles.length === 0) {
-      alert("Please upload at least one product image.");
-      return;
-    }
-
     const formData = new FormData();
-    formData.append("name", form.name.value);
-    formData.append("description", form.description.value);
-    formData.append("price", Number(form.price.value));
-    formData.append("discount", Number(form.discount.value));
-    formData.append("artist", form.artist.value);
-    formData.append("category_main", mainCategory);
-    formData.append("category_sub", subCategory);
 
-    formData.append("stock", form.stock.value);
-
-    // ✅ Append multiple images to 'images' field
-    for (const file of imageFiles) {
-      formData.append("images", file); // must match backend multer.array("images")
-    }
+    Object.entries(productData).forEach(([key, value]) => {
+      if (key !== "images") formData.append(key, value);
+    });
+    formData.append("category[main]", mainCategory);
+    formData.append("category[sub]", subCategory);
+    productData.images.forEach((file) => formData.append("images", file));
 
     try {
-      const res = await fetch(`${BASE_URL}/products`, {
+      const res = await fetch("http://localhost:5005/products", {
         method: "POST",
         credentials: "include",
         body: formData,
       });
-
+      const result = await res.json();
       if (!res.ok) throw new Error("Failed to add product");
-
-      const saved = await res.json();
-      setProducts((prev) => [...prev, saved]);
-      form.reset();
-      setImageFiles([]); // ✅ reset image list
-      setPreviewUrls([]);
+      setProducts((prev) => [...prev, result]);
+      resetForm();
     } catch (err) {
-      console.error(err);
-      setError("Could not save product.");
+      console.error("Add product error:", err);
+    }
+  };
+
+  const handleEditClick = (product) => {
+    setFormMode("edit");
+    setEditingProduct(product);
+    setProductData({
+      name: product.name || "",
+      description: product.description || "",
+      price: product.price || "",
+      discount: product.discount || "",
+      artist: product.artist || "",
+      stock: product.stock || "",
+      images: [],
+    });
+    setMainCategory(product.category?.main || "");
+    setSubCategory(product.category?.sub || "");
+    setPreviewUrls([]);
+    setActiveTab("addProduct");
+  };
+
+  const handleUpdateProduct = async (e) => {
+    e.preventDefault();
+    if (!editingProduct) {
+      console.error("No product selected for editing");
+      return;
+    }
+    const formData = new FormData();
+
+    Object.entries(productData).forEach(([key, value]) => {
+      if (key !== "images") formData.append(key, value);
+    });
+    formData.append("category[main]", mainCategory);
+    formData.append("category[sub]", subCategory);
+    productData.images.forEach((file) => formData.append("images", file));
+
+    try {
+      const res = await fetch(
+        `http://localhost:5005/products/${editingProduct._id}`,
+        {
+          method: "PUT",
+          credentials: "include",
+          body: formData,
+        }
+      );
+      const result = await res.json();
+      if (!res.ok) throw new Error("Failed to update product");
+      setProducts((prev) =>
+        prev.map((prod) => (prod._id === editingProduct._id ? result : prod))
+      );
+      resetForm();
+      setFormMode("add");
+    } catch (err) {
+      console.error("Update product error:", err);
     }
   };
 
@@ -353,6 +438,29 @@ const AdminDashboard = () => {
       alert("Failed to load user profile.");
     } finally {
       setLoadingProfile(false);
+    }
+  };
+
+  const deleteProduct = async (id) => {
+    if (!window.confirm("Are you sure you want to delete this product?"))
+      return;
+
+    try {
+      const res = await fetch(`http://localhost:5005/products/${id}`, {
+        method: "DELETE",
+        credentials: "include", // required if using session/cookie auth
+      });
+
+      if (!res.ok) throw new Error("Failed to delete");
+
+      const result = await res.json();
+      alert(result.message); // "Product deleted"
+
+      // Optional: update UI
+      setProducts((prev) => prev.filter((p) => p._id !== id));
+    } catch (err) {
+      console.error("Delete failed:", err);
+      alert("Failed to delete product");
     }
   };
 
@@ -579,1055 +687,72 @@ const AdminDashboard = () => {
 
         {/* Tab Content */}
         {/* Add Product - Enhanced responsive form */}
-        {activeTab === "addProduct" && (
-          <Card>
-            <CardContent>
-              <div className="mb-4 sm:mb-6">
-                <h2 className="text-lg sm:text-xl lg:text-2xl font-light text-stone-800 mb-1 sm:mb-2 tracking-wide">
-                  Add New Artwork
-                </h2>
-                <p className="text-stone-600 text-sm sm:text-base">
-                  Curate masterpieces for your gallery collection
-                </p>
-              </div>
-
-              <form
-                onSubmit={handleAddProduct}
-                className="space-y-4 sm:space-y-6"
-              >
-                {/* Enhanced responsive grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-stone-700">
-                      Product Name
-                    </label>
-                    <Input
-                      name="name"
-                      placeholder="Enter Product Name"
-                      required
-                      className="text-sm sm:text-base"
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-stone-700">
-                      Artist Name
-                    </label>
-                    <Input
-                      name="artist"
-                      placeholder="Enter artist name"
-                      required
-                      className="text-sm sm:text-base"
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-stone-700">
-                      Price (₹)
-                    </label>
-                    <Input
-                      name="price"
-                      placeholder="0.00"
-                      type="number"
-                      step="0.01"
-                      required
-                      className="text-sm sm:text-base"
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-stone-700">
-                      Discount (%)
-                    </label>
-                    <Input
-                      name="discount"
-                      placeholder="0"
-                      type="number"
-                      min="0"
-                      max="100"
-                      className="text-sm sm:text-base"
-                    />
-                  </div>
-                </div>
-
-                {/* Enhanced textarea */}
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-stone-700">
-                    Description
-                  </label>
-                  <textarea
-                    name="description"
-                    placeholder="Describe the artwork, its inspiration, and unique qualities..."
-                    required
-                    rows={3}
-                    className="w-full px-3 sm:px-4 py-2 sm:py-3 rounded-xl border border-stone-300/50 bg-white/80 backdrop-blur-sm text-stone-800 placeholder-stone-500 focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500 transition-all duration-300 ease-out hover:border-amber-400/50 hover:bg-white resize-none text-sm sm:text-base"
-                  />
-                </div>
-
-                {/* Enhanced grid for category and stock */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-                  {/* Main Category */}
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-stone-700">
-                      Main Category <span className="text-red-500">*</span>
-                    </label>
-                    <select
-                      required
-                      className="w-full px-4 py-2 rounded-xl border border-stone-300/50 bg-white/80 backdrop-blur-sm text-stone-800 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500"
-                      value={mainCategory}
-                      onChange={(e) => {
-                        setMainCategory(e.target.value);
-                        setSubCategory("");
-                      }}
-                    >
-                      <option value="">Select Main Category</option>
-                      <option value="Artwork">Artwork</option>
-                      <option value="Poster">Poster</option>
-                      <option value="Map">Map</option>
-                      <option value="Documents">Documents</option>
-                    </select>
-                  </div>
-
-                  {/* Subcategory */}
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-stone-700">
-                      Subcategory <span className="text-red-500">*</span>
-                    </label>
-                    <select
-                      name="category"
-                      required
-                      disabled={!mainCategory}
-                      className="w-full px-4 py-2 rounded-xl border border-stone-300/50 bg-white/80 backdrop-blur-sm text-stone-800 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500 disabled:opacity-50"
-                      value={subCategory}
-                      onChange={(e) => setSubCategory(e.target.value)}
-                    >
-                      <option value="">Select Subcategory</option>
-                      {mainCategory === "Artwork" && (
-                        <>
-                          <option value="Indian Modern">Indian Modern</option>
-                          <option value="Indian Contemporary">
-                            Indian Contemporary
-                          </option>
-                          <option value="Foreign Modern">Foreign Modern</option>
-                          <option value="Foreign Contemporary">
-                            Foreign Contemporary
-                          </option>
-                          <option value="Hindu">Hindu</option>
-                          <option value="Mughal">Mughal</option>
-                        </>
-                      )}
-                      {mainCategory === "Poster" && (
-                        <>
-                          <option value="Indian Advertising">
-                            Indian Advertising
-                          </option>
-                          <option value="Foreign Advertising">
-                            Foreign Advertising
-                          </option>
-                          <option value="Indian Movies & Television Shows">
-                            Indian Movies & Television Shows
-                          </option>
-                          <option value="Foreign Movies & Television Shows">
-                            Foreign Movies & Television Shows
-                          </option>
-                          <option value="Indian Historical">
-                            Indian Historical
-                          </option>
-                          <option value="Foreign Historical">
-                            Foreign Historical
-                          </option>
-                          <option value="Cartoon Characters">
-                            Cartoon Characters
-                          </option>
-                        </>
-                      )}
-                      {mainCategory === "Map" && (
-                        <>
-                          <option value="Indian Antiquarian">
-                            Indian Antiquarian
-                          </option>
-                          <option value="Foreign Antiquarian">
-                            Foreign Antiquarian
-                          </option>
-                        </>
-                      )}
-                      {mainCategory === "Documents" && (
-                        <>
-                          <option value="Historical">Historical</option>
-                          <option value="Science and Mathematics">
-                            Science and Mathematics
-                          </option>
-                          <option value="Notable Personalities">
-                            Notable Personalities
-                          </option>
-                        </>
-                      )}
-                    </select>
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-stone-700">
-                    Stock Count <span className="text-red-500">*</span>
-                  </label>
-                  <Input
-                    name="stock"
-                    placeholder="e.g., 5"
-                    required
-                    type="number"
-                    min="1"
-                    className="text-sm sm:text-base"
-                  />
-                </div>
-
-                {/* Enhanced responsive image upload */}
-                <div className="space-y-3 sm:space-y-4">
-                  <label className="text-sm font-medium text-stone-700">
-                    Artwork Images
-                  </label>
-                  <div className="border-2 border-dashed border-stone-300 rounded-xl p-4 sm:p-6 lg:p-8 text-center hover:border-amber-500 transition-colors duration-300">
-                    <input
-                      type="file"
-                      accept=".jpg,.jpeg,.png,.webp"
-                      ref={fileInputRef}
-                      onChange={handleImageChange}
-                      className="hidden"
-                      multiple
-                    />
-
-                    {imageFiles.length > 0 ? (
-                      <div className="space-y-3 sm:space-y-4">
-                        <div className="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2 sm:gap-3 justify-items-center">
-                          {previewUrls.map((url, idx) => (
-                            <img
-                              key={idx}
-                              src={url}
-                              alt={`Preview ${idx}`}
-                              className="w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24 object-cover rounded-lg shadow"
-                            />
-                          ))}
-                        </div>
-                        <Button
-                          type="button"
-                          onClick={() => fileInputRef.current.click()}
-                          className="bg-stone-600 hover:bg-stone-700 text-white text-sm sm:text-base px-4 sm:px-6"
-                        >
-                          Change Images
-                        </Button>
-                      </div>
-                    ) : (
-                      <div className="space-y-3 sm:space-y-4">
-                        <div className="bg-stone-100 rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mx-auto">
-                          <Upload className="w-6 h-6 sm:w-8 sm:h-8 text-stone-500" />
-                        </div>
-                        <div>
-                          <p className="text-stone-700 font-medium mb-1 text-sm sm:text-base">
-                            Upload artwork images
-                          </p>
-                          <p className="text-stone-500 text-xs sm:text-sm">
-                            JPG, JPEG, PNG, or WEBP up to 10MB each
-                          </p>
-                        </div>
-                        <Button
-                          type="button"
-                          onClick={() => fileInputRef.current.click()}
-                          className="bg-stone-600 hover:bg-stone-700 text-white text-sm sm:text-base px-4 sm:px-6"
-                        >
-                          Choose Files
-                        </Button>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                <div className="pt-2 sm:pt-4 flex justify-center">
-                  <Button
-                    type="submit"
-                    className="w-full sm:w-auto px-6 sm:px-8 py-2 sm:py-3 text-sm sm:text-base flex justify-center"
-                  >
-                    Add Product
-                  </Button>
-                </div>
-              </form>
-            </CardContent>
-          </Card>
+        {(activeTab === "addProduct" || activeTab === "editProduct") && (
+          <ProductForm
+            productData={productData}
+            setProductData={setProductData}
+            mainCategory={mainCategory}
+            setMainCategory={setMainCategory}
+            subCategory={subCategory}
+            setSubCategory={setSubCategory}
+            previewUrls={previewUrls}
+            setPreviewUrls={setPreviewUrls}
+            imageFiles={imageFiles}
+            setImageFiles={setImageFiles}
+            formMode={formMode}
+            handleAddProduct={handleAddProduct}
+            handleUpdateProduct={handleUpdateProduct}
+            handleImageChange={handleImageChange}
+            fileInputRef={fileInputRef}
+          />
         )}
 
         {/* All Products */}
         {activeTab === "allProducts" && (
-          <Card>
-            <CardContent>
-              <div className="mb-4 sm:mb-6">
-                <h2 className="text-lg sm:text-xl lg:text-2xl font-light text-stone-800 mb-1 sm:mb-2 tracking-wide">
-                  All Products
-                </h2>
-                <p className="text-stone-600 text-sm sm:text-base">
-                  Manage your complete artwork collection
-                </p>
-              </div>
-
-              {/* Category Filter */}
-              <div className="mb-6">
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    onClick={() => setSelectedCategory("all")}
-                    className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-                      selectedCategory === "all"
-                        ? "bg-amber-500 text-white"
-                        : "bg-stone-100 text-stone-700 hover:bg-stone-200"
-                    }`}
-                  >
-                    All Categories
-                  </button>
-                  {categories.map((category) => (
-                    <button
-                      key={category}
-                      onClick={() => setSelectedCategory(category)}
-                      className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-                        selectedCategory === category
-                          ? "bg-amber-500 text-white"
-                          : "bg-stone-100 text-stone-700 hover:bg-stone-200"
-                      }`}
-                    >
-                      {category}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Products Grid */}
-              {products.length ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-                  {products
-                    .filter(
-                      (product) =>
-                        selectedCategory === "all" ||
-                        product.category.main === selectedCategory
-                    )
-                    .map((product) => (
-                      <div
-                        key={product._id}
-                        className="bg-white rounded-xl border border-stone-200 overflow-hidden hover:shadow-lg transition-shadow duration-300"
-                      >
-                        {/* Product Image */}
-                        <div className="h-[250px] w-full bg-stone-100 relative">
-                          {product.images && product.images.length > 0 ? (
-                            <img
-                              src={product.images[0]}
-                              alt={product.name}
-                              className="w-full h-full object-cover"
-                            />
-                          ) : (
-                            <div className="w-full h-full flex items-center justify-center">
-                              <ImageIcon className="w-12 h-12 text-stone-400" />
-                            </div>
-                          )}
-                          <div className="absolute top-2 right-2 bg-amber-500 text-white px-2 py-1 rounded-md text-xs font-medium">
-                            {product.category.main}
-                          </div>
-                        </div>
-
-                        {/* Product Details */}
-                        <div className="p-4">
-                          <h3 className="font-semibold text-stone-800 text-lg mb-1 truncate">
-                            {product.name}
-                          </h3>
-                          <p className="text-stone-600 text-sm mb-2">
-                            by {product.artist}
-                          </p>
-                          <p className="text-stone-700 text-sm mb-3 line-clamp-2">
-                            {product.description}
-                          </p>
-
-                          <div className="flex items-center justify-between mb-3">
-                            <div className="flex items-center space-x-2">
-                              <span className="text-lg font-bold text-stone-800">
-                                ₹{product.price}
-                              </span>
-                              {product.discount > 0 && (
-                                <span className="text-sm text-green-600 font-medium">
-                                  {product.discount}% off
-                                </span>
-                              )}
-                            </div>
-                            <span className="text-sm text-stone-600">
-                              Stock: {product.stock}
-                            </span>
-                          </div>
-
-                          {/* Action Buttons */}
-                          <div className="flex space-x-2">
-                            <Button className="flex-1 bg-blue-600 hover:bg-blue-700 text-white text-sm py-2">
-                              <Edit className="w-3 h-3 mr-1" />
-                              Edit
-                            </Button>
-                            <Button className="flex-1 bg-red-600 hover:bg-red-700 text-white text-sm py-2">
-                              <Trash2 className="w-3 h-3 mr-1" />
-                              Delete
-                            </Button>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                </div>
-              ) : (
-                <div className="text-center py-8 sm:py-12">
-                  <div className="bg-stone-100 rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mx-auto mb-3 sm:mb-4">
-                    <Package className="w-6 h-6 sm:w-8 sm:h-8 text-stone-400" />
-                  </div>
-                  <p className="text-stone-600 text-sm sm:text-base">
-                    No products found
-                  </p>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+          <AllProducts
+            products={products}
+            categories={categories}
+            selectedCategory={selectedCategory}
+            setSelectedCategory={setSelectedCategory}
+            handleEditClick={handleEditClick}
+            deleteProduct={deleteProduct}
+          />
         )}
 
         {/* Orders - Enhanced responsive design */}
         {activeTab === "orders" && (
-          <Card>
-            <CardContent>
-              <div className="mb-4 sm:mb-6">
-                <h2 className="text-lg sm:text-xl lg:text-2xl font-light text-stone-800 mb-1 sm:mb-2 tracking-wide">
-                  Active Orders
-                </h2>
-                <p className="text-stone-600 text-sm sm:text-base">
-                  Manage customer orders and fulfillment
-                </p>
-              </div>
-
-              {orders.length ? (
-                <div className="space-y-3 sm:space-y-4">
-                  {orders.map((order) => (
-                    <div
-                      key={order._id || order.email}
-                      className="bg-gradient-to-r from-white to-blue-50/10 rounded-xl p-3 sm:p-4 lg:p-6 border border-blue-200/50 hover:shadow-md transition-all duration-300"
-                    >
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between space-y-3 sm:space-y-0">
-                        <div className="flex items-center space-x-3 sm:space-x-4 min-w-0 flex-1">
-                          <div className="bg-blue-100 rounded-full w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 flex items-center justify-center flex-shrink-0">
-                            <Users className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-blue-600" />
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <h3 className="font-semibold text-stone-800 text-sm sm:text-base truncate">
-                              {order.name}
-                            </h3>
-                            <p className="text-stone-600 text-xs sm:text-sm truncate">
-                              {order.email}
-                            </p>
-                          </div>
-                        </div>
-                        <Button
-                          onClick={() => fetchCustomerProfile(order._id)}
-                          className="bg-blue-600 hover:bg-blue-700 text-white px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm flex-shrink-0 w-full sm:w-auto"
-                          disabled={loadingProfile}
-                        >
-                          {loadingProfile ? "Loading..." : "View Profile"}
-                        </Button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="text-center py-8 sm:py-12">
-                  <div className="bg-stone-100 rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mx-auto mb-3 sm:mb-4">
-                    <ClipboardList className="w-6 h-6 sm:w-8 sm:h-8 text-stone-400" />
-                  </div>
-                  <p className="text-stone-600 text-sm sm:text-base">
-                    No orders found yet
-                  </p>
-                </div>
-              )}
-
-              {/* Enhanced responsive customer profile modal */}
-              {selectedCustomer && (
-                <div className="mt-4 sm:mt-6 p-3 sm:p-4 lg:p-6 bg-white rounded-xl shadow-lg border border-stone-200">
-                  <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 space-y-2 sm:space-y-0">
-                    <h3 className="text-lg sm:text-xl font-semibold text-stone-800">
-                      Customer Profile
-                    </h3>
-                    <Button
-                      onClick={() => setSelectedCustomer(null)}
-                      className="bg-stone-200 hover:bg-stone-300 text-stone-700 px-3 py-1.5 text-sm w-full sm:w-auto"
-                    >
-                      Close
-                    </Button>
-                  </div>
-
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-                    {/* User Details */}
-                    <div className="space-y-3">
-                      <h4 className="font-semibold text-stone-800 text-sm sm:text-base mb-3">
-                        Personal Information
-                      </h4>
-                      <div className="space-y-2 text-sm sm:text-base">
-                        <p className="flex flex-col xs:flex-row xs:justify-between">
-                          <strong className="text-stone-700">Name:</strong>
-                          <span className="text-stone-600">
-                            {selectedCustomer.user.name}
-                          </span>
-                        </p>
-                        <p className="flex flex-col xs:flex-row xs:justify-between">
-                          <strong className="text-stone-700">Email:</strong>
-                          <span className="text-stone-600 break-all">
-                            {selectedCustomer.user.email}
-                          </span>
-                        </p>
-                        <p className="flex flex-col xs:flex-row xs:justify-between">
-                          <strong className="text-stone-700">Phone:</strong>
-                          <span className="text-stone-600">
-                            {selectedCustomer.user.phone}
-                          </span>
-                        </p>
-                        <p className="flex flex-col xs:flex-row xs:justify-between">
-                          <strong className="text-stone-700">
-                            Registered:
-                          </strong>
-                          <span className="text-stone-600 text-xs sm:text-sm">
-                            {new Date(
-                              selectedCustomer.user.createdAt
-                            ).toLocaleDateString()}
-                          </span>
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Addresses */}
-                    <div className="space-y-3">
-                      <h4 className="font-semibold text-stone-800 text-sm sm:text-base mb-3">
-                        Addresses
-                      </h4>
-                      {selectedCustomer.addresses.length ? (
-                        <div className="space-y-3">
-                          {selectedCustomer.addresses.map((addr) => (
-                            <div
-                              key={addr._id}
-                              className="bg-stone-50 rounded-lg p-3 border border-stone-200"
-                            >
-                              <p className="text-xs sm:text-sm text-stone-700 leading-relaxed">
-                                {addr.street}, {addr.city}, {addr.state} -{" "}
-                                {addr.pincode}
-                              </p>
-                              <p className="text-xs text-stone-500 mt-1">
-                                Phone: {addr.phone}
-                              </p>
-                            </div>
-                          ))}
-                        </div>
-                      ) : (
-                        <p className="text-sm text-stone-500 italic">
-                          No addresses found.
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Orders Section */}
-                  <div className="mt-4 sm:mt-6 pt-4 border-t border-stone-200">
-                    <h4 className="font-semibold text-stone-800 text-sm sm:text-base mb-3">
-                      Order History
-                    </h4>
-                    {selectedCustomer.orders.length ? (
-                      <div className="space-y-3">
-                        {selectedCustomer.orders.map((order) => (
-                          <div
-                            key={order.id}
-                            className="bg-stone-50 rounded-lg p-3 sm:p-4 border border-stone-200"
-                          >
-                            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start space-y-1 sm:space-y-0">
-                              <div className="flex-1">
-                                <p className="font-medium text-stone-800 text-sm sm:text-base">
-                                  Order #{order.id}
-                                </p>
-                                <p className="text-xs sm:text-sm text-stone-600">
-                                  Amount: ₹{order.total} • Status:{" "}
-                                  {order.status} • Payment:{" "}
-                                  {order.paymentStatus}
-                                </p>
-                              </div>
-                              <span className="text-xs text-stone-500 sm:ml-4 flex-shrink-0">
-                                {new Date(order.createdAt).toLocaleDateString()}
-                              </span>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
-                      <p className="text-sm text-stone-500 italic">
-                        No orders found.
-                      </p>
-                    )}
-                  </div>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+          <Orders
+            orders={orders}
+            fetchCustomerProfile={fetchCustomerProfile}
+            loadingProfile={loadingProfile}
+            selectedCustomer={selectedCustomer}
+            setSelectedCustomer={setSelectedCustomer}
+          />
         )}
 
         {/* Notifications */}
         {activeTab === "notifications" && (
-          <Card>
-            <CardContent>
-              <div className="mb-4 sm:mb-6">
-                <h2 className="text-lg sm:text-xl lg:text-2xl font-light text-stone-800 mb-1 sm:mb-2 tracking-wide">
-                  Notifications
-                </h2>
-                <p className="text-stone-600 text-sm sm:text-base">
-                  Stay updated with gallery activities and alerts
-                </p>
-              </div>
-
-              {notifications.length ? (
-                <div className="space-y-3 sm:space-y-4">
-                  {notifications.map((notif) => (
-                    <div
-                      key={notif.id}
-                      className="flex items-start space-x-3 sm:space-x-4"
-                    >
-                      <div className="bg-amber-100 rounded-full p-1.5 sm:p-2 flex-shrink-0">
-                        <Bell className="w-4 h-4 sm:w-5 sm:h-5 text-amber-600" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <h3 className="font-semibold text-stone-800 text-sm sm:text-base">
-                          {notif.type === "order" &&
-                            `New Order #${notif.orderId}`}
-                          {notif.type === "user" &&
-                            `New User: ${notif.userName ?? "N/A"}`}
-                          {notif.type === "stock" &&
-                            `Low Stock: ${notif.productName || "N/A"}`}
-                          {notif.type === "payment" &&
-                            `Payment Completed for Order #${notif.orderId}`}
-                          {!["order", "user", "stock", "payment"].includes(
-                            notif.type
-                          ) && "Notification"}
-                        </h3>
-
-                        {notif.type === "order" && (
-                          <>
-                            <p className="text-stone-600 mt-1 text-xs sm:text-sm truncate">
-                              Customer: {notif.user}
-                            </p>
-                            <p className="text-stone-600 text-xs sm:text-sm truncate">
-                              Delivery Address: {notif.address}
-                            </p>
-                          </>
-                        )}
-
-                        {notif.type === "user" && (
-                          <p className="text-stone-600 mt-1 text-xs sm:text-sm truncate">
-                            Email: {notif.userEmail}
-                          </p>
-                        )}
-
-                        {notif.type === "stock" && (
-                          <p className="text-stone-600 mt-1 text-xs sm:text-sm truncate">
-                            Stock Left: {notif.stock ?? "N/A"}
-                          </p>
-                        )}
-
-                        {notif.type === "payment" && (
-                          <p className="text-stone-600 mt-1 text-xs sm:text-sm truncate">
-                            Amount: ₹{notif.amount}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="text-center py-8 sm:py-12">
-                  <div className="bg-stone-100 rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mx-auto mb-3 sm:mb-4">
-                    <Bell className="w-6 h-6 sm:w-8 sm:h-8 text-stone-400" />
-                  </div>
-                  <p className="text-stone-600 text-sm sm:text-base">
-                    No new notifications
-                  </p>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+          <Notifications notifications={notifications} />
         )}
 
         {/* Customers */}
         {activeTab === "customers" && (
-          <Card>
-            <CardContent>
-              <div className="mb-4 sm:mb-6">
-                <h2 className="text-lg sm:text-xl lg:text-2xl font-light text-stone-800 mb-1 sm:mb-2 tracking-wide">
-                  Gallery Customers
-                </h2>
-                <p className="text-stone-600 text-sm sm:text-base">
-                  Manage your art enthusiast community
-                </p>
-              </div>
-
-              {customers.length ? (
-                <div className="space-y-3 sm:space-y-4">
-                  {customers.map((cust) => (
-                    <div key={cust._id || cust.email}>
-                      {/* Customer Card */}
-                      <div className="bg-gradient-to-r from-white to-blue-50/10 rounded-xl p-3 sm:p-4 lg:p-6 border border-blue-200/50 hover:shadow-md transition-all duration-300">
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between space-y-3 sm:space-y-0">
-                          <div className="flex items-center space-x-3 sm:space-x-4 min-w-0 flex-1">
-                            <div className="bg-blue-100 rounded-full w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 flex items-center justify-center flex-shrink-0">
-                              <Users className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-blue-600" />
-                            </div>
-                            <div className="min-w-0 flex-1">
-                              <h3 className="font-semibold text-stone-800 text-sm sm:text-base truncate">
-                                {cust.name}
-                              </h3>
-                              <p className="text-stone-600 text-xs sm:text-sm truncate">
-                                {cust.email}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="flex space-x-2">
-                            <Button
-                              onClick={() => fetchCustomerProfile(cust._id)}
-                              className="bg-blue-600 hover:bg-blue-700 text-white px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm flex-shrink-0 w-full sm:w-auto"
-                              disabled={loadingProfile}
-                            >
-                              {loadingProfile &&
-                              selectedCustomer?.user?.email === cust.email
-                                ? "Loading..."
-                                : "View Profile"}
-                            </Button>
-                            {/* Close button - only show if this customer's profile is selected */}
-                            {selectedCustomer &&
-                              (selectedCustomer.user._id === cust._id ||
-                                selectedCustomer.user.email === cust.email) && (
-                                <Button
-                                  onClick={() => setSelectedCustomer(null)}
-                                  className="bg-stone-200 hover:bg-stone-300 text-stone-700 px-3 py-1.5 text-xs sm:text-sm w-full sm:w-auto"
-                                >
-                                  Close
-                                </Button>
-                              )}
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Customer Profile Panel - Show only for the selected customer */}
-                      {selectedCustomer &&
-                        (selectedCustomer.user._id === cust._id ||
-                          selectedCustomer.user.email === cust.email) && (
-                          <div className="mt-4 p-3 sm:p-4 lg:p-6 bg-white rounded-xl shadow-lg border border-stone-200">
-                            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 space-y-2 sm:space-y-0">
-                              <h3 className="text-lg sm:text-xl font-semibold text-stone-800">
-                                Customer Profile
-                              </h3>
-                            </div>
-
-                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-                              {/* User Details */}
-                              <div className="space-y-3">
-                                <h4 className="font-semibold text-stone-800 text-sm sm:text-base mb-3">
-                                  Personal Information
-                                </h4>
-                                <div className="space-y-2 text-sm sm:text-base">
-                                  <p className="flex flex-col xs:flex-row xs:justify-between">
-                                    <strong className="text-stone-700">
-                                      Name:
-                                    </strong>
-                                    <span className="text-stone-600">
-                                      {selectedCustomer.user.name}
-                                    </span>
-                                  </p>
-                                  <p className="flex flex-col xs:flex-row xs:justify-between">
-                                    <strong className="text-stone-700">
-                                      Email:
-                                    </strong>
-                                    <span className="text-stone-600 break-all">
-                                      {selectedCustomer.user.email}
-                                    </span>
-                                  </p>
-                                  <p className="flex flex-col xs:flex-row xs:justify-between">
-                                    <strong className="text-stone-700">
-                                      Phone:
-                                    </strong>
-                                    <span className="text-stone-600">
-                                      {selectedCustomer.user.phone}
-                                    </span>
-                                  </p>
-                                  <p className="flex flex-col xs:flex-row xs:justify-between">
-                                    <strong className="text-stone-700">
-                                      Registered:
-                                    </strong>
-                                    <span className="text-stone-600 text-xs sm:text-sm">
-                                      {new Date(
-                                        selectedCustomer.user.createdAt
-                                      ).toLocaleDateString()}
-                                    </span>
-                                  </p>
-                                </div>
-                              </div>
-
-                              {/* Addresses */}
-                              <div className="space-y-3">
-                                <h4 className="font-semibold text-stone-800 text-sm sm:text-base mb-3">
-                                  Addresses
-                                </h4>
-                                {selectedCustomer.addresses.length ? (
-                                  <div className="space-y-3">
-                                    {selectedCustomer.addresses.map((addr) => (
-                                      <div
-                                        key={addr._id}
-                                        className="bg-stone-50 rounded-lg p-3 border border-stone-200"
-                                      >
-                                        <p className="text-xs sm:text-sm text-stone-700 leading-relaxed">
-                                          {addr.street}, {addr.city},{" "}
-                                          {addr.state} - {addr.pincode}
-                                        </p>
-                                        <p className="text-xs text-stone-500 mt-1">
-                                          Phone: {addr.phone}
-                                        </p>
-                                      </div>
-                                    ))}
-                                  </div>
-                                ) : (
-                                  <p className="text-sm text-stone-500 italic">
-                                    No addresses found.
-                                  </p>
-                                )}
-                              </div>
-                            </div>
-
-                            {/* Orders Section */}
-                            <div className="mt-4 sm:mt-6 pt-4 border-t border-stone-200">
-                              <h4 className="font-semibold text-stone-800 text-sm sm:text-base mb-3">
-                                Order History
-                              </h4>
-                              {selectedCustomer.orders.length ? (
-                                <div className="space-y-3">
-                                  {selectedCustomer.orders.map((order) => (
-                                    <div
-                                      key={order.id}
-                                      className="bg-stone-50 rounded-lg p-3 sm:p-4 border border-stone-200"
-                                    >
-                                      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start space-y-1 sm:space-y-0">
-                                        <div className="flex-1">
-                                          <p className="font-medium text-stone-800 text-sm sm:text-base">
-                                            Order #{order.id}
-                                          </p>
-                                          <p className="text-xs sm:text-sm text-stone-600">
-                                            Amount: ₹{order.total} • Status:{" "}
-                                            {order.status} • Payment:{" "}
-                                            {order.paymentStatus}
-                                          </p>
-                                        </div>
-                                        <span className="text-xs text-stone-500 sm:ml-4 flex-shrink-0">
-                                          {new Date(
-                                            order.createdAt
-                                          ).toLocaleDateString()}
-                                        </span>
-                                      </div>
-                                    </div>
-                                  ))}
-                                </div>
-                              ) : (
-                                <p className="text-sm text-stone-500 italic">
-                                  No orders found.
-                                </p>
-                              )}
-                            </div>
-                          </div>
-                        )}
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="text-center py-8 sm:py-12">
-                  <div className="bg-stone-100 rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mx-auto mb-3 sm:mb-4">
-                    <Users className="w-6 h-6 sm:w-8 sm:h-8 text-stone-400" />
-                  </div>
-                  <p className="text-stone-600 text-sm sm:text-base">
-                    No customers registered yet
-                  </p>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+          <AdminCustomers
+            customers={customers}
+            fetchCustomerProfile={fetchCustomerProfile}
+            loadingProfile={loadingProfile}
+            selectedCustomer={selectedCustomer}
+            setSelectedCustomer={setSelectedCustomer}
+          />
         )}
 
-        {/* Analytics - Enhanced responsive design */}
+        {/* Analytics */}
         {activeTab === "analytics" && (
-          <Card>
-            <CardContent>
-              <div className="mb-4 sm:mb-6">
-                <h2 className="text-lg sm:text-xl lg:text-2xl font-light text-stone-800 mb-1 sm:mb-2 tracking-wide">
-                  Gallery Analytics
-                </h2>
-                <p className="text-stone-600 text-sm sm:text-base">
-                  Insights into your art business performance
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-                <div className="bg-gradient-to-br from-emerald-50 to-white rounded-xl p-4 sm:p-6 border border-emerald-200/50">
-                  <div className="flex items-center justify-between mb-3 sm:mb-4">
-                    <h3 className="font-semibold text-stone-800 text-sm sm:text-base">
-                      Total Orders
-                    </h3>
-                    <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-600" />
-                  </div>
-                  <p className="text-xl sm:text-2xl lg:text-3xl font-bold text-emerald-600">
-                    {analytics.totalOrders || 0}
-                  </p>
-                </div>
-
-                <div className="bg-gradient-to-br from-amber-50 to-white rounded-xl p-4 sm:p-6 border border-amber-200/50">
-                  <div className="flex items-center justify-between mb-3 sm:mb-4">
-                    <h3 className="font-semibold text-stone-800 text-sm sm:text-base">
-                      Total Revenue
-                    </h3>
-                    <BarChart className="w-4 h-4 sm:w-5 sm:h-5 text-amber-600" />
-                  </div>
-                  <p className="text-xl sm:text-2xl lg:text-3xl font-bold text-amber-600">
-                    ₹{analytics.totalRevenue || 0}
-                  </p>
-                </div>
-
-                <div className="bg-gradient-to-br from-purple-50 to-white rounded-xl p-4 sm:p-6 border border-purple-200/50 sm:col-span-2 lg:col-span-1">
-                  <div className="flex items-center justify-between mb-3 sm:mb-4">
-                    <h3 className="font-semibold text-stone-800 text-sm sm:text-base">
-                      Featured Artist
-                    </h3>
-                    <ImageIcon className="w-4 h-4 sm:w-5 sm:h-5 text-purple-600" />
-                  </div>
-                  <p className="text-lg sm:text-xl font-bold text-purple-600 truncate">
-                    {analytics.topArtist || "N/A"}
-                  </p>
-                </div>
-              </div>
-
-              {/* Additional Analytics Cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 mt-6">
-                <div className="bg-gradient-to-br from-blue-50 to-white rounded-xl p-4 sm:p-6 border border-blue-200/50">
-                  <h3 className="font-semibold text-stone-800 text-sm sm:text-base mb-4">
-                    Monthly Performance
-                  </h3>
-                  <div className="space-y-2">
-                    <div className="flex justify-between text-sm">
-                      <span className="text-stone-600">This Month</span>
-                      <span className="font-medium text-stone-800">
-                        ₹{analytics.monthlyRevenue || 0}
-                      </span>
-                    </div>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-stone-600">Orders</span>
-                      <span className="font-medium text-stone-800">
-                        {analytics.monthlyOrders || 0}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bg-gradient-to-br from-rose-50 to-white rounded-xl p-4 sm:p-6 border border-rose-200/50">
-                  <h3 className="font-semibold text-stone-800 text-sm sm:text-base mb-4">
-                    Customer Insights
-                  </h3>
-                  <div className="space-y-2">
-                    <div className="flex justify-between text-sm">
-                      <span className="text-stone-600">Total Customers</span>
-                      <span className="font-medium text-stone-800">
-                        {customers.length}
-                      </span>
-                    </div>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-stone-600">New This Month</span>
-                      <span className="font-medium text-stone-800">
-                        {analytics.newCustomers || 0}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+          <AdminAnalytics analytics={analytics} customers={customers} />
         )}
 
-        {/* Settings - Enhanced responsive design */}
-        {activeTab === "settings" && (
-          <Card>
-            <CardContent>
-              <div className="mb-4 sm:mb-6">
-                <h2 className="text-lg sm:text-xl lg:text-2xl font-light text-stone-800 mb-1 sm:mb-2 tracking-wide">
-                  Admin Settings
-                </h2>
-                <p className="text-stone-600 text-sm sm:text-base">
-                  Manage your gallery administration preferences
-                </p>
-              </div>
-
-              <div className="space-y-4 sm:space-y-6">
-                {/* Session Management */}
-                <div className="bg-gradient-to-r from-red-50 to-white rounded-xl p-4 sm:p-6 border border-red-200/50">
-                  <h3 className="font-semibold text-stone-800 mb-3 sm:mb-4 text-sm sm:text-base">
-                    Session Management
-                  </h3>
-                  <p className="text-xs sm:text-sm text-stone-600 mb-4">
-                    Logout from the admin dashboard and return to the main site.
-                  </p>
-                  <Button className="bg-red-600 hover:bg-red-700 text-white text-sm sm:text-base px-4 sm:px-6 w-full sm:w-auto">
-                    Logout from Dashboard
-                  </Button>
-                </div>
-
-                {/* Account Settings */}
-                <div className="bg-gradient-to-r from-blue-50 to-white rounded-xl p-4 sm:p-6 border border-blue-200/50">
-                  <h3 className="font-semibold text-stone-800 mb-3 sm:mb-4 text-sm sm:text-base">
-                    Account Settings
-                  </h3>
-                  <div className="space-y-3">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <Button className="bg-blue-600 hover:bg-blue-700 text-white text-sm px-4 py-2 w-full">
-                        Change Password
-                      </Button>
-                      <Button className="bg-stone-600 hover:bg-stone-700 text-white text-sm px-4 py-2 w-full">
-                        Update Profile
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Gallery Settings */}
-                <div className="bg-gradient-to-r from-amber-50 to-white rounded-xl p-4 sm:p-6 border border-amber-200/50">
-                  <h3 className="font-semibold text-stone-800 mb-3 sm:mb-4 text-sm sm:text-base">
-                    Gallery Configuration
-                  </h3>
-                  <div className="space-y-3">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <Button className="bg-amber-600 hover:bg-amber-700 text-white text-sm px-4 py-2 w-full">
-                        Gallery Settings
-                      </Button>
-                      <Button className="bg-purple-600 hover:bg-purple-700 text-white text-sm px-4 py-2 w-full">
-                        Featured Artists
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-
-                {/* System Information */}
-                <div className="bg-gradient-to-r from-stone-50 to-white rounded-xl p-4 sm:p-6 border border-stone-200/50">
-                  <h3 className="font-semibold text-stone-800 mb-3 sm:mb-4 text-sm sm:text-base">
-                    System Information
-                  </h3>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-                    <div>
-                      <p className="text-stone-600">Dashboard Version</p>
-                      <p className="font-medium text-stone-800">v2.1.0</p>
-                    </div>
-                    <div>
-                      <p className="text-stone-600">Last Updated</p>
-                      <p className="font-medium text-stone-800">Dec 2024</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        )}
+        {/* Settings */}
+        {activeTab === "settings" && <AdminSettings />}
       </div>
     </div>
   );

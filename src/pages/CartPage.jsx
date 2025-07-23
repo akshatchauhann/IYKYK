@@ -1,4 +1,4 @@
-// CartPage.jsx — Refactored with useCart hook and removed socketService
+// CartPage.jsx — Updated with common notification system
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -16,6 +16,8 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useCart } from "../components/common/Addtocart"; // Adjust path accordingly
+import { useWishlist } from "../components/common/Addtowishlist";
+import { useNotifications } from "../components/common/NotificationContext"; // Add this import
 
 const Cart = () => {
   const [cartItems, setCartItems] = useState([]);
@@ -24,9 +26,18 @@ const Cart = () => {
   const [appliedPromo, setAppliedPromo] = useState(null);
   const [showPromoInput, setShowPromoInput] = useState(false);
   const [savedItems, setSavedItems] = useState(new Set());
-  const [notifications, setNotifications] = useState([]);
 
   const { getCart, updateCartItem, removeFromCart } = useCart();
+  const { addToWishlist } = useWishlist();
+
+  // Use the common notification system
+  const {
+    showSuccess,
+    showError,
+    showWishlistAddNotification,
+    showInfo,
+    showWarning
+  } = useNotifications();
 
   useEffect(() => {
     const loadCart = async () => {
@@ -36,18 +47,36 @@ const Cart = () => {
         setUserId(data.user);
       } catch (err) {
         console.error("Error loading cart:", err.message);
+        showError("Failed to load cart items", { title: "Loading Error" });
       }
     };
 
     loadCart();
-  }, []);
+  }, [showError]);
 
   const updateQuantity = async (productId, quantity) => {
     if (quantity < 1) return;
+
+    // 🔄 Optimistically update the local cart
+    setCartItems((prevItems) =>
+      prevItems.map((item) =>
+        item.product._id === productId ? { ...item, quantity } : item
+      )
+    );
+
     try {
       await updateCartItem(productId, quantity);
+      showSuccess(`Quantity updated to ${quantity}`, { duration: 2000 });
     } catch (err) {
-      showNotification("Failed to update item", "error");
+      showError("Failed to update item quantity", { title: "Update Error" });
+
+      // ⛑️ Optional: Fallback to fetch full cart if backend failed
+      try {
+        const updatedCart = await getCart();
+        setCartItems(updatedCart.items || []);
+      } catch (fetchErr) {
+        console.error("Error syncing cart after failure:", fetchErr);
+      }
     }
   };
 
@@ -56,15 +85,49 @@ const Cart = () => {
       await removeFromCart(productId);
       const data = await getCart(); // 👈 Fetch updated cart
       setCartItems(data.items || []);
+      showSuccess("Item removed from cart", { duration: 2000 });
     } catch (err) {
-      showNotification("Failed to remove item", "error");
+      showError("Failed to remove item from cart", { title: "Remove Error" });
     }
   };
 
-  const saveForLater = (item) => {
-    setSavedItems((prev) => new Set([...prev, item.product._id]));
-    removeItem(item.product._id);
-    showNotification(`${item.product.title} saved for later`, "success");
+  const saveForLater = async (item) => {
+    try {
+      // Add to wishlist first
+      await addToWishlist(item.product._id, {
+        title: item.product.name,
+        artist: item.product.artist,
+        price: item.product.price,
+        image: item.product.images?.[0],
+        category: item.product.category?.main || "Art",
+      });
+
+      // Remove from cart
+      await removeFromCart(item.product._id);
+      
+      // Update cart items
+      const data = await getCart();
+      setCartItems(data.items || []);
+
+      // Update saved items state
+      setSavedItems((prev) => new Set([...prev, item.product._id]));
+
+      // Show wishlist notification with product details
+      showWishlistAddNotification(
+        "Saved to your wishlist for later!",
+        {
+          name: item.product.name,
+          artist: item.product.artist,
+          image: item.product.images?.[0]
+        }
+      );
+    } catch (error) {
+      console.error("Error saving for later:", error);
+      showError(
+        error.message || "Failed to save item for later",
+        { title: "Save Error" }
+      );
+    }
   };
 
   const applyPromoCode = () => {
@@ -74,23 +137,27 @@ const Cart = () => {
       setAppliedPromo(promo);
       setPromoCode("");
       setShowPromoInput(false);
-      showNotification(`Promo code applied: ${promo.description}`, "success");
+      showSuccess(
+        `Promo code applied: ${promo.description}`,
+        { 
+          title: "Discount Applied",
+          duration: 3000 
+        }
+      );
     } else {
-      showNotification("Invalid promo code", "error");
+      showError(
+        "Invalid promo code. Please check and try again.",
+        { 
+          title: "Invalid Code",
+          duration: 3000 
+        }
+      );
     }
   };
 
   const removePromoCode = () => {
     setAppliedPromo(null);
-    showNotification("Promo code removed", "success");
-  };
-
-  const showNotification = (message, type = "success") => {
-    const id = Date.now();
-    setNotifications((prev) => [...prev, { id, message, type }]);
-    setTimeout(() => {
-      setNotifications((prev) => prev.filter((n) => n.id !== id));
-    }, 3000);
+    showInfo("Promo code removed", { title: "Code Removed", duration: 2000 });
   };
 
   const subtotal = cartItems.reduce(
@@ -147,12 +214,21 @@ const Cart = () => {
       const data = await res.json();
       if (res.ok) {
         localStorage.setItem("orderId", data.orderId);
-        window.location.href = "/checkout";
+        showSuccess("Redirecting to checkout...", { duration: 2000 });
+        setTimeout(() => {
+          window.location.href = "/checkout";
+        }, 1000);
       } else {
-        showNotification(data.message || "Failed to initiate order", "error");
+        showError(
+          data.message || "Failed to initiate checkout",
+          { title: "Checkout Error" }
+        );
       }
     } catch (err) {
-      showNotification("An error occurred while starting checkout.", "error");
+      showError(
+        "An error occurred while starting checkout. Please try again.",
+        { title: "Network Error" }
+      );
     }
   };
 
@@ -254,25 +330,6 @@ const Cart = () => {
 
   return (
     <main className="min-h-screen bg-stone-50">
-      {/* Notifications */}
-      <div className="fixed top-4 right-4 z-50 space-y-2">
-        <AnimatePresence>
-          {notifications.map((notification) => (
-            <motion.div
-              key={notification.id}
-              initial={{ opacity: 0, x: 100 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 100 }}
-              className={`px-6 py-3 rounded-lg shadow-lg text-white ${
-                notification.type === "success" ? "bg-green-500" : "bg-red-500"
-              }`}
-            >
-              {notification.message}
-            </motion.div>
-          ))}
-        </AnimatePresence>
-      </div>
-
       {/* Hero Section */}
       <section className="relative py-24 bg-gradient-to-br from-stone-100 via-amber-50/10 to-stone-200">
         <div className="container mx-auto px-4 max-w-6xl">
@@ -351,8 +408,8 @@ const Cart = () => {
                       <div className="flex flex-col sm:flex-row gap-6">
                         <div className="flex-shrink-0 w-full sm:w-32 h-32 bg-stone-100 rounded-lg overflow-hidden">
                           <img
-                            src={item.product.image}
-                            alt={item.product.title}
+                            src={item.product?.images?.[0]}
+                            alt={item.product?.name}
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                           />
                         </div>
@@ -361,7 +418,7 @@ const Cart = () => {
                           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4">
                             <div className="flex-1 min-w-0 mb-4 sm:mb-0">
                               <h3 className="font-serif text-xl text-stone-800 mb-2 font-light truncate">
-                                {item.product.title}
+                                {item.product?.name}
                               </h3>
                               {item.product.artist && (
                                 <p className="text-stone-600 font-light mb-2">
@@ -434,6 +491,7 @@ const Cart = () => {
                                 <Heart className="w-4 h-4" />
                                 <span>Save for Later</span>
                               </button>
+
                               <button
                                 onClick={() => removeItem(item.product._id)}
                                 className="p-2 border border-stone-300 text-red-600 hover:bg-red-50 transition-colors rounded-lg"
@@ -528,6 +586,11 @@ const Cart = () => {
                             value={promoCode}
                             onChange={(e) => setPromoCode(e.target.value)}
                             className="w-full p-3 border border-stone-300 rounded-lg focus:border-stone-800 focus:outline-none font-light"
+                            onKeyPress={(e) => {
+                              if (e.key === 'Enter') {
+                                applyPromoCode();
+                              }
+                            }}
                           />
                           <button
                             onClick={() => setShowPromoInput(false)}
