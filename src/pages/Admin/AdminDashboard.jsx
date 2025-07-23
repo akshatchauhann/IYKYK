@@ -323,6 +323,19 @@ const AdminDashboard = () => {
 
   const handleAddProduct = async (e) => {
     e.preventDefault();
+
+    if (!mainCategory) {
+      alert("Please select a main category.");
+      return;
+    }
+
+    if (!subCategory) {
+      alert("Please select a subcategory.");
+      return;
+    }
+
+    console.log("Adding product with mainCategory:", mainCategory, "subCategory:", subCategory);
+
     const formData = new FormData();
 
     Object.entries(productData).forEach(([key, value]) => {
@@ -376,10 +389,10 @@ const AdminDashboard = () => {
     Object.entries(productData).forEach(([key, value]) => {
       if (key !== "images") formData.append(key, value);
     });
-    formData.append("category[main]", mainCategory);
-    formData.append("category[sub]", subCategory);
+    formData.append("category_main", mainCategory);
+    formData.append("category_sub", subCategory);
     productData.images.forEach((file) => formData.append("images", file));
-
+    
     try {
       const res = await fetch(
         `http://localhost:5005/products/${editingProduct._id}`,
