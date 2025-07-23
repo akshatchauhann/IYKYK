@@ -1,9 +1,12 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useCart } from "../components/common/Addtocart";
+import { Link } from "react-router-dom";
+
 import {
   ChevronRight,
   ArrowLeft,
+  ArrowRight,
   Lock,
   MapPin,
   CreditCard,
@@ -42,34 +45,34 @@ const Checkout = () => {
 
   // Remove any usage of zipCode and replace with zip in openEditForm and other places
 
-const { getCart } = useCart();
-const [cartItems, setCartItems] = useState([]);
+  const { getCart } = useCart();
+  const [cartItems, setCartItems] = useState([]);
 
-useEffect(() => {
-  const fetchCart = async () => {
-    try {
-      const cart = await getCart(); // fetch from backend
-      setCartItems(cart.items || []);
-    } catch (err) {
-      console.error("Error fetching cart:", err.message);
-    }
-  };
+  useEffect(() => {
+    const fetchCart = async () => {
+      try {
+        const cart = await getCart(); // fetch from backend
+        setCartItems(cart.items || []);
+      } catch (err) {
+        console.error("Error fetching cart:", err.message);
+      }
+    };
 
-  fetchCart();
-}, []);
+    fetchCart();
+  }, []);
 
-const subtotal = cartItems.reduce(
-  (sum, item) => sum + (item.product?.price || 0) * (item.quantity || 1),
-  0
-);
+  const subtotal = cartItems.reduce(
+    (sum, item) => sum + (item.product?.price || 0) * (item.quantity || 1),
+    0
+  );
 
-const shipping = 0; // Default shipping cost, update as needed
-const tax = subtotal * 0.1; // Example tax calculation at 10%
-const total = subtotal + shipping + tax;
+  const shipping = 0; // Default shipping cost, update as needed
+  const tax = subtotal * 0.1; // Example tax calculation at 10%
+  const total = subtotal + shipping + tax;
 
-const selectedAddress = savedAddresses.find(
-  (addr) => addr._id === selectedAddressId
-);
+  const selectedAddress = savedAddresses.find(
+    (addr) => addr._id === selectedAddressId
+  );
 
   // Address management functions
   const handleAddAddress = async () => {
@@ -282,13 +285,13 @@ const selectedAddress = savedAddresses.find(
           method: "POST",
           headers: { "Content-Type": "application/json" },
           credentials: "include",
-body: JSON.stringify({
-  amount: total,
-  items: cartItems.map(item => ({
-    product: item.product._id,
-    quantity: item.quantity || 1
-  })),
-}),
+          body: JSON.stringify({
+            amount: total,
+            items: cartItems.map((item) => ({
+              product: item.product._id,
+              quantity: item.quantity || 1,
+            })),
+          }),
         }
       );
 
@@ -334,9 +337,9 @@ body: JSON.stringify({
 
   const stepIndicators = [
     { number: 1, title: "Shipping", icon: MapPin },
-  //   { number: 2, title: "Payment", icon: CreditCard },
-  //   { number: 3, title: "Review", icon: Package },
-  // 
+    //   { number: 2, title: "Payment", icon: CreditCard },
+    //   { number: 3, title: "Review", icon: Package },
+    //
   ];
 
   const getStepStyle = (stepNumber) => {
@@ -588,36 +591,46 @@ body: JSON.stringify({
 
                   <div className="flex justify-end mt-8">
                     <button
-                      className="bg-stone-900 text-white px-8 py-3 rounded-lg hover:bg-stone-800 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed font-light tracking-wide"
+                      className="bg-stone-900 text-white px-8 py-3 rounded-lg border border-stone-700 hover:bg-white hover:text-stone-900  transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed font-light tracking-wide flex items-center gap-2"
                       disabled={!selectedAddressId}
                       onClick={async () => {
                         try {
                           // Fetch Razorpay key from backend
-                          const keyRes = await fetch("http://localhost:5005/payments/key");
+                          const keyRes = await fetch(
+                            "http://localhost:5005/payments/key"
+                          );
                           const keyData = await keyRes.json();
-                          const razorpayKey = keyData.key || "YOUR_RAZORPAY_KEY";
+                          const razorpayKey =
+                            keyData.key || "YOUR_RAZORPAY_KEY";
 
                           // Create order in backend
-                          const orderRes = await fetch("http://localhost:5005/orders", {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            credentials: "include",
-body: JSON.stringify({
-  items: cartItems.map(item => ({
-    product: item.product._id,
-    quantity: item.quantity || 1
-  })),
-  shippingAddress: {
-    fullName: selectedAddress?.name || selectedAddress?.nickname || selectedAddress?.type || "",
-    mobile: selectedAddress?.phone || "",
-    pin: selectedAddress?.zip || "",
-    address: selectedAddress?.street || "",
-    city: selectedAddress?.city || "",
-    state: selectedAddress?.state || "",
-    country: selectedAddress?.country || "India",
-  }
-}),
-                          });
+                          const orderRes = await fetch(
+                            "http://localhost:5005/orders",
+                            {
+                              method: "POST",
+                              headers: { "Content-Type": "application/json" },
+                              credentials: "include",
+                              body: JSON.stringify({
+                                items: cartItems.map((item) => ({
+                                  product: item.product._id,
+                                  quantity: item.quantity || 1,
+                                })),
+                                shippingAddress: {
+                                  fullName:
+                                    selectedAddress?.name ||
+                                    selectedAddress?.nickname ||
+                                    selectedAddress?.type ||
+                                    "",
+                                  mobile: selectedAddress?.phone || "",
+                                  pin: selectedAddress?.zip || "",
+                                  address: selectedAddress?.street || "",
+                                  city: selectedAddress?.city || "",
+                                  state: selectedAddress?.state || "",
+                                  country: selectedAddress?.country || "India",
+                                },
+                              }),
+                            }
+                          );
 
                           if (!orderRes.ok) {
                             showNotification("Failed to create order", "error");
@@ -628,18 +641,24 @@ body: JSON.stringify({
                           const orderId = orderData.order._id;
 
                           // Create Razorpay order on backend
-                          const res = await fetch(`http://localhost:5005/payments/create/${orderId}`, {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            credentials: "include",
-                            body: JSON.stringify({
-                              amount: total,
-                              items: cartItems,
-                            }),
-                          });
+                          const res = await fetch(
+                            `http://localhost:5005/payments/create/${orderId}`,
+                            {
+                              method: "POST",
+                              headers: { "Content-Type": "application/json" },
+                              credentials: "include",
+                              body: JSON.stringify({
+                                amount: total,
+                                items: cartItems,
+                              }),
+                            }
+                          );
 
                           if (!res.ok) {
-                            showNotification("Failed to create Razorpay order", "error");
+                            showNotification(
+                              "Failed to create Razorpay order",
+                              "error"
+                            );
                             return;
                           }
 
@@ -656,12 +675,17 @@ body: JSON.stringify({
                               handler: function (response) {
                                 fetch("http://localhost:5005/payments/verify", {
                                   method: "POST",
-                                  headers: { "Content-Type": "application/json" },
+                                  headers: {
+                                    "Content-Type": "application/json",
+                                  },
                                   credentials: "include",
                                   body: JSON.stringify({
-                                    razorpay_order_id: response.razorpay_order_id,
-                                    razorpay_payment_id: response.razorpay_payment_id,
-                                    razorpay_signature: response.razorpay_signature,
+                                    razorpay_order_id:
+                                      response.razorpay_order_id,
+                                    razorpay_payment_id:
+                                      response.razorpay_payment_id,
+                                    razorpay_signature:
+                                      response.razorpay_signature,
                                     orderDetails: {
                                       orderId,
                                       items: cartItems,
@@ -670,7 +694,10 @@ body: JSON.stringify({
                                   }),
                                 }).then(() => {
                                   setActiveStep(2);
-                                  showNotification("🎉 Payment Success!", "success");
+                                  showNotification(
+                                    "🎉 Payment Success!",
+                                    "success"
+                                  );
                                 });
                               },
                               theme: { color: "#f59e0b" },
@@ -684,96 +711,152 @@ body: JSON.stringify({
                       }}
                     >
                       Continue to Payment
+                      <ArrowRight className="w-3 h-3" />
                     </button>
                   </div>
                 </motion.div>
               )}
               {/* Shipping Address */}
-                    <div className="border-t border-stone-200 pt-6 mb-6">
-                      <div className="flex items-start justify-between">
-                        <div>
-                          <h1 className="font-serif text-5xl text-stone-800 font-light mb-3">
-                            Your order has been successfully placed.
-                          </h1>
-                        </div>
-                        </div>
-                        </div>
-                        
-                
-              
-                   </AnimatePresence>
-                   </div>
 
-          {/* Order Summary Sidebar */}
-          <div className="lg:col-span-1">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              className="bg-white border border-stone-200 rounded-lg shadow-sm p-8 h-fit sticky top-8"
-            >
-              <h2 className="font-serif text-2xl text-stone-800 mb-6 font-light">
-                Order Summary
-              </h2>
+              {activeStep === 2 && (
+                <div className="pt-7 mb-6">
+                  <div className="flex flex-col items-start">
+                    <h1 className="font-serif text-5xl text-stone-800 font-light mb-6">
+                      Your order has been successfully placed.
+                    </h1>
 
-              <div className="space-y-4 mb-6">
-                {/* Product list */}
-                <div className="mb-4">
-                  {cartItems.map((item) => (
-                    <div
-                      key={item.product._id}
-                      className="flex justify-between text-stone-700 font-light text-sm"
-                    >
-                      <span>
-                        {item.product.name} x {item.quantity || 1}
-                      </span>
-                      <span>
-                        ${(item.product.price * (item.quantity || 1)).toFixed(2)}
-                      </span>
+                    <div className="flex gap-4 mt-10">
+                      <Link
+                        to="/"
+                        className="inline-flex items-center justify-center space-x-2 px-6 py-3 border bg-stone-900 text-white hover:bg-stone-100 hover:text-stone-900 border-stone-300 transition-all duration-300 rounded font-light tracking-wide text-sm"
+                      >
+                        <ArrowLeft className="w-3 h-3" />
+                        <span>Home</span>
+                      </Link>
+
+                      <Link
+                        to="/orders"
+                        className="inline-flex items-center space-x-1 px-4 py-2 border border-stone-300 text-stone-700 hover:bg-stone-100 hover:border-stone-900 transition-all duration-300 rounded font-light text-sm"
+                      >
+                        <span>My Orders</span>
+                      </Link>
                     </div>
-                  ))}
-                </div>
-
-                <div className="flex justify-between text-stone-600 font-light">
-                  <span>
-                    Subtotal ({cartItems.length}{" "}
-                    {cartItems.length === 1 ? "item" : "items"})
-                  </span>
-                  <span>${subtotal.toFixed(2)}</span>
-                </div>
-
-                <div className="flex justify-between text-stone-600 font-light">
-                  <span>Shipping</span>
-                  <span>{shipping === 0 ? "FREE" : `${shipping}`}</span>
-                </div>
-
-                <div className="flex justify-between text-stone-600 font-light">
-                  <span>Tax</span>
-                  <span>${tax.toFixed(2)}</span>
-                </div>
-
-                <div className="border-t border-stone-200 pt-4">
-                  <div className="flex justify-between font-serif text-xl text-stone-800">
-                    <span>Total</span>
-                    <span>${total.toFixed(2)}</span>
                   </div>
                 </div>
-              </div>
-
-              <div className="bg-stone-50 border border-stone-200 rounded-lg p-4">
-                <div className="flex items-center space-x-3 mb-3">
-                  <Lock className="w-5 h-5 text-green-600" />
-                  <span className="font-serif text-lg text-stone-800 font-light">
-                    Secure Checkout
-                  </span>
-                </div>
-                <p className="text-xs text-stone-600 font-light leading-relaxed">
-                  Your payment information is encrypted and secure. We never
-                  store your payment details.
-                </p>
-              </div>
-            </motion.div>
+              )}
+            </AnimatePresence>
           </div>
+
+          {activeStep === 2 && (
+            <div className="lg:col-span-1">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.2 }}
+                className="bg-gradient-to-r from-stone-700 to-stone-900
+              text-white border border-stone-500 rounded-lg shadow-sm p-8 h-fit sticky top-8 flex flex-col items-center text-center"
+              >
+                {/* Big Cart Icon */}
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="w-16 h-16 mb-4 mt-6"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="white"
+                  strokeWidth={1.5}
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13l-1.35 2.7A1 1 0 007 17h12M10 21a1 1 0 100-2 1 1 0 000 2zm8 0a1 1 0 100-2 1 1 0 000 2z"
+                  />
+                </svg>
+
+                <h3 className="font-serif text-2xl font-light pt-6 mb-5">
+                  Order Placed
+                </h3>
+                <p className="text-sm font-light mb-6">
+                  Thank you for shopping with us <br/> we look forward to seeing you again!
+                </p>
+              </motion.div>
+            </div>
+          )}
+
+          {/* Order Summary Sidebar */}
+          {activeStep !== 2 && (
+            <div className="lg:col-span-1">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.2 }}
+                className="bg-white border border-stone-200 rounded-lg shadow-sm p-8 h-fit sticky top-8"
+              >
+                <h2 className="font-serif text-2xl text-stone-800 mb-6 font-light">
+                  Order Summary
+                </h2>
+
+                <div className="space-y-4 mb-6">
+                  {/* Product list */}
+                  <div className="mb-4">
+                    {cartItems.map((item) => (
+                      <div
+                        key={item.product._id}
+                        className="flex justify-between text-stone-700 font-light text-sm"
+                      >
+                        <span>
+                          {item.product.name} x {item.quantity || 1}
+                        </span>
+                        <span>
+                          $
+                          {(item.product.price * (item.quantity || 1)).toFixed(
+                            2
+                          )}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="flex justify-between text-stone-600 font-light">
+                    <span>
+                      Subtotal ({cartItems.length}{" "}
+                      {cartItems.length === 1 ? "item" : "items"})
+                    </span>
+                    <span>${subtotal.toFixed(2)}</span>
+                  </div>
+
+                  <div className="flex justify-between text-stone-600 font-light">
+                    <span>Shipping</span>
+                    <span>{shipping === 0 ? "FREE" : `${shipping}`}</span>
+                  </div>
+
+                  <div className="flex justify-between text-stone-600 font-light">
+                    <span>Tax</span>
+                    <span>${tax.toFixed(2)}</span>
+                  </div>
+
+                  <div className="border-t border-stone-200 pt-4">
+                    <div className="flex justify-between font-serif text-xl text-stone-800">
+                      <span>Total</span>
+                      <span>${total.toFixed(2)}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-stone-50 border border-stone-200 rounded-lg p-4">
+                  <div className="flex items-center space-x-3 mb-3 ">
+                    <Lock className="w-5 h-5 text-green-600" />
+                    <span className="font-serif text-lg text-stone-800 font-light ">
+                      Secure Checkout
+                    </span>
+                  </div>
+                  <p className="text-xs text-stone-600font-light leading-relaxed">
+                    Your payment information is encrypted and secure. We never
+                    store your payment details.
+                  </p>
+                </div>
+              </motion.div>
+            </div>
+          )}
         </div>
 
         {/* Address Form Modal */}
@@ -967,4 +1050,4 @@ body: JSON.stringify({
   );
 };
 
-export default Checkout;  
+export default Checkout;
