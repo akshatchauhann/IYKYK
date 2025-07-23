@@ -144,6 +144,7 @@ exports.getMyOrders = async (req, res) => {
         productId: item.product?._id,
         name: item.product?.name || "Deleted Product",
         image: item.product?.images?.[0] || "", // handle missing image
+        artist: item.product?.artist || "Unknown Artist",
         quantity: item.quantity,
         price: item.product?.price || 0,
       })),
