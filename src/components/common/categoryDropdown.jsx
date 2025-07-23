@@ -43,7 +43,7 @@ const CategoryDropdown = ({
   }, []);
 
   const onCategoryClick = (categorySlug) => {
-    setSelectedFilter(categorySlug);
+    handleCategoryClick(categorySlug);
     setSelectedSubcategory("all");
     if (handleCategoryClick) {
       handleCategoryClick(categorySlug);
@@ -51,7 +51,7 @@ const CategoryDropdown = ({
   };
 
   const onSubcategoryClick = (categorySlug, subcategory) => {
-    setSelectedFilter(categorySlug);
+    handleCategoryClick(categorySlug);
     setSelectedSubcategory(subcategory);
     if (handleSubcategoryClick) {
       handleSubcategoryClick(categorySlug, subcategory);
