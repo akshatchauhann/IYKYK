@@ -1,18 +1,10 @@
 import React, { useState, useMemo, useCallback, useEffect } from "react";
 import {
   User,
-  Settings,
   MapPin,
   Heart,
   Package,
-  CreditCard,
-  Bell,
-  Star,
-  Camera,
   Save,
-  Lock,
-  Mail,
-  Phone,
   Eye,
   EyeOff,
   Edit3,
@@ -100,8 +92,6 @@ const UserProfile = () => {
         icon: MapPin,
         navigate: "/addresses",
       },
-      { id: "payment", name: "Payment Methods", icon: CreditCard },
-      { id: "settings", name: "Settings", icon: Settings },
     ],
     []
   );
