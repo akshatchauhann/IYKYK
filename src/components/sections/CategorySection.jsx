@@ -1,11 +1,13 @@
-import React, { useState, useEffect } from "react";
-
+ import React, { useState, useEffect } from "react";
+  import { useNavigate } from "react-router-dom";
 const CategorySection = () => {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [productCounts, setProductCounts] = useState({});
   const [countsLoading, setCountsLoading] = useState(true);
+   const navigate = useNavigate(); 
+
 
   // Fetch categories from backend
   useEffect(() => {
@@ -238,15 +240,19 @@ const CategorySection = () => {
             'grid-cols-2 sm:grid-cols-3 md:grid-cols-5'
           }`}
         >
-          {categories.map((category, index) => (
-            <div
-              key={category.id || category.slug || index}
-              className="group cursor-pointer w-full"
-            >
-              <a 
-                href={`/category/${category.slug || category.id}`}
-                className="block w-full"
-              >
+                 {categories.map((category, index) => (
+                   <div
+                     key={category.id || category.slug || index}
+                     className="group cursor-pointer w-full"
+                   >
+                  <div
+                    onClick={() => {
+                      navigate(`/shop?category=${category.slug || category.id}`);
+                       
+                      
+                    }}
+                    className="block w-full cursor-pointer"
+                  >
                 <div className="relative overflow-hidden w-full h-48 md:h-56 mb-3 rounded-lg shadow-lg">
                   {/* Category Image */}
                   <img
@@ -294,12 +300,12 @@ const CategorySection = () => {
                   </div>
 
                   {/* Real-time Count Badge (Optional overlay display) */}
-{category.count !== undefined && (
-  <div className="absolute top-3 left-3">
-    <div className="bg-amber-600 text-white text-xs px-2 py-1 rounded-full backdrop-blur-sm">
-      {category.count}
-    </div>
-  </div>
+                   {category.count !== undefined && (
+                     <div className="absolute top-3 left-3">
+                       <div className="bg-amber-600 text-white text-xs px-2 py-1 rounded-full backdrop-blur-sm">
+                         {category.count}
+                       </div>
+                     </div>
                   )}
                 </div>
 
@@ -308,11 +314,11 @@ const CategorySection = () => {
                   <h4 className="font-cormorant text-base md:text-lg text-stone-800 group-hover:text-amber-700 transition-colors duration-300 mb-1">
                     {category.name || category.title}
                   </h4>
-<p className="text-xs md:text-sm text-stone-600 font-light">
-  {category.count} item{category.count !== 1 ? 's' : ''}
-</p>
+                  <p className="text-xs md:text-sm text-stone-600 font-light">
+                    {category.count} item{category.count !== 1 ? 's' : ''}
+                  </p>
                 </div>
-              </a>
+              </div>
             </div>
           ))}
         </div>
