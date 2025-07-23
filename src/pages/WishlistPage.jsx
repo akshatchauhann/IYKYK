@@ -19,6 +19,8 @@ import { Link } from "react-router-dom";
 // Import the common cart service and hook
 import { useCart } from "../components/common/Addtocart"; // Adjust path as needed
 import { useWishlist } from "../components/common/Addtowishlist";
+// Import the notification hook
+import { useNotifications } from "../components/common/NotificationContext"; // Adjust path as needed
 
 // API Configuration
 const API_BASE_URL = "http://localhost:5005";
@@ -31,7 +33,6 @@ const Wishlist = () => {
   const [selectedItems, setSelectedItems] = useState(new Set());
   const [showShareModal, setShowShareModal] = useState(false);
   const [loadingItems, setLoadingItems] = useState(new Set());
-  const [notifications, setNotifications] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -43,6 +44,14 @@ const Wishlist = () => {
   } = useCart();
   const { getWishlist, removeFromWishlist, removeMultipleFromWishlist } =
     useWishlist();
+
+  // Use the common notification system
+  const { 
+    showCartNotification, 
+    showWishlistRemoveNotification, 
+    showSuccess, 
+    showError 
+  } = useNotifications();
 
   useEffect(() => {
     const fetchWishlistData = async () => {
@@ -70,6 +79,9 @@ const Wishlist = () => {
 
   const handleRemoveItem = async (productId) => {
     try {
+      // Find the product info for the notification
+      const product = wishlistItems.find(item => item.id === productId);
+      
       // Optimistically update the UI first
       setWishlistItems((prev) => prev.filter((item) => item.id !== productId));
 
@@ -78,9 +90,16 @@ const Wishlist = () => {
 
       // Make the API call
       await removeFromWishlist(productId);
-
-      // Show success notification
-      showNotification("Item removed from wishlist", "success");
+      
+      // Show success notification with product info
+      showWishlistRemoveNotification(
+        `"${product?.title || 'Item'}" removed from wishlist`,
+        {
+          name: product?.title,
+          artist: product?.artist,
+          image: product?.images?.[0]
+        }
+      );
     } catch (err) {
       console.error("Error removing item from wishlist:", err);
 
@@ -101,13 +120,39 @@ const Wishlist = () => {
           fetchErr
         );
       }
-
-      showNotification("Failed to remove item from wishlist", "error");
+      
+      showError("Failed to remove item from wishlist");
     } finally {
       // Remove loading state
       setLoadingItems((prev) => {
         const newSet = new Set(prev);
         newSet.delete(productId);
+        return newSet;
+      });
+    }
+  };
+
+  const handleAddToCart = async (product) => {
+    try {
+      setLoadingItems(prev => new Set([...prev, product.id]));
+      await addToCart(product.id);
+      
+      // Show cart notification with product info
+      showCartNotification(
+        `"${product.title}" added to cart`,
+        {
+          name: product.title,
+          artist: product.artist,
+          image: product.images?.[0]
+        }
+      );
+    } catch (error) {
+      console.error("Error adding item to cart:", error);
+      showError("Failed to add item to cart");
+    } finally {
+      setLoadingItems(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(product.id);
         return newSet;
       });
     }
@@ -233,24 +278,14 @@ const Wishlist = () => {
       }
 
       setSelectedItems(new Set());
-      showNotification("Items added to cart successfully!", "success");
+      showSuccess(`${selectedProducts.length} items added to cart successfully!`);
     } catch (error) {
       console.error("Error adding items to cart:", error);
-      showNotification("Failed to add items to cart", "error");
+      showError("Failed to add items to cart");
     } finally {
       setLoadingItems(new Set());
     }
-  }, [selectedItems, wishlistItems, addToCart]);
-
-  const showNotification = useCallback((message, type) => {
-    const id = Date.now();
-    const notification = { id, message, type };
-    setNotifications((prev) => [...prev, notification]);
-
-    setTimeout(() => {
-      setNotifications((prev) => prev.filter((n) => n.id !== id));
-    }, 3000);
-  }, []);
+  }, [selectedItems, wishlistItems, addToCart, showSuccess, showError]);
 
   const shareWishlist = useCallback(
     (platform) => {
@@ -269,10 +304,10 @@ const Wishlist = () => {
         break;
       default:
         navigator.clipboard.writeText(url);
-        showNotification("Link copied to clipboard!", "success");
+        showSuccess("Link copied to clipboard!");
     }
     setShowShareModal(false);
-  });
+  }, [showSuccess]);
 
   const getStatusBadgeClass = useCallback((availability) => {
     switch (availability) {
@@ -305,7 +340,7 @@ const Wishlist = () => {
         <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-all duration-300 flex items-center justify-center opacity-0 group-hover:opacity-100">
           <div className="flex space-x-3">
             <button
-              onClick={() => addToCart(item.id)}
+              onClick={() => handleAddToCart(item)}
               disabled={loadingItems.has(item.id)}
               className="p-3 bg-white/90 backdrop-blur-sm rounded-full hover:bg-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
@@ -362,7 +397,7 @@ const Wishlist = () => {
 
         <div className="flex space-x-2">
           <button
-            onClick={() => addToCart(item)}
+            onClick={() => handleAddToCart(item)}
             disabled={loadingItems.has(item.id)}
             className="flex-1 px-4 py-2 bg-stone-900 text-white hover:bg-stone-800 transition-colors text-sm rounded disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center space-x-2"
           >
@@ -469,20 +504,6 @@ const Wishlist = () => {
 
   return (
     <main className="min-h-screen bg-stone-50">
-      {/* Notifications */}
-      <div className="fixed top-4 right-4 z-50 space-y-2">
-        {notifications.map((notification) => (
-          <div
-            key={notification.id}
-            className={`px-6 py-3 rounded-lg shadow-lg text-white animate-slide-in ${
-              notification.type === "success" ? "bg-green-500" : "bg-red-500"
-            }`}
-          >
-            {notification.message}
-          </div>
-        ))}
-      </div>
-
       {/* Hero Section */}
       <section className="relative py-24 bg-gradient-to-br from-stone-100 via-amber-50/10 to-stone-200">
         <div className="container mx-auto px-4 max-w-6xl">
@@ -780,23 +801,6 @@ const Wishlist = () => {
           </motion.div>
         )}
       </AnimatePresence>
-
-      <style jsx>{`
-        @keyframes slide-in {
-          from {
-            transform: translateX(100%);
-            opacity: 0;
-          }
-          to {
-            transform: translateX(0);
-            opacity: 1;
-          }
-        }
-
-        .animate-slide-in {
-          animation: slide-in 0.3s ease-out;
-        }
-      `}</style>
     </main>
   );
 };
