@@ -46,11 +46,11 @@ const Wishlist = () => {
     useWishlist();
 
   // Use the common notification system
-  const { 
-    showCartNotification, 
-    showWishlistRemoveNotification, 
-    showSuccess, 
-    showError 
+  const {
+    showCartNotification,
+    showWishlistRemoveNotification,
+    showSuccess,
+    showError,
   } = useNotifications();
 
   useEffect(() => {
@@ -80,8 +80,8 @@ const Wishlist = () => {
   const handleRemoveItem = async (productId) => {
     try {
       // Find the product info for the notification
-      const product = wishlistItems.find(item => item.id === productId);
-      
+      const product = wishlistItems.find((item) => item.id === productId);
+
       // Optimistically update the UI first
       setWishlistItems((prev) => prev.filter((item) => item.id !== productId));
 
@@ -90,14 +90,14 @@ const Wishlist = () => {
 
       // Make the API call
       await removeFromWishlist(productId);
-      
+
       // Show success notification with product info
       showWishlistRemoveNotification(
-        `"${product?.title || 'Item'}" removed from wishlist`,
+        `"${product?.name || "Item"}" removed from wishlist`,
         {
-          name: product?.title,
+          name: product?.name,
           artist: product?.artist,
-          image: product?.images?.[0]
+          image: product?.images?.[0],
         }
       );
     } catch (err) {
@@ -120,7 +120,7 @@ const Wishlist = () => {
           fetchErr
         );
       }
-      
+
       showError("Failed to remove item from wishlist");
     } finally {
       // Remove loading state
@@ -134,23 +134,20 @@ const Wishlist = () => {
 
   const handleAddToCart = async (product) => {
     try {
-      setLoadingItems(prev => new Set([...prev, product.id]));
+      setLoadingItems((prev) => new Set([...prev, product.id]));
       await addToCart(product.id);
-      
+
       // Show cart notification with product info
-      showCartNotification(
-        `"${product.title}" added to cart`,
-        {
-          name: product.title,
-          artist: product.artist,
-          image: product.images?.[0]
-        }
-      );
+      showCartNotification(`"${product.name}" added to cart`, {
+        name: product.name,
+        artist: product.artist,
+        image: product.images?.[0],
+      });
     } catch (error) {
       console.error("Error adding item to cart:", error);
       showError("Failed to add item to cart");
     } finally {
-      setLoadingItems(prev => {
+      setLoadingItems((prev) => {
         const newSet = new Set(prev);
         newSet.delete(product.id);
         return newSet;
@@ -278,7 +275,9 @@ const Wishlist = () => {
       }
 
       setSelectedItems(new Set());
-      showSuccess(`${selectedProducts.length} items added to cart successfully!`);
+      showSuccess(
+        `${selectedProducts.length} items added to cart successfully!`
+      );
     } catch (error) {
       console.error("Error adding items to cart:", error);
       showError("Failed to add items to cart");
@@ -292,22 +291,26 @@ const Wishlist = () => {
       const url = window.location.href;
       const text = "Check out my art wishlist";
 
-    switch (platform) {
-      case "facebook":
-        window.open(`https://facebook.com/sharer/sharer.php?u=${url}`);
-        break;
-      case "twitter":
-        window.open(`https://twitter.com/intent/tweet?text=${text}&url=${url}`);
-        break;
-      case "email":
-        window.location.href = `mailto:?subject=${text}&body=${url}`;
-        break;
-      default:
-        navigator.clipboard.writeText(url);
-        showSuccess("Link copied to clipboard!");
-    }
-    setShowShareModal(false);
-  }, [showSuccess]);
+      switch (platform) {
+        case "facebook":
+          window.open(`https://facebook.com/sharer/sharer.php?u=${url}`);
+          break;
+        case "twitter":
+          window.open(
+            `https://twitter.com/intent/tweet?text=${text}&url=${url}`
+          );
+          break;
+        case "email":
+          window.location.href = `mailto:?subject=${text}&body=${url}`;
+          break;
+        default:
+          navigator.clipboard.writeText(url);
+          showSuccess("Link copied to clipboard!");
+      }
+      setShowShareModal(false);
+    },
+    [showSuccess]
+  );
 
   const getStatusBadgeClass = useCallback((availability) => {
     switch (availability) {
