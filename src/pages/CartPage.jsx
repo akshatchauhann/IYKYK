@@ -27,7 +27,8 @@ const Cart = () => {
   const [showPromoInput, setShowPromoInput] = useState(false);
   const [savedItems, setSavedItems] = useState(new Set());
 
-  const { getCart, updateCartItem, removeFromCart } = useCart();
+  const { getCart, updateCartItem, removeFromCart, clearCart } = useCart();
+
   const { addToWishlist } = useWishlist();
 
   // Use the common notification system
@@ -199,38 +200,40 @@ const Cart = () => {
     },
   };
 
-  const handleCheckout = async () => {
-    const token = sessionStorage.getItem("token");
-    try {
-      const res = await fetch(`http://localhost:5005/orders/init`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          // Authorization: `Bearer ${token}`,
-        },
-        credentials: "include",
-      });
+const handleCheckout = async () => {
+  const token = sessionStorage.getItem("token");
+  try {
+    const res = await fetch(`http://localhost:5005/orders/init`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      credentials: "include",
+    });
 
-      const data = await res.json();
-      if (res.ok) {
-        localStorage.setItem("orderId", data.orderId);
-        showSuccess("Redirecting to checkout...", { duration: 2000 });
-        setTimeout(() => {
-          window.location.href = "/checkout";
-        }, 1000);
-      } else {
-        showError(
-          data.message || "Failed to initiate checkout",
-          { title: "Checkout Error" }
-        );
-      }
-    } catch (err) {
-      showError(
-        "An error occurred while starting checkout. Please try again.",
-        { title: "Network Error" }
-      );
+    const data = await res.json();
+    if (res.ok) {
+      // ✅ CLEAR THE CART HERE
+      await clearCart(); // clears from DB or session
+      setCartItems([]);  // clears UI state
+
+      showSuccess("Redirecting to checkout...", { duration: 2000 });
+      setTimeout(() => {
+        window.location.href = "/checkout";
+      }, 1000);
+    } else {
+      showError(data.message || "Failed to initiate checkout", {
+        title: "Checkout Error",
+      });
     }
-  };
+  } catch (err) {
+    showError(
+      "An error occurred while starting checkout. Please try again.",
+      { title: "Network Error" }
+    );
+  }
+};
+
 
   // Empty Cart Component with matching aesthetic
   const EmptyCart = () => (

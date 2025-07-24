@@ -195,9 +195,9 @@ const Shop = () => {
       setSelectedFilter("all");
     }
 
-    if (subcategoryParam && subcategoryParam !== selectedSubcategory) {
-      setSelectedSubcategory(subcategoryParam);
-    } else if (!subcategoryParam) {
+    if (subcategoryParamRaw && subcategoryParamRaw !== selectedSubcategory) {
+      setSelectedSubcategory(subcategoryParamRaw);
+    } else if (!subcategoryParamRaw) {
       setSelectedSubcategory("all");
     }
 
@@ -213,7 +213,7 @@ const Shop = () => {
 
     if (
       (categoryParam && categoryParam !== "all") ||
-      (subcategoryParam && subcategoryParam !== "all")
+      (subcategoryParamRaw && subcategoryParamRaw !== "all")
     ) {
       setShowFilters(true);
     }
@@ -247,22 +247,22 @@ const Shop = () => {
     const newURL = params.toString()
       ? `${location.pathname}?${params.toString()}`
       : location.pathname;
-    navigate(newURL, { replace: true });
+    navigate(newURL);
   };
 
   // Enhanced filtering logic
-  const normalize = (str) => str?.toLowerCase().replace(/\s+/g, "-") || "";
+  const normalizeStr = (str) => str?.toLowerCase().replace(/\s+/g, "-") || "";
   const query = (searchQuery || "").toLowerCase();
 
   const filteredArtworks = artworks.filter((artwork) => {
     const matchesFilter =
       selectedFilter === "all" ||
-      normalize(artwork?.category?.slug || artwork?.category?.main) ===
-        normalize(selectedFilter);
+      normalizeStr(artwork?.category?.slug || artwork?.category?.main) ===
+        normalizeStr(selectedFilter);
 
     const matchesSubcategory =
       selectedSubcategory === "all" ||
-      normalize(artwork?.category?.sub) === normalize(selectedSubcategory);
+      normalizeStr(artwork?.category?.sub) === normalizeStr(selectedSubcategory);
 
     const matchesSearch =
       !query ||
@@ -298,15 +298,20 @@ const Shop = () => {
     }
   });
 
-  const handleFilterChange = (filterId) => {
-    setSelectedFilter(filterId);
-    setSelectedSubcategory("all");
-    updateURL(filterId, "all", searchQuery, sortBy);
-  };
+  const normalize = (str) => str?.toLowerCase().replace(/\s+/g, "-") || "";
+
+ const handleFilterChange = (filterId) => {
+  const normalizedFilter = normalize(filterId);
+  setSelectedFilter(normalizedFilter); // immediate UI feedback
+  setTimeout(() => {
+    updateURL(normalizedFilter, "all", searchQuery, sortBy);
+  }, 10); // small delay to avoid override
+};
 
   const handleSubcategoryChange = (subcategory) => {
-    setSelectedSubcategory(subcategory);
-    updateURL(selectedFilter, subcategory, searchQuery, sortBy);
+    const normalizedSubcategory = normalize(subcategory);
+    setSelectedSubcategory(normalizedSubcategory);
+    updateURL(selectedFilter, normalizedSubcategory, searchQuery, sortBy);
   };
 
   const handleSearchChange = (e) => {
