@@ -692,12 +692,17 @@ const Checkout = () => {
                                       total,
                                     },
                                   }),
-                                }).then(() => {
-                                  setActiveStep(2);
-                                  showNotification(
-                                    "🎉 Payment Success!",
-                                    "success"
-                                  );
+                                }).then(async () => {
+                                     // ✅ Clear the cart after successful payment
+                                     await fetch("http://localhost:5005/cart/clear", {
+                                       method: "DELETE",
+                                       credentials: "include",
+                                     });
+                                 
+                                     // Update frontend state
+                                     setCartItems([]);
+                                     setActiveStep(2);
+                                     showNotification("🎉 Payment Success!", "success");
                                 });
                               },
                               theme: { color: "#f59e0b" },
