@@ -198,7 +198,7 @@ const Shop = () => {
   useEffect(() => {
     const urlParams = new URLSearchParams(location.search);
     const categoryParam = urlParams.get("category");
-    const subcategoryParam = urlParams.get("subcategory");
+    const subcategoryParamRaw = urlParams.get("subcategory");
     const searchParam = urlParams.get("search");
     const sortParam = urlParams.get("sort");
 
@@ -208,9 +208,9 @@ const Shop = () => {
       setSelectedFilter("all");
     }
 
-    if (subcategoryParam && subcategoryParam !== selectedSubcategory) {
-      setSelectedSubcategory(subcategoryParam);
-    } else if (!subcategoryParam) {
+    if (subcategoryParamRaw && subcategoryParamRaw !== selectedSubcategory) {
+      setSelectedSubcategory(subcategoryParamRaw);
+    } else if (!subcategoryParamRaw) {
       setSelectedSubcategory("all");
     }
 
@@ -226,7 +226,7 @@ const Shop = () => {
 
     if (
       (categoryParam && categoryParam !== "all") ||
-      (subcategoryParam && subcategoryParam !== "all")
+      (subcategoryParamRaw && subcategoryParamRaw !== "all")
     ) {
       setShowFilters(true);
     }
@@ -260,22 +260,22 @@ const Shop = () => {
     const newURL = params.toString()
       ? `${location.pathname}?${params.toString()}`
       : location.pathname;
-    navigate(newURL, { replace: true });
+    navigate(newURL);
   };
 
   // Enhanced filtering logic
-  const normalize = (str) => str?.toLowerCase().replace(/\s+/g, "-") || "";
+  const normalizeStr = (str) => str?.toLowerCase().replace(/\s+/g, "-") || "";
   const query = (searchQuery || "").toLowerCase();
 
   const filteredArtworks = artworks.filter((artwork) => {
     const matchesFilter =
       selectedFilter === "all" ||
-      normalize(artwork?.category?.slug || artwork?.category?.main) ===
-        normalize(selectedFilter);
+      normalizeStr(artwork?.category?.slug || artwork?.category?.main) ===
+        normalizeStr(selectedFilter);
 
     const matchesSubcategory =
       selectedSubcategory === "all" ||
-      normalize(artwork?.category?.sub) === normalize(selectedSubcategory);
+      normalizeStr(artwork?.category?.sub) === normalizeStr(selectedSubcategory);
 
     const matchesSearch =
       !query ||
@@ -311,15 +311,20 @@ const Shop = () => {
     }
   });
 
-  const handleFilterChange = (filterId) => {
-    setSelectedFilter(filterId);
-    setSelectedSubcategory("all");
-    updateURL(filterId, "all", searchQuery, sortBy);
-  };
+  const normalize = (str) => str?.toLowerCase().replace(/\s+/g, "-") || "";
+
+ const handleFilterChange = (filterId) => {
+  const normalizedFilter = normalize(filterId);
+  setSelectedFilter(normalizedFilter); // immediate UI feedback
+  setTimeout(() => {
+    updateURL(normalizedFilter, "all", searchQuery, sortBy);
+  }, 10); // small delay to avoid override
+};
 
   const handleSubcategoryChange = (subcategory) => {
-    setSelectedSubcategory(subcategory);
-    updateURL(selectedFilter, subcategory, searchQuery, sortBy);
+    const normalizedSubcategory = normalize(subcategory);
+    setSelectedSubcategory(normalizedSubcategory);
+    updateURL(selectedFilter, normalizedSubcategory, searchQuery, sortBy);
   };
 
   const handleSearchChange = (e) => {
@@ -328,14 +333,14 @@ const Shop = () => {
 
     clearTimeout(window.searchTimeout);
     window.searchTimeout = setTimeout(() => {
-      updateURL(selectedFilter, newSearch, sortBy);
+      updateURL(selectedFilter, selectedSubcategory, newSearch, sortBy);
     }, 500);
   };
 
   const handleSortChange = (e) => {
     const newSort = e.target.value;
     setSortBy(newSort);
-    updateURL(selectedFilter, searchQuery, newSort);
+    updateURL(selectedFilter, selectedSubcategory, searchQuery, newSort);
   };
 
   const clearAllFilters = () => {
@@ -668,16 +673,18 @@ const Shop = () => {
                     />
 
                     {artwork.featured && (
-                      <div className="absolute top-2 left-2 bg-amber-600 text-white px-2 py-1 text-xs tracking-wider">
+                      <div className="absolute top-2 left-0 bg-amber-600 text-white px-2 py-1 text-xs tracking-wider">
                         FEATURED
                       </div>
                     )}
 
                     {artwork.discount && artwork.discount > 0 && (
-                      <div className="absolute top-2 right-2 bg-red-600 text-white px-2 py-1 text-xs tracking-wider">
+                      <div className="absolute top-2 right-0 rounded-tl-sm rounded-bl-sm bg-red-600 text-white px-2 py-1 text-xs tracking-wider">
                         {artwork.discount}% OFF
                       </div>
                     )}
+
+                
 
                     <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-opacity duration-500" />
 

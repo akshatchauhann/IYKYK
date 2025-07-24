@@ -27,7 +27,8 @@ const Cart = () => {
   const [showPromoInput, setShowPromoInput] = useState(false);
   const [savedItems, setSavedItems] = useState(new Set());
 
-  const { getCart, updateCartItem, removeFromCart } = useCart();
+  const { getCart, updateCartItem, removeFromCart, clearCart } = useCart();
+
   const { addToWishlist } = useWishlist();
 
   // Use the common notification system

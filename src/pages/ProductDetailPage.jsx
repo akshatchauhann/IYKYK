@@ -106,10 +106,6 @@ const ProductDetailPage = () => {
 
   const [cartItems, setCartItems] = useState([]);
 
-  
-
-
-  
   const [buttonState, setButtonState] = useState("add"); // "add" or "added"
 
   const handleAddToCart = async () => {
@@ -437,13 +433,19 @@ const ProductDetailPage = () => {
               </div>
 
               {/* Quick Info */}
-              <div className="grid grid-cols-2 gap-4 mb-8 p-6 bg-stone-50 rounded-lg">
+              <div className="grid grid-cols-2 gap-4 mb-8 bg-stone-50 rounded-lg">
                 <div>
-                  <p className="text-sm text-stone-600 mb-1">Availability</p>
-                  <p className="font-medium text-green-600 flex items-center">
-                    <Check className="w-4 h-4 mr-2" />
-                    {product.availability}
-                  </p>
+                  <div className="text-xs font-semibold text-white">
+                    {product.stock > 5 ? (
+                      <span className="bg-green-600 px-2 py-1 rounded-sm shadow-sm">
+                        In stock
+                      </span>
+                    ) : (
+                      <span className="bg-red-600 px-2 py-1 rounded-sm shadow-sm">
+                        Only {product.stock} left
+                      </span>
+                    )}
+                  </div>
                 </div>
               </div>
             </motion.div>
@@ -510,7 +512,7 @@ const ProductDetailPage = () => {
                             // await addToCart(product?._id, 1); // Use product ID
 
                             await addToCart(product?._id, quantity); // Use selected quantity
-                            
+
                             setAddedToCart(true); // change button
                           } catch (e) {
                             console.error("Add to cart failed:", e);

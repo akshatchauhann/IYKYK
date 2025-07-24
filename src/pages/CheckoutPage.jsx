@@ -590,8 +590,10 @@ const Checkout = () => {
                   )}
 
                   <div className="flex justify-end mt-8">
-                    <button
-                      className="bg-stone-900 text-white px-8 py-3 rounded-lg border border-stone-700 hover:bg-white hover:text-stone-900  transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed font-light tracking-wide flex items-center gap-2"
+                    <motion.button
+                      className="bg-stone-900 text-white px-8 py-3 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed font-light tracking-wide flex items-center gap-2"
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
                       disabled={!selectedAddressId}
                       onClick={async () => {
                         try {
@@ -692,12 +694,17 @@ const Checkout = () => {
                                       total,
                                     },
                                   }),
-                                }).then(() => {
-                                  setActiveStep(2);
-                                  showNotification(
-                                    "🎉 Payment Success!",
-                                    "success"
-                                  );
+                                }).then(async () => {
+                                     // ✅ Clear the cart after successful payment
+                                     await fetch("http://localhost:5005/cart/clear", {
+                                       method: "DELETE",
+                                       credentials: "include",
+                                     });
+                                 
+                                     // Update frontend state
+                                     setCartItems([]);
+                                     setActiveStep(2);
+                                     showNotification("🎉 Payment Success!", "success");
                                 });
                               },
                               theme: { color: "#f59e0b" },
@@ -712,7 +719,7 @@ const Checkout = () => {
                     >
                       Continue to Payment
                       <ArrowRight className="w-3 h-3" />
-                    </button>
+                    </motion.button>
                   </div>
                 </motion.div>
               )}
@@ -776,7 +783,8 @@ const Checkout = () => {
                   Order Placed
                 </h3>
                 <p className="text-sm font-light mb-6">
-                  Thank you for shopping with us <br/> we look forward to seeing you again!
+                  Thank you for shopping with us <br /> we look forward to
+                  seeing you again!
                 </p>
               </motion.div>
             </div>
