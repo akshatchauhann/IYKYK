@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation, useNavigate } from "react-router-dom";
+import { useRealTimeData } from "../context/realTimeDataContext"; // adjust path if needed
 
 import {
   Filter,
@@ -41,6 +42,28 @@ const Shop = () => {
   const [artworks, setArtworks] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [fetchError, setFetchError] = useState(null);
+  const { setWishlistCount, wishlistCount } = useRealTimeData();
+
+
+  // Fetch wishlist on mount to initialize favorites
+  useEffect(() => {
+    const fetchWishlist = async () => {
+      try {
+        const wishlist = await wishlistService.getWishlist();
+        if (wishlist && wishlist.items) {
+          const favSet = new Set(
+            wishlist.items
+              .filter(item => item && item.product)
+              .map(item => item.product._id || item.product)
+          );
+          setFavorites(favSet);
+        }
+      } catch (error) {
+        console.error('Failed to fetch wishlist on shop page:', error);
+      }
+    };
+    fetchWishlist();
+  }, []);
 
   // Pagination state
   const [offset, setOffset] = useState(0);
@@ -63,7 +86,7 @@ const Shop = () => {
     showCartNotification,
     showWishlistAddNotification,
     showWishlistRemoveNotification,
-    showError
+    showError,
   } = useNotifications();
 
   const sortOptions = [
@@ -74,11 +97,21 @@ const Shop = () => {
     { id: "name", name: "Alphabetical" },
   ];
 
-   
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const category = params.get("category") || "all";
+    const subcategory = params.get("subcategory") || "all";
+
+    setSelectedFilter(category);
+    setSelectedSubcategory(subcategory);
+  }, [location.search]);
+
   // Initialize favorites from wishlistItems when component mounts or wishlistItems changes
   useEffect(() => {
     if (wishlistItems && Array.isArray(wishlistItems)) {
-      const wishlistIds = new Set(wishlistItems.map(item => item.productId || item._id));
+      const wishlistIds = new Set(
+        wishlistItems.map((item) => item.productId || item._id)
+      );
       setFavorites(wishlistIds);
     }
   }, [wishlistItems]);
@@ -87,12 +120,18 @@ const Shop = () => {
   useEffect(() => {
     const checkLocalStorageWishlist = () => {
       try {
-        const localWishlist = localStorage.getItem('wishlist') || localStorage.getItem('wishlistItems');
+        const localWishlist =
+          localStorage.getItem("wishlist") ||
+          localStorage.getItem("wishlistItems");
         if (localWishlist) {
           const parsedWishlist = JSON.parse(localWishlist);
           if (Array.isArray(parsedWishlist)) {
-            const wishlistIds = new Set(parsedWishlist.map(item => item.productId || item._id || item.id));
-            setFavorites(prev => {
+            const wishlistIds = new Set(
+              parsedWishlist.map(
+                (item) => item.productId || item._id || item.id
+              )
+            );
+            setFavorites((prev) => {
               if (prev.size === 0) {
                 return wishlistIds;
               }
@@ -101,7 +140,7 @@ const Shop = () => {
           }
         }
       } catch (error) {
-        console.log('Could not load wishlist from localStorage:', error);
+        console.log("Could not load wishlist from localStorage:", error);
       }
     };
 
@@ -122,14 +161,11 @@ const Shop = () => {
         image: product.images[0],
       });
 
-      showCartNotification(
-        "Item successfully added to your cart!",
-        {
-          name: product.name,
-          artist: product.artist,
-          image: product.images[0]
-        }
-      );
+      showCartNotification("Item successfully added to your cart!", {
+        name: product.name,
+        artist: product.artist,
+        image: product.images[0],
+      });
     } catch (error) {
       console.error("Error adding to cart:", error);
       showError(
@@ -153,23 +189,15 @@ const Shop = () => {
     const searchParam = urlParams.get("search");
     const sortParam = urlParams.get("sort");
 
-    const normalize = (str) => str?.toLowerCase().replace(/\s+/g, "-") || "";
-
-    if (
-      categoryParam &&
-      categoryParam !== selectedFilter
-    ) {
+    if (categoryParam && categoryParam !== selectedFilter) {
       setSelectedFilter(categoryParam);
     } else if (!categoryParam) {
       setSelectedFilter("all");
     }
 
-    if (
-      subcategoryParamRaw &&
-      normalize(subcategoryParamRaw) !== normalize(selectedSubcategory)
-    ) {
-      setSelectedSubcategory(normalize(subcategoryParamRaw));
-    } else if (!subcategoryParamRaw) {
+    if (subcategoryParam && subcategoryParam !== selectedSubcategory) {
+      setSelectedSubcategory(subcategoryParam);
+    } else if (!subcategoryParam) {
       setSelectedSubcategory("all");
     }
 
@@ -183,7 +211,10 @@ const Shop = () => {
       setSortBy(sortParam);
     }
 
-    if ((categoryParam && categoryParam !== "all") || (subcategoryParamRaw && normalize(subcategoryParamRaw) !== "all")) {
+    if (
+      (categoryParam && categoryParam !== "all") ||
+      (subcategoryParam && subcategoryParam !== "all")
+    ) {
       setShowFilters(true);
     }
   }, [location.search]);
@@ -220,14 +251,14 @@ const Shop = () => {
   };
 
   // Enhanced filtering logic
+  const normalize = (str) => str?.toLowerCase().replace(/\s+/g, "-") || "";
   const query = (searchQuery || "").toLowerCase();
 
   const filteredArtworks = artworks.filter((artwork) => {
     const matchesFilter =
       selectedFilter === "all" ||
-      artwork?.category?.main?.toLowerCase() === selectedFilter.toLowerCase();
-
-    const normalize = (str) => str?.toLowerCase().replace(/\s+/g, "-") || "";
+      normalize(artwork?.category?.slug || artwork?.category?.main) ===
+        normalize(selectedFilter);
 
     const matchesSubcategory =
       selectedSubcategory === "all" ||
@@ -304,7 +335,7 @@ const Shop = () => {
   const toggleFavorite = async (product) => {
     const isCurrentlyFavorited = favorites.has(product._id);
 
-    setFavorites(prev => {
+    setFavorites((prev) => {
       const newFavorites = new Set(prev);
       if (isCurrentlyFavorited) {
         newFavorites.delete(product._id);
@@ -317,14 +348,11 @@ const Shop = () => {
     try {
       if (isCurrentlyFavorited) {
         await removeFromWishlist(product._id);
-        showWishlistRemoveNotification(
-          "Removed from your wishlist",
-          {
-            name: product.name,
-            artist: product.artist,
-            image: product.images[0]
-          }
-        );
+        showWishlistRemoveNotification("Removed from your wishlist", {
+          name: product.name,
+          artist: product.artist,
+          image: product.images[0],
+        });
       } else {
         await addToWishlist(product._id, {
           title: product.name,
@@ -333,23 +361,19 @@ const Shop = () => {
           image: product.images[0],
           category: product.category.main,
         });
-        showWishlistAddNotification(
-          "Added to your wishlist for later!",
-          {
-            name: product.name,
-            artist: product.artist,
-            image: product.images[0]
-          }
-        );
+        showWishlistAddNotification("Added to your wishlist for later!", {
+          name: product.name,
+          artist: product.artist,
+          image: product.images[0],
+        });
       }
     } catch (err) {
       console.error("Wishlist error:", err);
-      showError(
-        err.message || "Wishlist update failed",
-        { title: "Wishlist Error" }
-      );
-      
-      setFavorites(prev => {
+      showError(err.message || "Wishlist update failed", {
+        title: "Wishlist Error",
+      });
+
+      setFavorites((prev) => {
         const newFavorites = new Set(prev);
         if (isCurrentlyFavorited) {
           newFavorites.add(product._id);
@@ -595,7 +619,8 @@ const Shop = () => {
                   No artworks found
                 </h3>
                 <p className="text-stone-600 mb-6">
-                  Try adjusting your search terms or filters to find what you're looking for.
+                  Try adjusting your search terms or filters to find what you're
+                  looking for.
                 </p>
                 {hasActiveFilters && (
                   <button
