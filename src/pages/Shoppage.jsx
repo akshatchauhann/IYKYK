@@ -668,16 +668,18 @@ const Shop = () => {
                     />
 
                     {artwork.featured && (
-                      <div className="absolute top-2 left-2 bg-amber-600 text-white px-2 py-1 text-xs tracking-wider">
+                      <div className="absolute top-2 left-0 bg-amber-600 text-white px-2 py-1 text-xs tracking-wider">
                         FEATURED
                       </div>
                     )}
 
                     {artwork.discount && artwork.discount > 0 && (
-                      <div className="absolute top-2 right-2 bg-red-600 text-white px-2 py-1 text-xs tracking-wider">
+                      <div className="absolute top-2 right-0 rounded-tl-sm rounded-bl-sm bg-red-600 text-white px-2 py-1 text-xs tracking-wider">
                         {artwork.discount}% OFF
                       </div>
                     )}
+
+                
 
                     <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-opacity duration-500" />
 
