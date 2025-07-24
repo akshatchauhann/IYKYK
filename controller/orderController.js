@@ -138,6 +138,8 @@ exports.getMyOrders = async (req, res) => {
       status: order.status,
       isDelivered: order.isDelivered,
       paymentStatus: order.paymentStatus,
+      paymentMethod: order.paymentMethod || "N/A",
+      shippingAddress: order.shippingAddress || null,
       createdAt: order.createdAt,
       totalAmount: order.totalAmount,
       items: order.items.map((item) => ({
