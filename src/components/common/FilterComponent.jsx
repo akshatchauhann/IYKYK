@@ -46,6 +46,8 @@ const FilterComponent = ({
         (cat.slug || cat.id) === selectedFilter
     ) || null;
 
+  const normalize = (str) => str?.toLowerCase().replace(/\s+/g, "-") || "";
+
   return (
     <div>
       <div className="flex flex-wrap gap-3 mb-4">
@@ -97,7 +99,7 @@ const FilterComponent = ({
               key={subcategory}
               onClick={() => onSubcategoryChange(subcategory)}
               className={`px-4 py-2 text-sm transition-all duration-300 ${
-                selectedSubcategory === subcategory
+                normalize(selectedSubcategory) === normalize(subcategory)
                   ? "bg-stone-800 text-white"
                   : "bg-white border border-stone-200 hover:border-stone-300 text-stone-700"
               }`}

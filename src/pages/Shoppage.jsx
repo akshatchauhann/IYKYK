@@ -149,9 +149,11 @@ const Shop = () => {
   useEffect(() => {
     const urlParams = new URLSearchParams(location.search);
     const categoryParam = urlParams.get("category");
-    const subcategoryParam = urlParams.get("subcategory");
+    const subcategoryParamRaw = urlParams.get("subcategory");
     const searchParam = urlParams.get("search");
     const sortParam = urlParams.get("sort");
+
+    const normalize = (str) => str?.toLowerCase().replace(/\s+/g, "-") || "";
 
     if (
       categoryParam &&
@@ -163,11 +165,11 @@ const Shop = () => {
     }
 
     if (
-      subcategoryParam &&
-      subcategoryParam !== selectedSubcategory
+      subcategoryParamRaw &&
+      normalize(subcategoryParamRaw) !== normalize(selectedSubcategory)
     ) {
-      setSelectedSubcategory(subcategoryParam);
-    } else if (!subcategoryParam) {
+      setSelectedSubcategory(normalize(subcategoryParamRaw));
+    } else if (!subcategoryParamRaw) {
       setSelectedSubcategory("all");
     }
 
@@ -181,7 +183,7 @@ const Shop = () => {
       setSortBy(sortParam);
     }
 
-    if ((categoryParam && categoryParam !== "all") || (subcategoryParam && subcategoryParam !== "all")) {
+    if ((categoryParam && categoryParam !== "all") || (subcategoryParamRaw && normalize(subcategoryParamRaw) !== "all")) {
       setShowFilters(true);
     }
   }, [location.search]);
@@ -282,14 +284,14 @@ const Shop = () => {
 
     clearTimeout(window.searchTimeout);
     window.searchTimeout = setTimeout(() => {
-      updateURL(selectedFilter, newSearch, sortBy);
+      updateURL(selectedFilter, selectedSubcategory, newSearch, sortBy);
     }, 500);
   };
 
   const handleSortChange = (e) => {
     const newSort = e.target.value;
     setSortBy(newSort);
-    updateURL(selectedFilter, searchQuery, newSort);
+    updateURL(selectedFilter, selectedSubcategory, searchQuery, newSort);
   };
 
   const clearAllFilters = () => {
