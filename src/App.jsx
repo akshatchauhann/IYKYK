@@ -1,4 +1,4 @@
-import { Routes, Route, useLocation } from "react-router-dom";
+import { Routes, Route, useLocation, Navigate } from "react-router-dom";
 import Navbar from "./components/common/Navbar";
 import CustomCursor from "./components/animations/CustomCursor";
 import ScrollToTop from "./components/common/ScrollToTop";
@@ -18,44 +18,33 @@ import Addresses from "./pages/AddressesPage";
 import Wishlist from "./pages/WishlistPage";
 import Notifications from "./pages/NotificationsPage";
 import Checkout from "./pages/CheckoutPage";
-// import PaymentsPage from "./pages/PaymentsPage";
 import Settings from "./pages/SettingsPage";
-// import ReviewPage from "./pages/ReviewPage"
 
-// Admin Components
+// Admin Pages
 import AdminSignup from "./pages/Admin/AdminSignup";
 import AdminLogin from "./pages/Admin/AdminLogin";
 import AdminDashboard from "./pages/Admin/AdminDashboard";
 
-// Import the Notification Provider
+// Contexts
 import { NotificationProvider } from "./components/common/NotificationContext";
 import { RealTimeDataProvider } from "./context/realTimeDataContext";
+import { useAuth } from "./context/authContext";
 
-// Component to conditionally show floating text
+// Protected Routes
+import ProtectedRoute from "./components/common/ProtectedRoutes";
+import AdminRoute from "./components/common/AdminRoutes";
+
 const ConditionalFloatingText = () => {
   const location = useLocation();
-
-  // Define routes where you want to hide the floating text
-  const hideFloatingTextRoutes = [
-    // Add any specific routes where you don't want floating text
-    // '/contact', '/about', etc.
-  ];
-
-  // Hide floating text on admin routes and specified routes
+  const hideFloatingTextRoutes = ["/admin", "/admin/login", "/admin/signup"];
   const shouldHideFloatingText =
     location.pathname.startsWith("/admin") ||
     hideFloatingTextRoutes.includes(location.pathname);
-
   return shouldHideFloatingText ? null : <FloatingCircularText />;
 };
 
-// Admin Route Wrapper - only shows content without main navbar/footer
-// Admin routes get their own notification provider for admin-specific notifications
 const AdminLayout = ({ children }) => (
-  <NotificationProvider 
-    position="top-right" 
-    maxNotifications={3} // Fewer notifications for admin interface
-  >
+  <NotificationProvider position="top-right" maxNotifications={3}>
     <div className="relative">
       <CustomCursor />
       <ScrollToTop />
@@ -64,13 +53,8 @@ const AdminLayout = ({ children }) => (
   </NotificationProvider>
 );
 
-// Main App Layout - shows navbar and footer
-// Main site gets full notification features
 const MainLayout = ({ children }) => (
-  <NotificationProvider 
-    position="top-right" 
-    maxNotifications={5} // More notifications for user interactions
-  >
+  <NotificationProvider position="top-right" maxNotifications={5}>
     <RealTimeDataProvider>
       <div className="relative">
         <CustomCursor />
@@ -87,7 +71,7 @@ const MainLayout = ({ children }) => (
 const App = () => {
   return (
     <Routes>
-      {/* Admin Routes - No navbar/footer */}
+      {/* Admin Routes */}
       <Route
         path="/admin/*"
         element={
@@ -95,24 +79,25 @@ const App = () => {
             <Routes>
               <Route path="signup" element={<AdminSignup />} />
               <Route path="login" element={<AdminLogin />} />
-              <Route path="dashboard" element={<AdminDashboard />} />
-              {/* Admin 404 */}
+              <Route
+                path="dashboard"
+                element={
+                  <AdminRoute>
+                    <AdminDashboard />
+                  </AdminRoute>
+                }
+              />
               <Route
                 path="*"
                 element={
-                  <main className="min-h-screen bg-gradient-to-br from-stone-900 via-stone-800 to-amber-900 flex items-center justify-center">
+                  <main className="min-h-screen bg-black text-white flex items-center justify-center">
                     <div className="text-center">
-                      <h1 className="font-cormorant text-5xl font-light text-white mb-4">
-                        Admin Page Not <em className="text-amber-400">Found</em>
-                      </h1>
-                      <p className="text-stone-300 mb-8">
-                        The admin page you're looking for doesn't exist.
-                      </p>
+                      <h1 className="text-4xl mb-4">🔒 Admin Page Not Found</h1>
                       <a
                         href="/admin/dashboard"
-                        className="inline-block px-8 py-4 bg-amber-600 text-white hover:bg-amber-700 transition-colors rounded-lg"
+                        className="bg-amber-600 px-6 py-3 rounded-lg text-white hover:bg-amber-700"
                       >
-                        Go to Dashboard
+                        Back to Dashboard
                       </a>
                     </div>
                   </main>
@@ -123,37 +108,92 @@ const App = () => {
         }
       />
 
-      {/* Main Site Routes - With navbar/footer */}
+      {/* Main App Routes */}
       <Route
         path="/*"
         element={
           <MainLayout>
             <Routes>
-              {/* Main pages */}
               <Route path="/" element={<Home />} />
               <Route path="/shop" element={<Shop />} />
               <Route path="/contact" element={<Contact />} />
               <Route path="/login" element={<Login />} />
               <Route path="/signup" element={<Signup />} />
               <Route path="/about" element={<About />} />
-              <Route path="/userprofile" element={<UserProfile />} />
-              <Route path="/cart" element={<Cart />} />
-              <Route path="/orders" element={<Orders />} />
               <Route path="/product/:id" element={<ProductDetail />} />
-              <Route path="/addresses" element={<Addresses />} />
-              <Route path="/wishlist" element={<Wishlist />} />
-              <Route path="/notifications" element={<Notifications />} />
-              <Route path="/checkout" element={<Checkout />} />
-              <Route path="/settings" element={<Settings />} />
-
-              {/* Category routes for shop filtering */}
               <Route path="/shop/category/:category" element={<Shop />} />
               <Route
                 path="/shop/category/:category/:subcategory"
                 element={<Shop />}
               />
 
-              {/* Main site 404 */}
+              {/* Protected User Routes */}
+              <Route
+                path="/userprofile"
+                element={
+                  <ProtectedRoute>
+                    <UserProfile />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/cart"
+                element={
+                  <ProtectedRoute>
+                    <Cart />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/orders"
+                element={
+                  <ProtectedRoute>
+                    <Orders />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/addresses"
+                element={
+                  <ProtectedRoute>
+                    <Addresses />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/wishlist"
+                element={
+                  <ProtectedRoute>
+                    <Wishlist />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/notifications"
+                element={
+                  <ProtectedRoute>
+                    <Notifications />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/checkout"
+                element={
+                  <ProtectedRoute>
+                    <Checkout />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/settings"
+                element={
+                  <ProtectedRoute>
+                    <Settings />
+                  </ProtectedRoute>
+                }
+              />
+
+              {/* Fallback */}
               <Route
                 path="*"
                 element={
@@ -168,7 +208,9 @@ const App = () => {
                         </p>
                         <a
                           href="/"
-                          className="inline-block px-8 py-4 bg-stone-800 text-white hover:bg-stone-700 transition-colors rounded-lg">
+                          className="inline-block px-8 py-4 bg-stone-800 text-white hover:bg-stone-700 transition-colors rounded-lg"
+                        >
+                          Go to Home
                         </a>
                       </div>
                     </div>
