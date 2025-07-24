@@ -1,7 +1,11 @@
 const Order = require("../models/orderModel");
 const Product = require("../models/productModel");
 const User = require("../models/userModel");
-const { sendEmail } = require("../services/notificationService");
+const {
+  sendEmail,
+  paymentConfirmation,
+  sendOrderConfirmation,
+} = require("../services/notificationService");
 const connectedUsers = require("../services/connectedUsers");
 
 // ✅ Create a new order
@@ -116,6 +120,14 @@ exports.createOrder = async (req, res) => {
       orderId: order._id,
       user: user.name,
       address: order.shippingAddress?.address || "-",
+    });
+
+    // ✅ Send confirmation email to user
+    await sendOrderConfirmation(user.email, {
+      _id: order._id,
+      userName: user.name,
+      totalAmount: order.totalAmount,
+      status: order.status,
     });
 
     res.status(201).json({ message: "Order created successfully", order });

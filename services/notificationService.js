@@ -35,19 +35,20 @@ const sendEmail = async ({ to, subject, html }) => {
 // 🧾 Order confirmation email
 const sendOrderConfirmation = async (to, order) => {
   const html = `
-    <h2>Thank you for your order, ${order.userName || "customer"}!</h2>
-    <p>Your order <strong>#$
-      {order._id}</strong> has been received and is being processed.</p>
+    <h2>Thank you for your order, ${order.userName || "Customer"}!</h2>
+    <p>Your order <strong>#${
+      order._id
+    }</strong> has been received and is being processed.</p>
     <ul>
-      <li><strong>Total:</strong> ₹${order.total}</li>
-      <li><strong>Status:</strong> ${order.status}</li>
+      <li><strong>Total:</strong> ₹${order.totalAmount}</li>
+      <li><strong>Status:</strong> ${order.status || "pending"}</li>
     </ul>
-    <p>We'll notify you once your order is shipped. Thank you for shopping with us!</p>
+    <p>We'll notify you once your order is shipped. Thank you for shopping with <strong>Gurugram Gallery of Art</strong>! 🎨</p>
   `;
 
   return await sendEmail({
     to,
-    subject: "🧾 Order Confirmation – Your Order with Us",
+    subject: "🧾 Order Confirmation – Your Order with Gurugram Gallery of Art",
     html,
   });
 };
@@ -115,12 +116,12 @@ const paymentConfirmation = async (to, order) => {
       ).toLocaleString()}</li>
     </ul>
     <p>We'll notify you once your order is shipped.</p>
-    <p>Thank you for shopping with <strong>Kalaswati</strong>! 🙏</p>
+    <p>Thank you for shopping with <strong>Gurguram Gallery of Art</strong>! 🙏</p>
   `;
 
   return await sendEmail({
     to,
-    subject: "✅ Payment Confirmation – Kalaswati Order",
+    subject: "✅ Payment Confirmation – Gurguram Gallery of Art Order",
     html,
   });
 };
