@@ -55,7 +55,6 @@ const HamburgerIcon = ({ isOpen }) => (
   </svg>
 );
 
-
 const WishlistIcon = () => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
@@ -218,19 +217,17 @@ const Navbar = () => {
 
   const { isLoggedIn, logout } = useAuth();
 
-// Mock counts - in real app, these would come from context/props
-// const counts = useMemo(
-//   () => ({
-//     cart: 3,
-//     notification: 2,
-//     wishlist: 5,
-//   }),
-//   []
-// );
+  // Mock counts - in real app, these would come from context/props
+  // const counts = useMemo(
+  //   () => ({
+  //     cart: 3,
+  //     notification: 2,
+  //     wishlist: 5,
+  //   }),
+  //   []
+  // );
 
-
-
-const { cartCount, wishlistCount, notificationCount } = useRealTimeData();
+  const { cartCount, wishlistCount, notificationCount } = useRealTimeData();
 
   const location = useLocation();
   const navigate = useNavigate();
