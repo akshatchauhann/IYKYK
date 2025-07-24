@@ -44,7 +44,6 @@ const Shop = () => {
   const [fetchError, setFetchError] = useState(null);
   const { setWishlistCount, wishlistCount } = useRealTimeData();
 
-
   // Fetch wishlist on mount to initialize favorites
   useEffect(() => {
     const fetchWishlist = async () => {
@@ -53,13 +52,13 @@ const Shop = () => {
         if (wishlist && wishlist.items) {
           const favSet = new Set(
             wishlist.items
-              .filter(item => item && item.product)
-              .map(item => item.product._id || item.product)
+              .filter((item) => item && item.product)
+              .map((item) => item.product._id || item.product)
           );
           setFavorites(favSet);
         }
       } catch (error) {
-        console.error('Failed to fetch wishlist on shop page:', error);
+        console.error("Failed to fetch wishlist on shop page:", error);
       }
     };
     fetchWishlist();
@@ -71,6 +70,16 @@ const Shop = () => {
 
   const location = useLocation();
   const navigate = useNavigate();
+
+  // ✅ Update state directly from URL
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const category = params.get("category") || "all";
+    const subcategory = params.get("subcategory") || "all";
+
+    setSelectedFilter(category);
+    setSelectedSubcategory(subcategory);
+  }, [location.search]);
 
   // Use the common cart hook
   const {
@@ -99,12 +108,16 @@ const Shop = () => {
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
-    const category = params.get("category") || "all";
-    const subcategory = params.get("subcategory") || "all";
+    const categoryParam = params.get("category") || "all";
+    const subcategoryParam = params.get("subcategory") || "all";
+    const searchParam = decodeURIComponent(params.get("search") || "");
+    const sortParam = params.get("sort") || "featured";
 
-    setSelectedFilter(category);
-    setSelectedSubcategory(subcategory);
-  }, [location.search]);
+    setSelectedFilter(categoryParam);
+    setSelectedSubcategory(subcategoryParam);
+    setSearchQuery(searchParam);
+    setSortBy(sortParam);
+  }, [location.search]); // react to URL param changes
 
   // Initialize favorites from wishlistItems when component mounts or wishlistItems changes
   useEffect(() => {

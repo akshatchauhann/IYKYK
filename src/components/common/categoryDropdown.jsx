@@ -14,9 +14,6 @@ const CategoryDropdown = ({
   setMobileCategoryDropdownOpen,
   mobileExpandedCategory,
   handleMobileCategoryExpand,
-  selectedFilter,
-  setSelectedFilter,
-  selectedSubcategory,
   setSelectedSubcategory,
 }) => {
   const [categories, setCategories] = useState([]);
