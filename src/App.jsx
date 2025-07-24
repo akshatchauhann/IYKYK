@@ -1,4 +1,5 @@
 import { Routes, Route, useLocation } from "react-router-dom";
+import { useState, useEffect } from "react";
 import Navbar from "./components/common/Navbar";
 import CustomCursor from "./components/animations/CustomCursor";
 import ScrollToTop from "./components/common/ScrollToTop";
@@ -31,9 +32,52 @@ import AdminDashboard from "./pages/Admin/AdminDashboard";
 import { NotificationProvider } from "./components/common/NotificationContext";
 import { RealTimeDataProvider } from "./context/realTimeDataContext";
 
-// Component to conditionally show floating text
+// Hook to detect footer visibility
+const useFooterVisibility = () => {
+  const [isFooterVisible, setIsFooterVisible] = useState(false);
+
+  useEffect(() => {
+    const footerObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.target.tagName.toLowerCase() === 'footer' || 
+              entry.target.querySelector('footer') ||
+              entry.target.closest('footer')) {
+            setIsFooterVisible(entry.isIntersecting);
+          }
+        });
+      },
+      {
+        threshold: 0.1, // Trigger when 10% of footer is visible
+        rootMargin: "0px 0px -50px 0px" // Start fading a bit before footer is fully visible
+      }
+    );
+
+    // Observer setup with a delay to ensure DOM is ready
+    const setupObserver = () => {
+      const footer = document.querySelector('footer');
+      if (footer) {
+        footerObserver.observe(footer);
+      } else {
+        // If footer not found, try again after a short delay
+        setTimeout(setupObserver, 100);
+      }
+    };
+
+    setupObserver();
+
+    return () => {
+      footerObserver.disconnect();
+    };
+  }, []);
+
+  return isFooterVisible;
+};
+
+// Component to conditionally show floating text with footer-aware fading
 const ConditionalFloatingText = () => {
   const location = useLocation();
+  const isFooterVisible = useFooterVisibility();
 
   // Define routes where you want to hide the floating text
   const hideFloatingTextRoutes = [
@@ -46,7 +90,20 @@ const ConditionalFloatingText = () => {
     location.pathname.startsWith("/admin") ||
     hideFloatingTextRoutes.includes(location.pathname);
 
-  return shouldHideFloatingText ? null : <FloatingCircularText />;
+  if (shouldHideFloatingText) return null;
+
+  return (
+    <div 
+      className={`transition-opacity duration-500 ease-in-out ${
+        isFooterVisible ? 'opacity-0' : 'opacity-100'
+      }`}
+      style={{
+        pointerEvents: isFooterVisible ? 'none' : 'auto'
+      }}
+    >
+      <FloatingCircularText />
+    </div>
+  );
 };
 
 // Admin Route Wrapper - only shows content without main navbar/footer
@@ -168,7 +225,9 @@ const App = () => {
                         </p>
                         <a
                           href="/"
-                          className="inline-block px-8 py-4 bg-stone-800 text-white hover:bg-stone-700 transition-colors rounded-lg">
+                          className="inline-block px-8 py-4 bg-stone-800 text-white hover:bg-stone-700 transition-colors rounded-lg"
+                        >
+                          Go Home
                         </a>
                       </div>
                     </div>

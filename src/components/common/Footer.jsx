@@ -153,11 +153,10 @@ const Footer = () => {
             <ul className="space-y-3 text-sm">
               {[
                 { name: 'Home', path: '/' },
-                { name: 'Gallery', path: '/gallery' },
-                { name: 'Collections', path: '/collections' },
+                { name: 'Gallery', path: '/shop' },
+                { name: 'Collections', path: '/shop' },
                 { name: 'About Us', path: '/about' },
                 { name: 'Contact', path: '/contact' },
-                { name: 'FAQs', path: '/faqs' },
               ].map((link, index) => (
                 <motion.li 
                   key={link.name}
@@ -176,39 +175,36 @@ const Footer = () => {
             </ul>
           </motion.div>
           
-          {/* Art Collections */}
+          {/* Art Discoveries */}
           <motion.div variants={itemVariants}>
-            <h4 className="font-cormorant text-xl mb-6 text-gray-800">Art Collections</h4>
+            <h4 className="font-cormorant text-xl mb-6 text-gray-800">Art Discoveries</h4>
             <ul className="space-y-3 text-sm">
               {[
-                'Classical Heritage',
-                'Contemporary Vision',
-                'Abstract Expressions',
-                'Portrait Masters',
-                'Sculptural Forms',
-                'Limited Editions',
-              ].map((collection, index) => (
+                'Hidden Gems',
+                'Emerging Talents',
+                'Artistic Techniques',
+                'Style Evolution',
+                'Creative Process',
+                'Art & Technology',
+              ].map((discovery, index) => (
                 <motion.li 
-                  key={collection}
+                  key={discovery}
                   initial={{ opacity: 0, x: -10 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.6 + index * 0.05 }}
                 >
-                  <Link 
-                    to="/collections" 
-                    className="text-gray-600 hover:text-gray-900 transition-colors duration-200 hover:translate-x-1 inline-block"
-                  >
-                    {collection}
-                  </Link>
+                  <span className="text-gray-600">
+                    {discovery}
+                  </span>
                 </motion.li>
               ))}
             </ul>
           </motion.div>
         </motion.div>
         
-        {/* Bottom section */}
+        {/* Bottom section with copyright and developer credit */}
         <motion.div 
-          className="border-t border-gray-300 pt-8 flex flex-col md:flex-row justify-between items-center text-xs text-gray-500"
+          className="border-t border-gray-300 pt-8 flex flex-col sm:flex-row justify-between items-center text-xs text-gray-500 space-y-2 sm:space-y-0"
           variants={itemVariants}
         >
           <motion.p
@@ -218,25 +214,31 @@ const Footer = () => {
           >
             &copy; {new Date().getFullYear()} Gurugram Gallery of Art. All rights reserved.
           </motion.p>
-          <motion.div 
-            className="flex space-x-6 mt-4 md:mt-0"
+          
+          <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 1.4 }}
+            className="text-gray-400 flex items-center space-x-2"
           >
-            {[
-              { name: 'Privacy Policy', path: '/privacy-policy' },
-              { name: 'Terms of Service', path: '/terms-of-service' },
-              { name: 'Shipping Policy', path: '/shipping-policy' }
-            ].map((link) => (
-              <Link 
-                key={link.name}
-                to={link.path} 
-                className="hover:text-gray-700 transition-colors duration-200"
-              >
-                {link.name}
-              </Link>
-            ))}
+            <span>Made by</span>
+            <a 
+              href="https://thecosmicstack.com" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="flex items-center space-x-1 text-gray-600 hover:text-gray-800 transition-colors duration-200 font-medium hover:underline group"
+            >
+              <img 
+                src="../images/thecosmicstack-logo.svg" 
+                alt="thecosmicstack logo"
+                className="h-4 w-4 transition-transform duration-200 group-hover:scale-105"
+                onError={(e) => {
+                  // Hide logo if it fails to load
+                  e.target.style.display = 'none';
+                }}
+              />
+              <span>thecosmicstack</span>
+            </a>
           </motion.div>
         </motion.div>
       </div>
