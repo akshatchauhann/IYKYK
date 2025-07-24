@@ -224,7 +224,7 @@ export default function LoginForm() {
                 <motion.button
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
-                  type="button"
+                  type="button" 
                   onClick={handleLogin}
                   disabled={isLoading}
                   className="w-full relative group mt-6"
