@@ -34,10 +34,8 @@ const Orders = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [order, setorder] = useState(null);
-  const [filterStatus, setFilterStatus] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("newest");
-  const [showFilters, setShowFilters] = useState(false);
 
   useEffect(() => {
     const fetchOrders = async () => {
@@ -84,20 +82,7 @@ const Orders = () => {
     return config ? config.icon : Package;
   };
 
-  const filteredOrders = orders
-    .filter((order) => order.status !== "initiated") // prevent accidental display
-    .filter((order) => {
-      const matchesStatus =
-        filterStatus === "all" || order.status === filterStatus;
-      const matchesSearch =
-        order._id.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        order.items?.some(
-          (item) =>
-            item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            item.artist.toLowerCase().includes(searchQuery.toLowerCase())
-        );
-      return matchesStatus && matchesSearch;
-    });
+  const filteredOrders = orders.filter((order) => order.status !== "initiated");
 
   const sortedOrders = [...filteredOrders].sort((a, b) => {
     switch (sortBy) {
@@ -188,101 +173,16 @@ const Orders = () => {
           transition={{ duration: 0.6 }}
           className="bg-white rounded-lg border border-stone-100 p-6 mb-8"
         >
-          <div className="flex flex-col lg:flex-row items-center justify-between gap-6">
-            {/* Search */}
-            <div className="relative w-full lg:w-96">
-              <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-stone-400 w-5 h-5" />
-              <input
-                type="text"
-                placeholder="Search orders, artworks, artists..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-12 pr-4 py-3 border border-stone-200 focus:border-amber-600 focus:outline-none transition-colors bg-stone-50 text-stone-800 rounded-lg"
-              />
-            </div>
-
-            {/* Filter Controls */}
-            <div className="flex items-center space-x-4">
-              <button
-                onClick={() => setShowFilters(!showFilters)}
-                className="flex items-center space-x-2 px-4 py-2 border border-stone-200 hover:border-stone-300 transition-colors rounded-lg"
-              >
-                <Filter className="w-4 h-4" />
-                <span>Filter</span>
-                <ChevronDown
-                  className={`w-4 h-4 transform transition-transform ${
-                    showFilters ? "rotate-180" : ""
-                  }`}
-                />
-              </button>
-
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-                className="px-4 py-2 border border-stone-200 focus:border-amber-600 focus:outline-none bg-white rounded-lg"
-              >
-                <option value="newest">Newest First</option>
-                <option value="oldest">Oldest First</option>
-                <option value="highest">Highest Value</option>
-                <option value="lowest">Lowest Value</option>
-              </select>
-            </div>
-          </div>
-
-          {/* Filter Options */}
-          <AnimatePresence>
-            {showFilters && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: "auto" }}
-                exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.3 }}
-                className="mt-6 pt-6 border-t border-stone-200"
-              >
-                <div className="flex flex-wrap gap-3">
-                  {[
-                    { id: "all", name: "All Orders", count: orders.length },
-                    {
-                      id: "processing",
-                      name: "Processing",
-                      count: orders.filter((o) => o.status === "processing")
-                        .length,
-                    },
-                    {
-                      id: "shipped",
-                      name: "Shipped",
-                      count: orders.filter((o) => o.status === "shipped")
-                        .length,
-                    },
-                    {
-                      id: "delivered",
-                      name: "Delivered",
-                      count: orders.filter((o) => o.status === "delivered")
-                        .length,
-                    },
-                    {
-                      id: "cancelled",
-                      name: "Cancelled",
-                      count: orders.filter((o) => o.status === "cancelled")
-                        .length,
-                    },
-                  ].map((filter) => (
-                    <button
-                      key={filter.id}
-                      onClick={() => setFilterStatus(filter.id)}
-                      className={`px-4 py-2 text-sm transition-all duration-300 rounded-lg ${
-                        filterStatus === filter.id
-                          ? "bg-stone-800 text-white"
-                          : "bg-white border border-stone-200 hover:border-stone-300 text-stone-700"
-                      }`}
-                    >
-                      {filter.name} ({filter.count})
-                    </button>
-                  ))}
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+            className="px-4 py-2 border border-stone-200 focus:border-amber-600 focus:outline-none bg-white rounded-lg"
+          >
+            <option value="newest">Newest First</option>
+            <option value="oldest">Oldest First</option>
+            <option value="highest">Highest Value</option>
+            <option value="lowest">Lowest Value</option>
+          </select>
         </motion.div>
 
         {/* Orders List */}
@@ -298,10 +198,9 @@ const Orders = () => {
               No orders found
             </h2>
             <p className="text-stone-600 mb-8 leading-relaxed">
-              {searchQuery || filterStatus !== "all"
-                ? "Try adjusting your search or filter criteria."
-                : "Start your art collection journey today."}
+              You haven't placed any orders yet.
             </p>
+
             <Link
               to="/shop"
               className="inline-flex items-center space-x-3 px-8 py-4 bg-amber-600 text-white hover:bg-amber-700 transition-all duration-500 group rounded-lg"
