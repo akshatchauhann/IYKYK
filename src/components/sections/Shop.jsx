@@ -14,86 +14,59 @@ const Shop = () => {
   const carouselRef = useRef(null);
   const autoScrollTimeoutRef = useRef(null);
   
-  // Shop items for the shop section - expanded to 6 items
-  const shopItems = [
-    {
-      name: "Renaissance Garden",
-      artist: "Maria Castellano",
-      price: "$2,850",
-      image: "/images/art-1.jpg",
-      link: "/shop",
-    },
-    {
-      name: "Venetian Cartography",
-      artist: "Historical Collection",
-      price: "$4,200",
-      image: "/images/art-2.jpg",
-      link: "/shop",
-    },
-    {
-      name: "Art Nouveau Exposition",
-      artist: "Jules Chéret",
-      price: "$1,850",
-      image: "/images/art-3.jpg",
-      link: "/shop",
-    },
-    {
-      name: "Modern Abstract",
-      artist: "Elena Rodriguez",
-      price: "$3,400",
-      image: "/images/art-4.jpg",
-      link: "/shop",
-    },
-    {
-      name: "Classical Portrait",
-      artist: "Alessandro Moretti",
-      price: "$5,600",
-      image: "/images/art-5.jpg",
-      link: "/shop",
-    },
-    {
-      name: "Contemporary Landscape",
-      artist: "David Chen",
-      price: "$2,200",
-      image: "/images/art-6.jpg",
-      link: "/shop",
-    },
-    {
-      name: "Contemporary Landscape",
-      artist: "David Chen",
-      price: "$2,200",
-      image: "/images/art-6.jpg",
-      link: "/shop",
-    },
-    {
-      name: "Contemporary Landscape",
-      artist: "David Chen",
-      price: "$2,200",
-      image: "/images/art-6.jpg",
-      link: "/shop",
-    },
-    {
-      name: "Contemporary Landscape",
-      artist: "David Chen",
-      price: "$2,200",
-      image: "/images/art-6.jpg",
-      link: "/shop",
-    },
-    {
-      name: "Contemporary Landscape",
-      artist: "David Chen",
-      price: "$2,200",
-      image: "/images/art-6.jpg",
-      link: "/shop",
-    },
-  ];
+  // State for fetched shop items
+  const [shopItems, setShopItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  // Fetch shop items from backend (same as Shop page)
+  const fetchShopItems = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      
+      // Use the same endpoint as your Shop page
+      const response = await fetch("http://localhost:5005/products", {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const data = await response.json();
+      
+      // For the shop section, we might want to limit the items or show featured ones
+      // You can modify this logic based on your needs
+      let items = Array.isArray(data) ? data : data.items || [];
+      
+      // Optional: Filter for featured items or limit the count for the section
+      // items = items.filter(item => item.featured); // Show only featured items
+      items = items.slice(0, 10); // Limit to 10 items for the section
+      
+      setShopItems(items);
+    } catch (err) {
+      console.error('Error fetching shop items:', err);
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Fetch data on component mount
+  useEffect(() => {
+    fetchShopItems();
+  }, []);
 
   // Create duplicated items for infinite loop (triple for better infinite scrolling)
-  const duplicatedItems = [...shopItems, ...shopItems, ...shopItems];
+  const duplicatedItems = shopItems.length > 0 ? [...shopItems, ...shopItems, ...shopItems] : [];
 
   // Calculate the distance for movement
   const itemWidth = 220 + 24; // width + gap
-  const totalDistance = itemWidth * shopItems.length; // Distance to move one full set
+  const totalDistance = shopItems.length > 0 ? itemWidth * shopItems.length : 0; // Distance to move one full set
   
   // Constant speed for consistent animation
   const ANIMATION_SPEED = 50; // pixels per second - adjust this value to change speed
@@ -102,7 +75,7 @@ const Shop = () => {
 
   // Handle manual scroll - only horizontal scrolling (trackpad)
   const handleWheel = (e) => {
-    if (!carouselRef.current) return;
+    if (!carouselRef.current || shopItems.length === 0) return;
     
     // Only respond to horizontal scroll (deltaX), ignore vertical scroll (deltaY)
     if (e.deltaX === 0) return;
@@ -165,6 +138,8 @@ const Shop = () => {
 
   // Start auto-scroll animation
   const startAutoScroll = () => {
+    if (shopItems.length === 0) return;
+    
     const currentPos = xPosition.get();
     
     // Normalize position to ensure we're in the right range for infinite scrolling
@@ -209,26 +184,28 @@ const Shop = () => {
 
   // Handle auto-scroll state changes
   useEffect(() => {
-    if (!isPaused && !isManualScrolling) {
+    if (!isPaused && !isManualScrolling && shopItems.length > 0) {
       startAutoScroll();
     }
-  }, [isPaused, isManualScrolling]);
+  }, [isPaused, isManualScrolling, shopItems.length]);
 
-  // Initialize animation on mount
+  // Initialize animation when shop items are loaded
   useEffect(() => {
-    // Start from the middle set for infinite scrolling
-    xPosition.set(-totalDistance);
-    
-    controls.start({
-      x: -totalDistance * 2,
-      transition: {
-        duration: totalDistance / ANIMATION_SPEED,
-        repeat: Infinity,
-        ease: "linear",
-        repeatType: "loop"
-      }
-    });
-  }, []);
+    if (shopItems.length > 0) {
+      // Start from the middle set for infinite scrolling
+      xPosition.set(-totalDistance);
+      
+      controls.start({
+        x: -totalDistance * 2,
+        transition: {
+          duration: totalDistance / ANIMATION_SPEED,
+          repeat: Infinity,
+          ease: "linear",
+          repeatType: "loop"
+        }
+      });
+    }
+  }, [shopItems.length, totalDistance]);
 
   // Cleanup timeout on unmount
   useEffect(() => {
@@ -238,6 +215,83 @@ const Shop = () => {
       }
     };
   }, []);
+
+  // Loading state
+  if (loading) {
+    return (
+      <section className="py-12 bg-white overflow-hidden">
+        <div className="container mx-auto px-4 max-w-7xl">
+          <div className="text-center mb-10">
+            <div className="h-px bg-amber-600 mx-auto mb-6 w-20"></div>
+            <h2 className="font-cormorant text-3xl md:text-4xl font-light mb-4 text-stone-800">
+              The Shop
+            </h2>
+            <p className="text-lg text-stone-600 font-light max-w-2xl mx-auto leading-relaxed">
+              Loading our exclusive collection...
+            </p>
+          </div>
+          
+          {/* Loading skeleton */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
+            {[...Array(4)].map((_, index) => (
+              <div key={index} className="animate-pulse">
+                <div className="bg-gray-200 aspect-[4/5] mb-3 rounded-lg"></div>
+                <div className="space-y-2">
+                  <div className="h-5 bg-gray-200 rounded"></div>
+                  <div className="h-3 bg-gray-200 rounded w-3/4 mx-auto"></div>
+                  <div className="h-4 bg-gray-200 rounded w-1/2 mx-auto"></div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  // Error state
+  if (error) {
+    return (
+      <section className="py-12 bg-white overflow-hidden">
+        <div className="container mx-auto px-4 max-w-7xl">
+          <div className="text-center mb-10">
+            <div className="h-px bg-amber-600 mx-auto mb-6 w-20"></div>
+            <h2 className="font-cormorant text-3xl md:text-4xl font-light mb-4 text-stone-800">
+              The Shop
+            </h2>
+            <p className="text-lg text-red-600 font-light max-w-2xl mx-auto leading-relaxed">
+              Sorry, we couldn't load our collection at the moment.
+            </p>
+            <button
+              onClick={fetchShopItems}
+              className="mt-4 px-6 py-2 border border-stone-800 text-stone-800 hover:bg-stone-800 hover:text-white transition-all duration-300"
+            >
+              Try Again
+            </button>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  // Empty state
+  if (shopItems.length === 0) {
+    return (
+      <section className="py-12 bg-white overflow-hidden">
+        <div className="container mx-auto px-4 max-w-7xl">
+          <div className="text-center mb-10">
+            <div className="h-px bg-amber-600 mx-auto mb-6 w-20"></div>
+            <h2 className="font-cormorant text-3xl md:text-4xl font-light mb-4 text-stone-800">
+              The Shop
+            </h2>
+            <p className="text-lg text-stone-600 font-light max-w-2xl mx-auto leading-relaxed">
+              No artworks available at the moment. Please check back later.
+            </p>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="py-12 bg-white overflow-hidden">
@@ -271,7 +325,7 @@ const Shop = () => {
           <div className="grid grid-cols-2 gap-4 sm:gap-6">
             {shopItems.map((item, index) => (
               <motion.div
-                key={item.name}
+                key={item._id || item.id}
                 initial={{ opacity: 0, y: 40 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
@@ -282,16 +336,19 @@ const Shop = () => {
                   transition: { duration: 0.3 }
                 }}
               >
-                <Link to={item.link} className="block">
+                <Link to={`/product/${item._id || item.id}`} className="block">
                   <div className="relative overflow-hidden aspect-[4/5] mb-3 rounded-lg shadow-lg">
                     <motion.img
-                      src={item.image}
-                      alt={item.name}
+                      src={item.images?.[0] || item.image || '/images/placeholder.jpg'}
+                      alt={item.name || item.title}
                       className="w-full h-full object-cover"
                       initial={{ filter: "grayscale(100%)" }}
                       whileInView={{ filter: "grayscale(0%)" }}
                       viewport={{ once: false, amount: 0.4 }}
                       transition={{ duration: 1.2 }}
+                      onError={(e) => {
+                        e.target.src = '/images/placeholder.jpg';
+                      }}
                     />
 
                     <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-opacity duration-500"></div>
@@ -311,7 +368,7 @@ const Shop = () => {
 
                   <div className="space-y-1 text-center">
                     <h3 className="font-cormorant text-base sm:text-lg text-stone-800 group-hover:text-amber-700 transition-colors duration-300 leading-tight">
-                      {item.name}
+                      {item.name || item.title}
                     </h3>
 
                     <p className="text-stone-600 font-light text-xs">
@@ -319,7 +376,7 @@ const Shop = () => {
                     </p>
 
                     <p className="text-amber-700 font-medium text-sm">
-                      {item.price}
+                      ${typeof item.price === 'number' ? item.price.toLocaleString() : item.price}
                     </p>
                   </div>
                 </Link>
@@ -351,7 +408,7 @@ const Shop = () => {
             >
               {duplicatedItems.map((item, index) => (
                 <motion.div
-                  key={`${item.name}-${index}`}
+                  key={`${item._id || item.id}-${index}`}
                   initial={{ opacity: 0, y: 40 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.8, delay: (index % shopItems.length) * 0.1 }}
@@ -364,16 +421,19 @@ const Shop = () => {
                   onHoverStart={handleHoverStart}
                   onHoverEnd={handleHoverEnd}
                 >
-                  <Link to={item.link} className="block">
+                  <Link to={`/product/${item._id || item.id}`} className="block">
                     <div className="relative overflow-hidden aspect-[4/5] mb-3 rounded-lg shadow-lg">
                       <motion.img
-                        src={item.image}
-                        alt={item.name}
+                        src={item.images?.[0] || item.image || '/images/placeholder.jpg'}
+                        alt={item.name || item.title}
                         className="w-full h-full object-cover"
                         initial={{ filter: "grayscale(100%)" }}
                         whileInView={{ filter: "grayscale(0%)" }}
                         viewport={{ once: false, amount: 0.4 }}
                         transition={{ duration: 1.2 }}
+                        onError={(e) => {
+                          e.target.src = '/images/placeholder.jpg';
+                        }}
                       />
 
                       <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-opacity duration-500"></div>
@@ -393,7 +453,7 @@ const Shop = () => {
 
                     <div className="space-y-1 text-center">
                       <h3 className="font-cormorant text-lg text-stone-800 group-hover:text-amber-700 transition-colors duration-300 leading-tight">
-                        {item.name}
+                        {item.name || item.title}
                       </h3>
 
                       <p className="text-stone-600 font-light text-xs">
@@ -401,7 +461,7 @@ const Shop = () => {
                       </p>
 
                       <p className="text-amber-700 font-medium text-sm">
-                        {item.price}
+                        ${typeof item.price === 'number' ? item.price.toLocaleString() : item.price}
                       </p>
                     </div>
                   </Link>
