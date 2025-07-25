@@ -29,6 +29,7 @@
     "multer-storage-cloudinary": "^4.0.0",
     "node-modules": "^1.0.1",
     "nodemailer": "^7.0.3",
+    "path-to-regexp": "^8.2.0",
     "razorpay": "^2.9.6",
     "socket.io": "^4.8.1",
     "stripe": "^18.2.1"
