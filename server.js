@@ -29,7 +29,7 @@ app.use(
 // 🌐 CORS setup
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || "https://gurguramartco.web.app/",
+    origin: process.env.CLIENT_URL || "https://gurguramartco.web.app",
     methods: ["GET", "POST", "PUT", "DELETE"],
     credentials: true, // 🔥 Allow cookies to be sent
   })
