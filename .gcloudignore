@@ -1,0 +1,15 @@
+# Ignore node_modules (Cloud Run will install them from package.json)
+node_modules
+# Ignore test files
+__tests__/
+*.test.js
+# Ignore local config
+.env.local
+
+# Allow the main app files
+!server.js
+!package.json
+!package-lock.json
+
+# Optional: allow .env for now (remove in production)
+!.env
