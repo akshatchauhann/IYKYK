@@ -35,6 +35,8 @@ app.use(
   })
 );
 
+app.options("*", cors());
+
 // 🍪 Cookie parser (required for reading JWT from cookies)
 app.use(cookieParser());
 
