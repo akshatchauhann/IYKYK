@@ -7,11 +7,14 @@ import {
   Share2,
   Trash2,
   Star,
-  Filter,
   ArrowUpDown,
   X,
   Clock,
   Loader2,
+  Facebook,
+  Instagram,
+  Phone,
+  Copy,
 } from "lucide-react";
 
 import { Link } from "react-router-dom";
@@ -28,8 +31,6 @@ const API_BASE_URL = "http://localhost:5005";
 const Wishlist = () => {
   const [wishlistItems, setWishlistItems] = useState([]);
   const [sortBy, setSortBy] = useState("newest");
-  const [filterCategory, setFilterCategory] = useState("all");
-  const [showFilters, setShowFilters] = useState(false);
   const [selectedItems, setSelectedItems] = useState(new Set());
   const [showShareModal, setShowShareModal] = useState(false);
   const [loadingItems, setLoadingItems] = useState(new Set());
@@ -164,72 +165,8 @@ const Wishlist = () => {
     { id: "title", name: "Title A-Z" },
   ];
 
-  const categories = [
-    { id: "all", name: "All Categories", count: wishlistItems.length },
-    {
-      id: "paintings",
-      name: "Paintings",
-      count: wishlistItems.filter((item) => item.category === "Paintings")
-        .length,
-    },
-    {
-      id: "antique-maps",
-      name: "Antique Maps",
-      count: wishlistItems.filter((item) => item.category === "Antique Maps")
-        .length,
-    },
-    {
-      id: "vintage-posters",
-      name: "Vintage Posters",
-      count: wishlistItems.filter((item) => item.category === "Vintage Posters")
-        .length,
-    },
-    {
-      id: "sculptures",
-      name: "Sculptures",
-      count: wishlistItems.filter((item) => item.category === "Sculptures")
-        .length,
-    },
-    {
-      id: "fine-prints",
-      name: "Fine Prints",
-      count: wishlistItems.filter((item) => item.category === "Fine Prints")
-        .length,
-    },
-    {
-      id: "uncategorized",
-      name: "Other",
-      count: wishlistItems.filter(
-        (item) =>
-          ![
-            "Paintings",
-            "Antique Maps",
-            "Vintage Posters",
-            "Sculptures",
-            "Fine Prints",
-          ].includes(item.category)
-      ).length,
-    },
-  ];
-
   const sortedItems = useMemo(() => {
-    const filtered = wishlistItems.filter((item) => {
-      if (filterCategory === "all") return true;
-      if (filterCategory === "uncategorized") {
-        return ![
-          "Paintings",
-          "Antique Maps",
-          "Vintage Posters",
-          "Sculptures",
-          "Fine Prints",
-        ].includes(item.category);
-      }
-      return (
-        item.category.toLowerCase().replace(/\s+/g, "-") === filterCategory
-      );
-    });
-
-    return [...filtered].sort((a, b) => {
+    return [...wishlistItems].sort((a, b) => {
       switch (sortBy) {
         case "newest":
           return new Date(b.addedDate) - new Date(a.addedDate);
@@ -247,7 +184,7 @@ const Wishlist = () => {
           return 0;
       }
     });
-  }, [wishlistItems, filterCategory, sortBy]);
+  }, [wishlistItems, sortBy]);
 
   const toggleSelection = useCallback((id) => {
     setSelectedItems((prev) => {
@@ -295,13 +232,13 @@ const Wishlist = () => {
         case "facebook":
           window.open(`https://facebook.com/sharer/sharer.php?u=${url}`);
           break;
-        case "twitter":
-          window.open(
-            `https://twitter.com/intent/tweet?text=${text}&url=${url}`
-          );
+        case "instagram":
+          // Instagram doesn't support direct URL sharing, so copy to clipboard
+          navigator.clipboard.writeText(url);
+          showSuccess("Link copied! Share it in your Instagram story or post.");
           break;
-        case "email":
-          window.location.href = `mailto:?subject=${text}&body=${url}`;
+        case "whatsapp":
+          window.open(`https://wa.me/?text=${encodeURIComponent(text + " " + url)}`);
           break;
         default:
           navigator.clipboard.writeText(url);
@@ -546,8 +483,6 @@ const Wishlist = () => {
             </h2>
             <p className="text-stone-600 font-light">
               {sortedItems.length} {sortedItems.length === 1 ? "item" : "items"}
-              {filterCategory !== "all" &&
-                ` in ${categories.find((c) => c.id === filterCategory)?.name}`}
             </p>
           </div>
 
@@ -586,67 +521,37 @@ const Wishlist = () => {
           </div>
         </motion.div>
 
-        {/* Filters and Sort */}
+        {/* Sort Only */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.1 }}
-          className="bg-white border border-stone-200 p-6 mb-8 rounded"
+          className="bg-white border border-stone-200 p-6 mb-8 rounded-lg shadow-sm"
         >
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-            <div className="flex flex-wrap items-center gap-4">
-              <button
-                onClick={() => setShowFilters(!showFilters)}
-                className="flex items-center space-x-2 px-4 py-2 border border-stone-300 hover:bg-stone-50 transition-colors rounded"
+          <div className="flex items-center space-x-3">
+            <div className="flex items-center space-x-2 text-stone-600">
+              <ArrowUpDown className="w-5 h-5" />
+              <span className="font-medium text-sm">Sort by:</span>
+            </div>
+            <div className="relative">
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                className="appearance-none bg-white border border-stone-300 hover:border-stone-400 focus:border-stone-800 focus:ring-2 focus:ring-stone-800/20 focus:outline-none px-4 py-2.5 pr-10 rounded-lg text-stone-700 font-medium text-sm min-w-[200px] cursor-pointer transition-all duration-200"
               >
-                <Filter className="w-4 h-4" />
-                <span>Filter</span>
-              </button>
-
-              <div className="flex items-center space-x-2">
-                <ArrowUpDown className="w-4 h-4 text-stone-500" />
-                <select
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value)}
-                  className="border border-stone-300 px-3 py-2 focus:border-stone-800 focus:outline-none rounded"
-                >
-                  {sortOptions.map((option) => (
-                    <option key={option.id} value={option.id}>
-                      {option.name}
-                    </option>
-                  ))}
-                </select>
+                {sortOptions.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.name}
+                  </option>
+                ))}
+              </select>
+              <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                <svg className="w-4 h-4 text-stone-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                </svg>
               </div>
             </div>
           </div>
-
-          <AnimatePresence>
-            {showFilters && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: "auto" }}
-                exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.3 }}
-                className="mt-6 pt-6 border-t border-stone-200"
-              >
-                <div className="flex flex-wrap gap-3">
-                  {categories.map((category) => (
-                    <button
-                      key={category.id}
-                      onClick={() => setFilterCategory(category.id)}
-                      className={`px-4 py-2 text-sm transition-colors rounded ${
-                        filterCategory === category.id
-                          ? "bg-stone-800 text-white"
-                          : "border border-stone-300 text-stone-700 hover:bg-stone-50"
-                      }`}
-                    >
-                      {category.name} ({category.count})
-                    </button>
-                  ))}
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
         </motion.div>
 
         {/* Wishlist Items - Grid View Only */}
@@ -656,14 +561,10 @@ const Wishlist = () => {
               <Heart className="w-12 h-12 text-stone-400" />
             </div>
             <h3 className="font-serif text-3xl text-stone-800 mb-4">
-              {filterCategory === "all"
-                ? "Your wishlist is empty"
-                : "No items in this category"}
+              Your wishlist is empty
             </h3>
             <p className="text-stone-600 mb-8 max-w-md mx-auto leading-relaxed">
-              {filterCategory === "all"
-                ? "Save artworks you love to build your perfect collection."
-                : "No items found in this category. Try browsing other categories."}
+              Save artworks you love to build your perfect collection.
             </p>
             <Link to="/shop">
               <button className="inline-flex items-center space-x-3 px-8 py-4 bg-stone-900 text-white hover:bg-stone-800 transition-colors rounded">
@@ -780,23 +681,35 @@ const Wishlist = () => {
                   {
                     platform: "facebook",
                     name: "Facebook",
-                    color: "bg-blue-600",
+                    icon: Facebook,
                   },
-                  { platform: "twitter", name: "Twitter", color: "bg-sky-500" },
-                  { platform: "email", name: "Email", color: "bg-stone-600" },
+                  { 
+                    platform: "instagram", 
+                    name: "Instagram", 
+                    icon: Instagram,
+                  },
+                  { 
+                    platform: "whatsapp", 
+                    name: "WhatsApp", 
+                    icon: () => (
+                      <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893A11.821 11.821 0 0020.885 3.488"/>
+                      </svg>
+                    ),
+                  },
                   {
                     platform: "copy",
                     name: "Copy Link",
-                    color: "bg-amber-600",
+                    icon: Copy,
                   },
-                ].map(({ platform, name, color }) => (
+                ].map(({ platform, name, icon: Icon }) => (
                   <button
                     key={platform}
                     onClick={() => shareWishlist(platform)}
                     className="flex items-center space-x-3 p-4 border border-stone-200 hover:bg-stone-50 transition-colors rounded"
                   >
-                    <div className={`w-8 h-8 ${color} rounded-full`}></div>
-                    <span className="font-medium">{name}</span>
+                    <Icon className="w-5 h-5 text-stone-600" />
+                    <span className="font-medium text-stone-700">{name}</span>
                   </button>
                 ))}
               </div>
