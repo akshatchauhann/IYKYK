@@ -48,8 +48,10 @@ const server = http.createServer(app);
 
 const io = require("socket.io")(server, {
   cors: {
-    origin: process.env.CLIENT_URL || "http://localhost:5173",
-    methods: ["GET", "POST"],
+    origin:
+      process.env.CLIENT_URL ||
+      "https://gurugramartco-156182032376.asia-south2.run.app",
+    methods: ["GET", "POST", "PUT", "DELETE"],
     credentials: true,
   },
 });

@@ -91,7 +91,7 @@ exports.verifyOtpAndRegister = async (req, res) => {
 
     res.cookie("accessToken", token, {
       httpOnly: true,
-      secure: false,
+      secure: true,
       sameSite: "Lax",
       maxAge: 24 * 60 * 60 * 1000,
     });
@@ -136,7 +136,7 @@ exports.login = async (req, res) => {
 
     res.cookie("accessToken", token, {
       httpOnly: true,
-      secure: false,
+      secure: true,
       sameSite: "Lax",
       maxAge: 24 * 60 * 60 * 1000, // 1 day
     });
@@ -160,7 +160,7 @@ exports.logout = (req, res) => {
   try {
     res.clearCookie("accessToken", {
       httpOnly: true,
-      secure: false,
+      secure: true,
       sameSite: "Lax",
       maxAge: 24 * 60 * 60 * 1000, // 1 day
     });
