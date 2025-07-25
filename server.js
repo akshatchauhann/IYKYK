@@ -86,14 +86,14 @@ function safeUse(path, router) {
 }
 
 // ✅ Routes
-app.safeUse("/payments", require("./routes/paymentRoutes"));
-app.safeUse("/users", require("./routes/userRoutes"));
-app.safeUse("/admin", require("./routes/admin/adminRoutes"));
-app.safeUse("/addresses", require("./routes/addressRoutes"));
-app.safeUse("/cart", require("./routes/cartRoutes"));
-app.safeUse("/orders", require("./routes/orderRoutes"));
-app.safeUse("/products", require("./routes/productRoutes"));
-app.safeUse("/wishlist", require("./routes/wishlistRoutes"));
+safeUse("/payments", require("./routes/paymentRoutes"));
+safeUse("/users", require("./routes/userRoutes"));
+safeUse("/admin", require("./routes/admin/adminRoutes"));
+safeUse("/addresses", require("./routes/addressRoutes"));
+safeUse("/cart", require("./routes/cartRoutes"));
+safeUse("/orders", require("./routes/orderRoutes"));
+safeUse("/products", require("./routes/productRoutes"));
+safeUse("/wishlist", require("./routes/wishlistRoutes"));
 
 // ✅ Default route
 app.get("/", (req, res) => {
