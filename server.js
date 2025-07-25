@@ -10,6 +10,8 @@ const connectDB = require("./connection/mongodb");
 const initSocket = require("./services/socketService");
 const adminSocketService = require("./services/adminSocketService");
 
+const PORT = process.env.PORT || 8080;
+
 // 🚀 Connect to DB
 connectDB();
 
@@ -98,7 +100,6 @@ app.use((err, req, res, next) => {
 });
 
 // 🚀 Start server
-const PORT = process.env.PORT || 8080;
 server.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`);
 });
