@@ -68,6 +68,29 @@ const UserProfile = () => {
 
   const handleSave = async () => {
     try {
+      // If email is changed
+      if (formData.email !== originalEmail) {
+        const res = await fetch(`${BASE_URL}/users/update`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ email: formData.email }),
+        });
+
+        const data = await res.json();
+
+        if (res.ok) {
+          setNewEmail(formData.email); // Store intended new email
+          setEmailVerificationPending(true);
+          alert("OTP sent to your current email. Please verify to continue.");
+        } else {
+          throw new Error(data.message);
+        }
+
+        return;
+      }
+
+      // Regular update (no email change)
       const res = await fetch(`${BASE_URL}/users/update`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -75,15 +98,16 @@ const UserProfile = () => {
         body: JSON.stringify(formData),
       });
 
-      if (!res.ok) throw new Error("Update failed");
-
       const result = await res.json();
+      if (!res.ok) throw new Error(result.message);
+
       setUserData(result.user);
+      setOriginalEmail(result.user.email);
       setEditingProfile(false);
       alert("Profile updated successfully!");
     } catch (err) {
       console.error("Update error:", err);
-      alert("Failed to update profile.");
+      alert(err.message || "Failed to update profile.");
     }
   };
 
@@ -277,6 +301,63 @@ const UserProfile = () => {
                         Changes
                       </button>
                     </div>
+                    {emailVerificationPending && (
+                      <div className="col-span-full mt-6 p-4 border border-amber-300 rounded-lg bg-amber-50">
+                        <h3 className="text-stone-800 font-semibold mb-2">
+                          Verify Email Change
+                        </h3>
+                        <p className="text-sm text-stone-600 mb-4">
+                          Enter the OTP sent to your current email to confirm
+                          change to{" "}
+                          <span className="font-medium">{newEmail}</span>
+                        </p>
+                        <input
+                          type="text"
+                          value={otp}
+                          onChange={(e) => setOtp(e.target.value)}
+                          placeholder="Enter OTP"
+                          className="w-full px-4 py-2 border border-stone-300 rounded-md mb-4"
+                        />
+                        <button
+                          onClick={async () => {
+                            try {
+                              const res = await fetch(
+                                `${BASE_URL}/users/verify-email-change`,
+                                {
+                                  method: "POST",
+                                  headers: {
+                                    "Content-Type": "application/json",
+                                  },
+                                  credentials: "include",
+                                  body: JSON.stringify({ otp, newEmail }),
+                                }
+                              );
+
+                              const result = await res.json();
+                              if (!res.ok) throw new Error(result.message);
+
+                              setUserData((prev) => ({
+                                ...prev,
+                                email: result.email,
+                              }));
+                              setOriginalEmail(result.email);
+                              setFormData((prev) => ({
+                                ...prev,
+                                email: result.email,
+                              }));
+                              setEmailVerificationPending(false);
+                              setOtp("");
+                              alert("Email updated successfully!");
+                            } catch (err) {
+                              alert(err.message || "OTP verification failed");
+                            }
+                          }}
+                          className="px-6 py-2 bg-amber-600 text-white rounded hover:bg-amber-700"
+                        >
+                          Verify OTP
+                        </button>
+                      </div>
+                    )}
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
