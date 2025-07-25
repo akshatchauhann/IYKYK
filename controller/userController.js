@@ -169,6 +169,9 @@ exports.logout = (req, res) => {
   }
 };
 
+const otpStore = require("../utils/otpStore");
+const { sendEmail } = require("../services/notificationService");
+
 exports.updateProfile = async (req, res) => {
   try {
     const userId = req.user._id;
@@ -177,8 +180,26 @@ exports.updateProfile = async (req, res) => {
     const user = await User.findById(userId);
     if (!user) return res.status(404).json({ message: "User not found" });
 
+    // Check if user is changing email
+    if (email && email !== user.email) {
+      const otp = Math.floor(100000 + Math.random() * 900000);
+      otpStore.set(user.email, otp); // store OTP against current email
+
+      // Send OTP to current email
+      await sendEmail({
+        to: user.email,
+        subject: "Email Change Verification",
+        text: `Your OTP to confirm email change is ${otp}. It is valid for 10 minutes.`,
+      });
+
+      return res.status(200).json({
+        message: "OTP sent to your current email. Please verify to proceed.",
+        step: "verify-email-change",
+      });
+    }
+
+    // Proceed with regular updates
     if (name) user.name = name;
-    if (email) user.email = email;
     if (phone) user.phone = phone;
     if (password) user.password = password;
 
@@ -192,12 +213,47 @@ exports.updateProfile = async (req, res) => {
         email: user.email,
         phone: user.phone,
         role: user.role,
+        createdAt: user.createdAt,
       },
     });
   } catch (err) {
     res
       .status(500)
       .json({ message: "Profile update failed", error: err.message });
+  }
+};
+
+exports.verifyEmailChangeOtp = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    const { otp, newEmail } = req.body;
+
+    const user = await User.findById(userId);
+    if (!user) return res.status(404).json({ message: "User not found" });
+
+    const isValid = otpStore.isValid(user.email, otp);
+    if (!isValid) {
+      return res.status(400).json({ message: "Invalid or expired OTP" });
+    }
+
+    // Check if newEmail already exists
+    const existing = await User.findOne({ email: newEmail });
+    if (existing) {
+      return res.status(400).json({ message: "This email is already in use" });
+    }
+
+    user.email = newEmail;
+    await user.save();
+    otpStore.remove(user.email); // clear OTP
+
+    res.json({
+      message: "Email updated successfully",
+      email: user.email,
+    });
+  } catch (err) {
+    res
+      .status(500)
+      .json({ message: "OTP verification failed", error: err.message });
   }
 };
 
