@@ -46,6 +46,7 @@ exports.sendOtp = async (req, res) => {
 exports.verifyOtpAndRegister = async (req, res) => {
   try {
     const { email, otp, name, password } = req.body;
+
     const isValid = otpStore.isValid(email, otp);
 
     if (!isValid) {
@@ -186,7 +187,7 @@ exports.updateProfile = async (req, res) => {
       await sendEmail({
         to: user.email,
         subject: "Email Change Verification",
-        text: `Your OTP to confirm email change is ${otp}. It is valid for 10 minutes.`,
+        html: `Your OTP to confirm email change is ${otp}. It is valid for 10 minutes.`,
       });
 
       return res.status(200).json({
@@ -228,6 +229,10 @@ exports.verifyEmailChangeOtp = async (req, res) => {
     const user = await User.findById(userId);
     if (!user) return res.status(404).json({ message: "User not found" });
 
+    console.log("user.email =", user.email);
+    console.log("OTP submitted =", otp);
+    console.log("OTP stored =", otpStore.get(user.email));
+
     const isValid = otpStore.isValid(user.email, otp);
     if (!isValid) {
       return res.status(400).json({ message: "Invalid or expired OTP" });
@@ -239,9 +244,11 @@ exports.verifyEmailChangeOtp = async (req, res) => {
       return res.status(400).json({ message: "This email is already in use" });
     }
 
+    const oldEmail = user.email;
+
     user.email = newEmail;
     await user.save();
-    otpStore.remove(user.email); // clear OTP
+    otpStore.remove(oldEmail); // clear OTP
 
     res.json({
       message: "Email updated successfully",

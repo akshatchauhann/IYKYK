@@ -46,7 +46,8 @@ function remove(email) {
  */
 function isValid(email, otp) {
   const record = get(email);
-  return record && record.otp === otp;
+  const now = Date.now();
+  return record && String(record.otp) === String(otp) && record.expiresAt > now;
 }
 
 module.exports = { set, get, remove, isValid };
