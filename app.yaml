@@ -1,0 +1,13 @@
+runtime: nodejs18
+
+# Optional: Ensure dependencies are installed using the lock file
+entrypoint: npm ci && npm start
+
+# Optional: Set environment variables
+env_variables:
+  NODE_ENV: "production"
+  PORT: "8080"
+# Optional: App Engine will serve static files from here
+# handlers:
+#   - url: /.*
+#     script: auto
