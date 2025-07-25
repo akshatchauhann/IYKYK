@@ -21,6 +21,11 @@ const UserProfile = () => {
     password: "",
   });
   const [userData, setUserData] = useState(null);
+  const [originalEmail, setOriginalEmail] = useState(""); // For OTP comparison
+  const [emailVerificationPending, setEmailVerificationPending] =
+    useState(false);
+  const [otp, setOtp] = useState("");
+  const [newEmail, setNewEmail] = useState("");
 
   const BASE_URL = "http://localhost:5005";
 
@@ -33,6 +38,7 @@ const UserProfile = () => {
         });
         const data = await res.json();
         setUserData(data.user);
+        setOriginalEmail(data.user.email); // Add this
         setFormData({
           name: data.user.name || "",
           email: data.user.email || "",
@@ -122,11 +128,14 @@ const UserProfile = () => {
               <div className="p-6 border-b border-stone-100 bg-gradient-to-br from-amber-50/50 to-stone-50">
                 <div className="flex items-center space-x-4">
                   <div className="relative">
-                    <img
-                      src={userData.avatar}
-                      alt={userData.name}
-                      className="w-16 h-16 rounded-full object-cover border-2 border-amber-200"
-                    />
+                    <div className="w-16 h-16 rounded-full bg-amber-200 flex items-center justify-center text-stone-800 font-semibold text-xl border-2 border-amber-300">
+                      {userData?.name
+                        ?.split(" ")
+                        .map((n) => n[0])
+                        .join("")
+                        .toUpperCase()}
+                    </div>
+
                     <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-green-500 rounded-full border-2 border-white"></div>
                   </div>
                   <div>
@@ -134,7 +143,17 @@ const UserProfile = () => {
                       {userData.name}
                     </h3>
                     <p className="text-sm text-stone-600">
-                      Member since {userData.memberSince || "N/A"}
+                      Member since{" "}
+                      {userData?.createdAt
+                        ? new Date(userData.createdAt).toLocaleDateString(
+                            "en-IN",
+                            {
+                              year: "numeric",
+                              month: "long",
+                              day: "numeric",
+                            }
+                          )
+                        : "N/A"}
                     </p>
                   </div>
                 </div>
@@ -275,8 +294,17 @@ const UserProfile = () => {
                     </div>
                     <div>
                       <p className="text-sm text-stone-600">Member Since</p>
-                      <p className="text-lg text-stone-800">
-                        {userData.memberSince}
+                      <p className="text-sm text-stone-600">
+                        {userData?.createdAt
+                          ? new Date(userData.createdAt).toLocaleDateString(
+                              "en-IN",
+                              {
+                                year: "numeric",
+                                month: "long",
+                                day: "numeric",
+                              }
+                            )
+                          : "N/A"}
                       </p>
                     </div>
                   </div>
