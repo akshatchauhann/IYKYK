@@ -20,27 +20,37 @@ const app = express();
 app.use(
   rateLimit({
     windowMs: 15 * 60 * 1000, // 15 mins
-    max: 100, // limit each IP to 100 requests per windowMs
+    max: 100, // limit each IP to 100 requests per window
     standardHeaders: true,
     legacyHeaders: false,
   })
 );
 
 // 🌐 CORS setup
+const allowedOrigins = [
+  "https://gurguramartco.web.app",
+  "https://www.gurguramartco.web.app", // optional
+];
+
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || "https://gurguramartco.web.app",
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error("CORS not allowed from this origin"));
+      }
+    },
     methods: ["GET", "POST", "PUT", "DELETE"],
-    credentials: true, // 🔥 Allow cookies to be sent
+    credentials: true,
   })
 );
 
+// Make sure to handle preflight requests (OPTIONS)
 app.options("*", cors());
 
-// 🍪 Cookie parser (required for reading JWT from cookies)
+// 🍪 Middleware
 app.use(cookieParser());
-
-// 🧠 Other Middlewares
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(morgan("dev"));
@@ -48,11 +58,9 @@ app.use(morgan("dev"));
 // 🔌 Create HTTP server & Socket.IO
 const server = http.createServer(app);
 
-const io = require("socket.io")(server, {
+const io = socketio(server, {
   cors: {
-    origin:
-      process.env.CLIENT_URL ||
-      "https://gurugramartco-156182032376.asia-south2.run.app",
+    origin: allowedOrigins,
     methods: ["GET", "POST", "PUT", "DELETE"],
     credentials: true,
   },
@@ -83,11 +91,12 @@ app.get("/", (req, res) => {
 
 // 🔥 Global error handler
 app.use((err, req, res, next) => {
-  console.error(err);
+  console.error("❌ Global Error:", err.message);
   res
     .status(err.status || 500)
     .json({ message: err.message || "Server Error" });
 });
+
 // 🚀 Start server
 const PORT = process.env.PORT || 8080;
 server.listen(PORT, () => {
