@@ -169,9 +169,6 @@ exports.logout = (req, res) => {
   }
 };
 
-const otpStore = require("../utils/otpStore");
-const { sendEmail } = require("../services/notificationService");
-
 exports.updateProfile = async (req, res) => {
   try {
     const userId = req.user._id;
