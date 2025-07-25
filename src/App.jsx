@@ -1,4 +1,5 @@
 import { Routes, Route, useLocation, Navigate } from "react-router-dom";
+import { useState, useEffect } from "react";
 import Navbar from "./components/common/Navbar";
 import CustomCursor from "./components/animations/CustomCursor";
 import ScrollToTop from "./components/common/ScrollToTop";
