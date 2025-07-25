@@ -18,10 +18,13 @@ const Settings = () => {
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        const res = await fetch("http://localhost:5005/users/getMe", {
-          method: "GET",
-          credentials: "include", // important for cookies
-        });
+        const res = await fetch(
+          "https://kalaswati-156182032376.asia-south2.run.app/users/getMe",
+          {
+            method: "GET",
+            credentials: "include", // important for cookies
+          }
+        );
         const data = await res.json();
         if (res.ok && data.user) {
           const { name, email, phone } = data.user;
@@ -57,14 +60,17 @@ const Settings = () => {
     const updatedName = `${firstName} ${lastName}`;
 
     try {
-      const res = await fetch("http://localhost:5005/users/updateProfile", {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "include",
-        body: JSON.stringify({ name: updatedName, email, phone }),
-      });
+      const res = await fetch(
+        "https://kalaswati-156182032376.asia-south2.run.app/users/updateProfile",
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
+          body: JSON.stringify({ name: updatedName, email, phone }),
+        }
+      );
 
       if (res.ok) {
         setShowNotification(true);

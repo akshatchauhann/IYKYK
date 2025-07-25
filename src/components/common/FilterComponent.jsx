@@ -15,7 +15,9 @@ const FilterComponent = ({
       setLoading(true);
       setError(null);
       try {
-        const response = await fetch("http://localhost:5005/products/categories");
+        const response = await fetch(
+          "https://kalaswati-156182032376.asia-south2.run.app/products/categories"
+        );
         if (!response.ok) {
           throw new Error("Failed to fetch categories");
         }
@@ -41,10 +43,7 @@ const FilterComponent = ({
 
   // Find the selected category object to get its subcategories
   const selectedCategoryObj =
-    categories.find(
-      (cat) =>
-        (cat.slug || cat.id) === selectedFilter
-    ) || null;
+    categories.find((cat) => (cat.slug || cat.id) === selectedFilter) || null;
 
   const normalize = (str) => str?.toLowerCase().replace(/\s+/g, "-") || "";
 
@@ -82,33 +81,35 @@ const FilterComponent = ({
         ))}
       </div>
 
-      {selectedCategoryObj && selectedCategoryObj.subcategories && selectedCategoryObj.subcategories.length > 0 && (
-        <div className="flex flex-wrap gap-3">
-          <button
-            onClick={() => onSubcategoryChange("all")}
-            className={`px-4 py-2 text-sm transition-all duration-300 ${
-              selectedSubcategory === "all"
-                ? "bg-stone-800 text-white"
-                : "bg-white border border-stone-200 hover:border-stone-300 text-stone-700"
-            }`}
-          >
-            All Subcategories
-          </button>
-          {selectedCategoryObj.subcategories.map((subcategory) => (
+      {selectedCategoryObj &&
+        selectedCategoryObj.subcategories &&
+        selectedCategoryObj.subcategories.length > 0 && (
+          <div className="flex flex-wrap gap-3">
             <button
-              key={subcategory}
-              onClick={() => onSubcategoryChange(subcategory)}
+              onClick={() => onSubcategoryChange("all")}
               className={`px-4 py-2 text-sm transition-all duration-300 ${
-                normalize(selectedSubcategory) === normalize(subcategory)
+                selectedSubcategory === "all"
                   ? "bg-stone-800 text-white"
                   : "bg-white border border-stone-200 hover:border-stone-300 text-stone-700"
               }`}
             >
-              {subcategory}
+              All Subcategories
             </button>
-          ))}
-        </div>
-      )}
+            {selectedCategoryObj.subcategories.map((subcategory) => (
+              <button
+                key={subcategory}
+                onClick={() => onSubcategoryChange(subcategory)}
+                className={`px-4 py-2 text-sm transition-all duration-300 ${
+                  normalize(selectedSubcategory) === normalize(subcategory)
+                    ? "bg-stone-800 text-white"
+                    : "bg-white border border-stone-200 hover:border-stone-300 text-stone-700"
+                }`}
+              >
+                {subcategory}
+              </button>
+            ))}
+          </div>
+        )}
     </div>
   );
 };

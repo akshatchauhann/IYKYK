@@ -17,7 +17,7 @@ const SearchComponent = ({ mode = "desktop" }) => {
   const fetchSearchSuggestions = async (query) => {
     try {
       const res = await fetch(
-        `http://localhost:5005/products/search?query=${encodeURIComponent(
+        `https://kalaswati-156182032376.asia-south2.run.app/products/search?query=${encodeURIComponent(
           query
         )}`,
         { credentials: "include" }

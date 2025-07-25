@@ -275,7 +275,8 @@ const Shop = () => {
 
     const matchesSubcategory =
       selectedSubcategory === "all" ||
-      normalizeStr(artwork?.category?.sub) === normalizeStr(selectedSubcategory);
+      normalizeStr(artwork?.category?.sub) ===
+        normalizeStr(selectedSubcategory);
 
     const matchesSearch =
       !query ||
@@ -313,13 +314,13 @@ const Shop = () => {
 
   const normalize = (str) => str?.toLowerCase().replace(/\s+/g, "-") || "";
 
- const handleFilterChange = (filterId) => {
-  const normalizedFilter = normalize(filterId);
-  setSelectedFilter(normalizedFilter); // immediate UI feedback
-  setTimeout(() => {
-    updateURL(normalizedFilter, "all", searchQuery, sortBy);
-  }, 10); // small delay to avoid override
-};
+  const handleFilterChange = (filterId) => {
+    const normalizedFilter = normalize(filterId);
+    setSelectedFilter(normalizedFilter); // immediate UI feedback
+    setTimeout(() => {
+      updateURL(normalizedFilter, "all", searchQuery, sortBy);
+    }, 10); // small delay to avoid override
+  };
 
   const handleSubcategoryChange = (subcategory) => {
     const normalizedSubcategory = normalize(subcategory);
@@ -413,7 +414,9 @@ const Shop = () => {
       setFetchError(null);
 
       try {
-        const response = await fetch("http://localhost:5005/products");
+        const response = await fetch(
+          "https://kalaswati-156182032376.asia-south2.run.app/products"
+        );
         if (!response.ok) {
           throw new Error("Failed to fetch artworks");
         }
@@ -683,8 +686,6 @@ const Shop = () => {
                         {artwork.discount}% OFF
                       </div>
                     )}
-
-                
 
                     <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-opacity duration-500" />
 

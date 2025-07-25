@@ -16,13 +16,16 @@ const AdminSignup = () => {
     setError("");
 
     try {
-      const res = await fetch("http://localhost:5005/users/register/send-otp", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ email }),
-      });
+      const res = await fetch(
+        "https://kalaswati-156182032376.asia-south2.run.app/users/register/send-otp",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ email }),
+        }
+      );
 
       const data = await res.json();
       if (!res.ok) throw new Error(data.message);
@@ -39,13 +42,16 @@ const AdminSignup = () => {
     setError("");
 
     try {
-      const res = await fetch("http://localhost:5005/admin/register", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ email, otp, name, password, role }),
-      });
+      const res = await fetch(
+        "https://kalaswati-156182032376.asia-south2.run.app/admin/register",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ email, otp, name, password, role }),
+        }
+      );
 
       const data = await res.json();
       if (!res.ok) throw new Error(data.message);

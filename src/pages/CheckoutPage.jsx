@@ -77,12 +77,15 @@ const Checkout = () => {
   // Address management functions
   const handleAddAddress = async () => {
     try {
-      const res = await fetch("http://localhost:5005/addresses", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify(addressForm),
-      });
+      const res = await fetch(
+        "https://kalaswati-156182032376.asia-south2.run.app/addresses",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify(addressForm),
+        }
+      );
 
       if (res.ok) {
         const newAddress = await res.json();
@@ -113,7 +116,7 @@ const Checkout = () => {
   const handleEditAddress = async () => {
     try {
       const res = await fetch(
-        `http://localhost:5005/addresses/${editingAddress._id}`,
+        `https://kalaswati-156182032376.asia-south2.run.app/addresses/${editingAddress._id}`,
         {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
@@ -155,10 +158,13 @@ const Checkout = () => {
 
   const handleDeleteAddress = async (addressId) => {
     try {
-      const res = await fetch(`http://localhost:5005/addresses/${addressId}`, {
-        method: "DELETE",
-        credentials: "include",
-      });
+      const res = await fetch(
+        `https://kalaswati-156182032376.asia-south2.run.app/addresses/${addressId}`,
+        {
+          method: "DELETE",
+          credentials: "include",
+        }
+      );
 
       if (res.ok) {
         setSavedAddresses((prev) =>
@@ -230,9 +236,12 @@ const Checkout = () => {
     // Fetch addresses
     const fetchAddresses = async () => {
       try {
-        const res = await fetch("http://localhost:5005/addresses", {
-          credentials: "include",
-        });
+        const res = await fetch(
+          "https://kalaswati-156182032376.asia-south2.run.app/addresses",
+          {
+            credentials: "include",
+          }
+        );
 
         if (!res.ok) throw new Error("Failed to fetch addresses");
         const data = await res.json();
@@ -256,19 +265,25 @@ const Checkout = () => {
     };
 
     if (paymentMethod === "cod") {
-      const res = await fetch("http://localhost:5005/payments/cod", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify(orderPayload),
-      });
+      const res = await fetch(
+        "https://kalaswati-156182032376.asia-south2.run.app/payments/cod",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify(orderPayload),
+        }
+      );
       if (res.ok) showNotification("✅ Order placed via COD!", "success");
     } else {
       // Use init order API to get orderId
-      const initRes = await fetch("http://localhost:5005/orders/init", {
-        method: "POST",
-        credentials: "include",
-      });
+      const initRes = await fetch(
+        "https://kalaswati-156182032376.asia-south2.run.app/orders/init",
+        {
+          method: "POST",
+          credentials: "include",
+        }
+      );
 
       if (!initRes.ok) {
         showNotification("Failed to initialize order", "error");
@@ -280,7 +295,7 @@ const Checkout = () => {
 
       // Use existing create order API with the orderId from init API
       const createOrderRes = await fetch(
-        `http://localhost:5005/payments/create/${orderId}`,
+        `https://kalaswati-156182032376.asia-south2.run.app/payments/create/${orderId}`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -303,7 +318,9 @@ const Checkout = () => {
       const createOrderData = await createOrderRes.json();
 
       if (createOrderData && createOrderData.razorpayOrder) {
-        const keyRes = await fetch("http://localhost:5005/payments/key");
+        const keyRes = await fetch(
+          "https://kalaswati-156182032376.asia-south2.run.app/payments/key"
+        );
         const keyData = await keyRes.json();
         const razorpayKey = keyData.key || "YOUR_RAZORPAY_KEY";
 
@@ -315,17 +332,20 @@ const Checkout = () => {
           description: "Order Payment",
           order_id: createOrderData.razorpayOrder.id,
           handler: function (response) {
-            fetch("http://localhost:5005/payments/verify", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              credentials: "include",
-              body: JSON.stringify({
-                razorpay_order_id: response.razorpay_order_id,
-                razorpay_payment_id: response.razorpay_payment_id,
-                razorpay_signature: response.razorpay_signature,
-                orderDetails: orderPayload,
-              }),
-            }).then(() => showNotification("🎉 Payment Success!", "success"));
+            fetch(
+              "https://kalaswati-156182032376.asia-south2.run.app/payments/verify",
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                credentials: "include",
+                body: JSON.stringify({
+                  razorpay_order_id: response.razorpay_order_id,
+                  razorpay_payment_id: response.razorpay_payment_id,
+                  razorpay_signature: response.razorpay_signature,
+                  orderDetails: orderPayload,
+                }),
+              }
+            ).then(() => showNotification("🎉 Payment Success!", "success"));
           },
           theme: { color: "#f59e0b" },
         };
@@ -599,7 +619,7 @@ const Checkout = () => {
                         try {
                           // Fetch Razorpay key from backend
                           const keyRes = await fetch(
-                            "http://localhost:5005/payments/key"
+                            "https://kalaswati-156182032376.asia-south2.run.app/payments/key"
                           );
                           const keyData = await keyRes.json();
                           const razorpayKey =
@@ -607,7 +627,7 @@ const Checkout = () => {
 
                           // Create order in backend
                           const orderRes = await fetch(
-                            "http://localhost:5005/orders",
+                            "https://kalaswati-156182032376.asia-south2.run.app/orders",
                             {
                               method: "POST",
                               headers: { "Content-Type": "application/json" },
@@ -644,7 +664,7 @@ const Checkout = () => {
 
                           // Create Razorpay order on backend
                           const res = await fetch(
-                            `http://localhost:5005/payments/create/${orderId}`,
+                            `https://kalaswati-156182032376.asia-south2.run.app/payments/create/${orderId}`,
                             {
                               method: "POST",
                               headers: { "Content-Type": "application/json" },
@@ -675,36 +695,45 @@ const Checkout = () => {
                               description: "Order Payment",
                               order_id: data.razorpayOrder.id,
                               handler: function (response) {
-                                fetch("http://localhost:5005/payments/verify", {
-                                  method: "POST",
-                                  headers: {
-                                    "Content-Type": "application/json",
-                                  },
-                                  credentials: "include",
-                                  body: JSON.stringify({
-                                    razorpay_order_id:
-                                      response.razorpay_order_id,
-                                    razorpay_payment_id:
-                                      response.razorpay_payment_id,
-                                    razorpay_signature:
-                                      response.razorpay_signature,
-                                    orderDetails: {
-                                      orderId,
-                                      items: cartItems,
-                                      total,
+                                fetch(
+                                  "https://kalaswati-156182032376.asia-south2.run.app/payments/verify",
+                                  {
+                                    method: "POST",
+                                    headers: {
+                                      "Content-Type": "application/json",
                                     },
-                                  }),
-                                }).then(async () => {
-                                     // ✅ Clear the cart after successful payment
-                                     await fetch("http://localhost:5005/cart/clear", {
-                                       method: "DELETE",
-                                       credentials: "include",
-                                     });
-                                 
-                                     // Update frontend state
-                                     setCartItems([]);
-                                     setActiveStep(2);
-                                     showNotification("🎉 Payment Success!", "success");
+                                    credentials: "include",
+                                    body: JSON.stringify({
+                                      razorpay_order_id:
+                                        response.razorpay_order_id,
+                                      razorpay_payment_id:
+                                        response.razorpay_payment_id,
+                                      razorpay_signature:
+                                        response.razorpay_signature,
+                                      orderDetails: {
+                                        orderId,
+                                        items: cartItems,
+                                        total,
+                                      },
+                                    }),
+                                  }
+                                ).then(async () => {
+                                  // ✅ Clear the cart after successful payment
+                                  await fetch(
+                                    "https://kalaswati-156182032376.asia-south2.run.app/cart/clear",
+                                    {
+                                      method: "DELETE",
+                                      credentials: "include",
+                                    }
+                                  );
+
+                                  // Update frontend state
+                                  setCartItems([]);
+                                  setActiveStep(2);
+                                  showNotification(
+                                    "🎉 Payment Success!",
+                                    "success"
+                                  );
                                 });
                               },
                               theme: { color: "#f59e0b" },

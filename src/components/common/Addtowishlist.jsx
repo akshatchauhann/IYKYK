@@ -2,7 +2,8 @@
 import { useState } from "react";
 
 // ✅ Backend URL
-const API_BASE_URL = "http://localhost:5005/wishlist";
+const API_BASE_URL =
+  "https://kalaswati-156182032376.asia-south2.run.app/wishlist";
 
 // ✅ Handle all fetch responses
 const handleApiResponse = async (response) => {

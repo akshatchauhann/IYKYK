@@ -17,14 +17,17 @@ const AdminLogin = () => {
     setError("");
 
     try {
-      const res = await fetch("http://localhost:5005/admin/login", {
-        method: "POST",
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ email, password, role }),
-      });
+      const res = await fetch(
+        "https://kalaswati-156182032376.asia-south2.run.app/admin/login",
+        {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ email, password, role }),
+        }
+      );
 
       const data = await res.json();
       if (!res.ok) throw new Error(data.message);

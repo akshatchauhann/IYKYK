@@ -26,17 +26,23 @@ export const RealTimeDataProvider = ({ children }) => {
     // Fetch initial counts from backend APIs
     const fetchInitialCounts = async () => {
       try {
-        const cartRes = await fetch("http://localhost:5005/cart/summary", { credentials: "include" });
+        const cartRes = await fetch(
+          "https://kalaswati-156182032376.asia-south2.run.app/cart/summary",
+          { credentials: "include" }
+        );
         const cartData = await cartRes.json();
         setCartCount(cartData.totalItems || 0);
 
-        const wishlistRes = await fetch("http://localhost:5005/wishlist", { credentials: "include" });
+        const wishlistRes = await fetch(
+          "https://kalaswati-156182032376.asia-south2.run.app/wishlist",
+          { credentials: "include" }
+        );
         const wishlistData = await wishlistRes.json();
         setWishlistCount(wishlistData.items ? wishlistData.items.length : 0);
 
         // Removed notifications count API call as it does not exist
         // rely on socket events for notification count updates
-        // const notifRes = await fetch("http://localhost:5005/notifications/count", { credentials: "include" });
+        // const notifRes = await fetch("https://kalaswati-156182032376.asia-south2.run.app/notifications/count", { credentials: "include" });
         // const notifData = await notifRes.json();
         // setNotificationCount(notifData.count || 0);
       } catch (err) {
@@ -73,7 +79,13 @@ export const RealTimeDataProvider = ({ children }) => {
 
   return (
     <RealTimeDataContext.Provider
-      value={{ cartCount, setCartCount, wishlistCount, setWishlistCount, notificationCount }}
+      value={{
+        cartCount,
+        setCartCount,
+        wishlistCount,
+        setWishlistCount,
+        notificationCount,
+      }}
     >
       {children}
     </RealTimeDataContext.Provider>

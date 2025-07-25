@@ -36,7 +36,7 @@ import AdminCustomers from "./components/AdminCustomers";
 import AdminAnalytics from "./components/AdminAnalytics";
 import AdminSettings from "./components/AdminSettings";
 
-const BASE_URL = "http://localhost:5005";
+const BASE_URL = "https://kalaswati-156182032376.asia-south2.run.app";
 
 // Enhanced TabsList Component with Perfect Responsiveness
 const ResponsiveTabsList = ({ children, className = "" }) => {
@@ -225,10 +225,13 @@ const AdminDashboard = () => {
     }
     console.log("AdminDashboard socket token from localStorage:", token);
 
-    const socket = io("http://localhost:5005/admin", {
-      auth: { token },
-      withCredentials: true,
-    });
+    const socket = io(
+      "https://kalaswati-156182032376.asia-south2.run.app/admin",
+      {
+        auth: { token },
+        withCredentials: true,
+      }
+    );
 
     socketRef.current = socket;
 
@@ -334,7 +337,12 @@ const AdminDashboard = () => {
       return;
     }
 
-    console.log("Adding product with mainCategory:", mainCategory, "subCategory:", subCategory);
+    console.log(
+      "Adding product with mainCategory:",
+      mainCategory,
+      "subCategory:",
+      subCategory
+    );
 
     const formData = new FormData();
 
@@ -346,11 +354,14 @@ const AdminDashboard = () => {
     productData.images.forEach((file) => formData.append("images", file));
 
     try {
-      const res = await fetch("http://localhost:5005/products", {
-        method: "POST",
-        credentials: "include",
-        body: formData,
-      });
+      const res = await fetch(
+        "https://kalaswati-156182032376.asia-south2.run.app/products",
+        {
+          method: "POST",
+          credentials: "include",
+          body: formData,
+        }
+      );
       const result = await res.json();
       if (!res.ok) throw new Error("Failed to add product");
       setProducts((prev) => [...prev, result]);
@@ -392,10 +403,10 @@ const AdminDashboard = () => {
     formData.append("category_main", mainCategory);
     formData.append("category_sub", subCategory);
     productData.images.forEach((file) => formData.append("images", file));
-    
+
     try {
       const res = await fetch(
-        `http://localhost:5005/products/${editingProduct._id}`,
+        `https://kalaswati-156182032376.asia-south2.run.app/products/${editingProduct._id}`,
         {
           method: "PUT",
           credentials: "include",
@@ -459,10 +470,13 @@ const AdminDashboard = () => {
       return;
 
     try {
-      const res = await fetch(`http://localhost:5005/products/${id}`, {
-        method: "DELETE",
-        credentials: "include", // required if using session/cookie auth
-      });
+      const res = await fetch(
+        `https://kalaswati-156182032376.asia-south2.run.app/products/${id}`,
+        {
+          method: "DELETE",
+          credentials: "include", // required if using session/cookie auth
+        }
+      );
 
       if (!res.ok) throw new Error("Failed to delete");
 

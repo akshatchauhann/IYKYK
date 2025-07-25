@@ -44,7 +44,7 @@ const Notifications = () => {
     const token = sessionStorage.getItem("token");
     if (!token) return;
 
-    socket = io("http://localhost:5005", {
+    socket = io("https://kalaswati-156182032376.asia-south2.run.app", {
       auth: { token },
       withCredentials: true,
     });

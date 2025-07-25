@@ -40,13 +40,16 @@ const Orders = () => {
   useEffect(() => {
     const fetchOrders = async () => {
       try {
-        const response = await fetch("http://localhost:5005/orders", {
-          method: "GET",
-          credentials: "include",
-          headers: {
-            "Content-Type": "application/json",
-          },
-        });
+        const response = await fetch(
+          "https://kalaswati-156182032376.asia-south2.run.app/orders",
+          {
+            method: "GET",
+            credentials: "include",
+            headers: {
+              "Content-Type": "application/json",
+            },
+          }
+        );
 
         if (!response.ok) throw new Error("Failed to fetch orders");
 
@@ -119,13 +122,16 @@ const Orders = () => {
 
   const handleViewDetails = async (orderId) => {
     try {
-      const response = await fetch(`http://localhost:5005/orders/${orderId}`, {
-        method: "GET",
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
+      const response = await fetch(
+        `https://kalaswati-156182032376.asia-south2.run.app/orders/${orderId}`,
+        {
+          method: "GET",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
 
       if (!response.ok) throw new Error("Failed to fetch order details");
 
