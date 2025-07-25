@@ -1,9 +1,7 @@
-// Addtocart.jsx - Hook + Cart API with Cookie-based Auth
-
 import { useState } from "react";
+import { useNavigate } from "react-router-dom"; // ✅ Added
 import { useRealTimeData } from "../../context/realTimeDataContext";
-
-
+import { useNotifications } from "../common/NotificationContext";
 // ✅ Backend URL
 const API_BASE_URL = "http://localhost:5005/cart";
 
@@ -20,8 +18,7 @@ const handleApiResponse = async (response) => {
 
 // ✅ Cart Service with Cookie Auth (credentials: 'include')
 export const cartService = {
-  // Add single product to cart
-  addToCart: async (productId, quantity = 1, options = {}) => {
+     addToCart: async (productId, quantity = 1, options = {}) => {
     const response = await fetch(`${API_BASE_URL}/add`, {
       method: "POST",
       credentials: "include",
@@ -37,7 +34,6 @@ export const cartService = {
     return await handleApiResponse(response);
   },
 
-  // Bulk add products to cart
   bulkAddToCart: async (items) => {
     const response = await fetch(`${API_BASE_URL}/bulkadd`, {
       method: "POST",
@@ -50,7 +46,6 @@ export const cartService = {
     return await handleApiResponse(response);
   },
 
-  // Update item quantity
   updateCartItem: async (productId, quantity) => {
     const response = await fetch(`${API_BASE_URL}/update`, {
       method: "PUT",
@@ -63,7 +58,6 @@ export const cartService = {
     return await handleApiResponse(response);
   },
 
-  // Remove product from cart
   removeFromCart: async (productId) => {
     const response = await fetch(`${API_BASE_URL}/remove/${productId}`, {
       method: "DELETE",
@@ -72,7 +66,6 @@ export const cartService = {
     return await handleApiResponse(response);
   },
 
-  // Get cart
   getCart: async () => {
     const response = await fetch(`${API_BASE_URL}`, {
       credentials: "include",
@@ -80,7 +73,6 @@ export const cartService = {
     return await handleApiResponse(response);
   },
 
-  // Clear cart
   clearCart: async () => {
     const response = await fetch(`${API_BASE_URL}/clear`, {
       method: "DELETE",
@@ -89,7 +81,6 @@ export const cartService = {
     return await handleApiResponse(response);
   },
 
-  // Apply coupon
   applyCoupon: async (couponCode) => {
     const response = await fetch(`${API_BASE_URL}/coupon`, {
       method: "POST",
@@ -102,7 +93,6 @@ export const cartService = {
     return await handleApiResponse(response);
   },
 
-  // Get cart summary
   getCartSummary: async () => {
     const response = await fetch(`${API_BASE_URL}/summary`, {
       credentials: "include",
@@ -115,8 +105,9 @@ export const cartService = {
 export const useCart = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-
   const { cartCount, setCartCount } = useRealTimeData();
+  const navigate = useNavigate(); // ✅ Added
+  const { showWarning } = useNotifications();
 
   const handleCartAction = async (action, successMessage, quantity = 0) => {
     setLoading(true);
@@ -124,12 +115,23 @@ export const useCart = () => {
 
     try {
       const result = await action();
-      if (successMessage) console.log(successMessage); // You can use toast here
+      if (successMessage) console.log(successMessage); // Toast optional
       if (quantity > 0) {
         setCartCount(cartCount + quantity);
       }
       return result;
     } catch (err) {
+      // ✅ Handle Unauthorized
+      if (
+        err.message.toLowerCase().includes("unauthorized") ||
+        err.message.toLowerCase().includes("no token")
+      ) {
+        console.warn("User not authenticated. Redirecting to login.");
+        showWarning("Please log in first");
+        navigate("/login");
+        return;
+      }
+
       setError(err.message);
       throw err;
     } finally {
@@ -141,7 +143,6 @@ export const useCart = () => {
     loading,
     error,
 
-    // Core functions
     addToCart: (productId, quantity = 1, options) =>
       handleCartAction(
         () => cartService.addToCart(productId, quantity, options),
@@ -167,7 +168,6 @@ export const useCart = () => {
         "Item removed from cart.",
         0
       ).then(() => {
-        // Decrement cart count by 1 after successful removal
         setCartCount(cartCount > 0 ? cartCount - 1 : 0);
       }),
 

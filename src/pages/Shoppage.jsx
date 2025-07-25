@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useRealTimeData } from "../context/realTimeDataContext"; // adjust path if needed
+import { useAuth } from "../context/authContext"; // ⬅️ update the path as per your project
 
 import {
   Filter,
@@ -28,6 +29,9 @@ import FilterComponent from "../components/common/FilterComponent";
 import { useNotifications } from "../components/common/NotificationContext"; // Adjust path as needed
 
 const Shop = () => {
+  const { user } = useAuth(); // ✅ get logged-in user
+  const { showWarning } = useNotifications();
+
   const [selectedFilter, setSelectedFilter] = useState("all");
   const [selectedSubcategory, setSelectedSubcategory] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
@@ -275,7 +279,8 @@ const Shop = () => {
 
     const matchesSubcategory =
       selectedSubcategory === "all" ||
-      normalizeStr(artwork?.category?.sub) === normalizeStr(selectedSubcategory);
+      normalizeStr(artwork?.category?.sub) ===
+        normalizeStr(selectedSubcategory);
 
     const matchesSearch =
       !query ||
@@ -313,13 +318,13 @@ const Shop = () => {
 
   const normalize = (str) => str?.toLowerCase().replace(/\s+/g, "-") || "";
 
- const handleFilterChange = (filterId) => {
-  const normalizedFilter = normalize(filterId);
-  setSelectedFilter(normalizedFilter); // immediate UI feedback
-  setTimeout(() => {
-    updateURL(normalizedFilter, "all", searchQuery, sortBy);
-  }, 10); // small delay to avoid override
-};
+  const handleFilterChange = (filterId) => {
+    const normalizedFilter = normalize(filterId);
+    setSelectedFilter(normalizedFilter); // immediate UI feedback
+    setTimeout(() => {
+      updateURL(normalizedFilter, "all", searchQuery, sortBy);
+    }, 10); // small delay to avoid override
+  };
 
   const handleSubcategoryChange = (subcategory) => {
     const normalizedSubcategory = normalize(subcategory);
@@ -684,8 +689,6 @@ const Shop = () => {
                       </div>
                     )}
 
-                
-
                     <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-opacity duration-500" />
 
                     <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-500">
@@ -695,6 +698,11 @@ const Shop = () => {
                           whileTap={{ scale: 0.9 }}
                           onClick={(e) => {
                             e.stopPropagation();
+                            if (!user?.email) {
+                              showWarning("Please log in to favorite items");
+                              navigate("/login");
+                              return;
+                            }
                             toggleFavorite(artwork);
                           }}
                           className="p-2 bg-white rounded-full shadow-lg hover:shadow-xl transition-shadow"
@@ -713,6 +721,12 @@ const Shop = () => {
                           whileTap={{ scale: 0.9 }}
                           onClick={(e) => {
                             e.stopPropagation();
+                            if (!user?.email) {
+                              showWarning("Please log in to view details");
+                              navigate("/login");
+                              return;
+                            }
+                            // TODO: Add view logic here if needed
                           }}
                           className="p-2 bg-white rounded-full shadow-lg hover:shadow-xl transition-shadow"
                         >
@@ -724,7 +738,12 @@ const Shop = () => {
                           whileTap={{ scale: 0.9 }}
                           onClick={(e) => {
                             e.stopPropagation();
-                            handleAddToCart(artwork);
+                            if (!user?.email) {
+                              showWarning("Please log in to add items to cart");
+                              navigate("/login"); // 🔁 Redirect if user not logged in
+                              return;
+                            }
+                            handleAddToCart(artwork); // ✅ Only call if logged in
                           }}
                           disabled={loadingItems.has(artwork._id)}
                           className="p-2 bg-stone-800 rounded-full shadow-lg hover:shadow-xl transition-shadow disabled:opacity-50 disabled:cursor-not-allowed"
