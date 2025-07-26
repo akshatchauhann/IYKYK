@@ -57,7 +57,7 @@ const CategorySection = () => {
             try {
               const categoryId = category.id || category.slug;
               const countResponse = await fetch(
-                `http://localhost:5005/products/categories/${categoryId}/count`
+                `https://gurugramartco-156182032376.asia-south2.run.app/products/categories/${categoryId}/count`
               );
 
               if (countResponse.ok) {
@@ -109,7 +109,7 @@ const CategorySection = () => {
     const interval = setInterval(async () => {
       try {
         const response = await fetch(
-          "http://localhost:5005/products/categories/counts"
+          "https://gurugramartco-156182032376.asia-south2.run.app/products/categories/counts"
         );
         if (response.ok) {
           const counts = await response.json();
