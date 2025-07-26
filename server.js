@@ -49,7 +49,7 @@ app.use(
 );
 
 // Make sure to handle preflight requests (OPTIONS)
-app.options("*", cors());
+app.options(/^\/.*$/, cors());
 
 // 🍪 Middleware
 app.use(cookieParser());
@@ -76,24 +76,15 @@ const { notifyAdmins } = adminSocketService(io);
 app.set("io", io);
 app.set("notifyAdmins", notifyAdmins);
 
-function safeUse(path, router) {
-  try {
-    console.log(`[Route Mounting] Path: '${path}'`);
-    app.use(path, router);
-  } catch (err) {
-    console.error(`[Route Error] Failed to mount '${path}':`, err.message);
-  }
-}
-
 // ✅ Routes
-safeUse("/payments", require("./routes/paymentRoutes"));
-safeUse("/users", require("./routes/userRoutes"));
-safeUse("/admin", require("./routes/admin/adminRoutes"));
-safeUse("/addresses", require("./routes/addressRoutes"));
-safeUse("/cart", require("./routes/cartRoutes"));
-safeUse("/orders", require("./routes/orderRoutes"));
-safeUse("/products", require("./routes/productRoutes"));
-safeUse("/wishlist", require("./routes/wishlistRoutes"));
+app.use("/payments", require("./routes/paymentRoutes"));
+app.use("/users", require("./routes/userRoutes"));
+app.use("/admin", require("./routes/admin/adminRoutes"));
+app.use("/addresses", require("./routes/addressRoutes"));
+app.use("/cart", require("./routes/cartRoutes"));
+app.use("/orders", require("./routes/orderRoutes"));
+app.use("/products", require("./routes/productRoutes"));
+app.use("/wishlist", require("./routes/wishlistRoutes"));
 
 // ✅ Default route
 app.get("/", (req, res) => {
