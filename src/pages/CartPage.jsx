@@ -18,6 +18,7 @@ import { Link } from "react-router-dom";
 import { useCart } from "../components/common/Addtocart"; // Adjust path accordingly
 import { useWishlist } from "../components/common/Addtowishlist";
 import { useNotifications } from "../components/common/NotificationContext"; // Add this import
+import { useAuth } from "../context/authContext";
 
 const Cart = () => {
   const [cartItems, setCartItems] = useState([]);
@@ -31,6 +32,8 @@ const Cart = () => {
 
   const { addToWishlist } = useWishlist();
 
+  const { isLoggedIn } = useAuth();
+
   // Use the common notification system
   const {
     showSuccess,
@@ -43,6 +46,9 @@ const Cart = () => {
   useEffect(() => {
     const loadCart = async () => {
       try {
+        if (!isLoggedIn) {
+          return;
+        }
         const data = await getCart();
         setCartItems(data.items || []);
         setUserId(data.user);

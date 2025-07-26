@@ -24,6 +24,7 @@ import { useCart } from "../components/common/Addtocart"; // Adjust path as need
 import { useWishlist } from "../components/common/Addtowishlist";
 // Import the notification hook
 import { useNotifications } from "../components/common/NotificationContext"; // Adjust path as needed
+import { useAuth } from "../context/authContext";
 
 // API Configuration
 const API_BASE_URL = "https://gurugramartco-156182032376.asia-south2.run.app";
@@ -46,6 +47,8 @@ const Wishlist = () => {
   const { getWishlist, removeFromWishlist, removeMultipleFromWishlist } =
     useWishlist();
 
+  const { isLoggedin } = useAuth();
+
   // Use the common notification system
   const {
     showCartNotification,
@@ -57,6 +60,9 @@ const Wishlist = () => {
   useEffect(() => {
     const fetchWishlistData = async () => {
       try {
+        if (!isLoggedin) {
+          return;
+        }
         const res = await getWishlist();
         console.log("Wishlist response", res);
 
