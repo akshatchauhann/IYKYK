@@ -57,14 +57,17 @@ const Wishlist = () => {
     showError,
   } = useNotifications();
 
+  const [fetched, setFetched] = useState(false);
+
   useEffect(() => {
     const fetchWishlistData = async () => {
+      console.log("✅ Wishlist useEffect triggered");
+
       try {
-        if (!isLoggedin) {
-          return;
-        }
+        if (!isLoggedin || fetched) return;
+
         const res = await getWishlist();
-        console.log("Wishlist response", res);
+        console.log("✅ Wishlist response:", res);
 
         setWishlistItems(
           (res.items || [])
@@ -74,15 +77,18 @@ const Wishlist = () => {
               id: i.product._id || i._id,
             }))
         );
+
+        setFetched(true); // ✅ Mark as done
       } catch (err) {
-        console.error("Error fetching wishlist:", err.message);
+        console.error("❌ Error fetching wishlist:", err.message);
         setError(err.message);
       } finally {
         setIsLoading(false);
       }
     };
+
     fetchWishlistData();
-  }, []);
+  }, [isLoggedin, fetched]);
 
   const handleRemoveItem = async (productId) => {
     try {
