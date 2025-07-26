@@ -31,7 +31,7 @@ const HeroSection = () => {
             transition={{ duration: 0.8 }}
             className="text-xs sm:text-sm uppercase text-neutral-300 tracking-wider font-light"
           >
-            When Soul meets Art.
+            Pure vision. Curated beauty.
           </motion.p>
 
           <motion.h1
@@ -43,7 +43,7 @@ const HeroSection = () => {
             When soul meets
             <br />
             <span className="text-white bg-gradient-to-r from-white to-amber-100 bg-clip-text">
-              stories that inspire.
+            stories that inspire.
             </span>
           </motion.h1>
 
@@ -53,8 +53,7 @@ const HeroSection = () => {
             transition={{ duration: 1, delay: 0.3 }}
             className="text-sm sm:text-base md:text-lg text-neutral-300 max-w-sm sm:max-w-md md:max-w-lg mx-auto lg:mx-0 leading-relaxed"
           >
-            As a dynamic video studio agency, we craft high-quality content that
-            engages, inspires, and leaves a lasting impression.
+            A space where art lives, breathes, and connects.
           </motion.p>
 
           <motion.div
