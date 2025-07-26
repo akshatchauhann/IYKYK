@@ -39,12 +39,6 @@ export const RealTimeDataProvider = ({ children }) => {
         );
         const wishlistData = await wishlistRes.json();
         setWishlistCount(wishlistData.items ? wishlistData.items.length : 0);
-
-        // Removed notifications count API call as it does not exist
-        // rely on socket events for notification count updates
-        // const notifRes = await fetch("https://gurugramartco-156182032376.asia-south2.run.app/notifications/count", { credentials: "include" });
-        // const notifData = await notifRes.json();
-        // setNotificationCount(notifData.count || 0);
       } catch (err) {
         console.error("Failed to fetch initial counts", err);
       }
