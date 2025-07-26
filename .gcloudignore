@@ -1,0 +1,7 @@
+# Ignore frontend and Vite files
+frontend/
+*.jsx
+*.tsx
+vite.config.*
+.vite/
+.vite-temp/
