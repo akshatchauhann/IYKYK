@@ -21,10 +21,7 @@ import Waves from "../components/animations/wave_bgeffect"; // or wherever your 
 // Import the common cart service and hook
 import { useCart } from "../components/common/Addtocart"; // Adjust path as needed
 
-import {
-  useWishlist,
-  getWishlist,
-} from "/src/components/common/Addtowishlist.jsx";
+import { useWishlist } from "/src/components/common/Addtowishlist.jsx";
 import FilterComponent from "../components/common/FilterComponent";
 
 // Import the notification context
@@ -46,6 +43,7 @@ const Shop = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [fetchError, setFetchError] = useState(null);
   const { setWishlistCount, wishlistCount } = useRealTimeData();
+  const { getWishlist } = useWishlist();
 
   // Fetch wishlist on mount to initialize favorites
   useEffect(() => {
