@@ -40,7 +40,7 @@ const AddressesPage = () => {
   const fetchAddresses = async () => {
     try {
       const res = await fetch(
-        "https://kalaswati-156182032376.asia-south2.run.app/addresses",
+        "https://gurugramartco-156182032376.asia-south2.run.app/addresses",
         {
           credentials: "include",
         }
@@ -70,8 +70,8 @@ const AddressesPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     const url = isEditing
-      ? `https://kalaswati-156182032376.asia-south2.run.app/addresses/${editId}`
-      : "https://kalaswati-156182032376.asia-south2.run.app/addresses";
+      ? `https://gurugramartco-156182032376.asia-south2.run.app/addresses/${editId}`
+      : "https://gurugramartco-156182032376.asia-south2.run.app/addresses";
     const method = isEditing ? "PUT" : "POST";
 
     try {
@@ -101,7 +101,7 @@ const AddressesPage = () => {
   const deleteAddress = async (id) => {
     try {
       const res = await fetch(
-        `https://kalaswati-156182032376.asia-south2.run.app/addresses/${id}`,
+        `https://gurugramartco-156182032376.asia-south2.run.app/addresses/${id}`,
         {
           method: "DELETE",
           credentials: "include",

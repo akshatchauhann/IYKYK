@@ -18,7 +18,7 @@ const AdminLogin = () => {
 
     try {
       const res = await fetch(
-        "https://kalaswati-156182032376.asia-south2.run.app/admin/login",
+        "https://gurugramartco-156182032376.asia-south2.run.app/admin/login",
         {
           method: "POST",
           credentials: "include",

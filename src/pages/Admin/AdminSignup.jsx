@@ -17,7 +17,7 @@ const AdminSignup = () => {
 
     try {
       const res = await fetch(
-        "https://kalaswati-156182032376.asia-south2.run.app/users/register/send-otp",
+        "https://gurugramartco-156182032376.asia-south2.run.app/users/register/send-otp",
         {
           method: "POST",
           headers: {
@@ -43,7 +43,7 @@ const AdminSignup = () => {
 
     try {
       const res = await fetch(
-        "https://kalaswati-156182032376.asia-south2.run.app/admin/register",
+        "https://gurugramartco-156182032376.asia-south2.run.app/admin/register",
         {
           method: "POST",
           headers: {

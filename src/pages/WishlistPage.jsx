@@ -26,7 +26,7 @@ import { useWishlist } from "../components/common/Addtowishlist";
 import { useNotifications } from "../components/common/NotificationContext"; // Adjust path as needed
 
 // API Configuration
-const API_BASE_URL = "https://kalaswati-156182032376.asia-south2.run.app";
+const API_BASE_URL = "https://gurugramartco-156182032376.asia-south2.run.app";
 
 const Wishlist = () => {
   const [wishlistItems, setWishlistItems] = useState([]);

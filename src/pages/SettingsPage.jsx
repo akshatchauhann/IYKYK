@@ -19,7 +19,7 @@ const Settings = () => {
     const fetchUser = async () => {
       try {
         const res = await fetch(
-          "https://kalaswati-156182032376.asia-south2.run.app/users/getMe",
+          "https://gurugramartco-156182032376.asia-south2.run.app/users/getMe",
           {
             method: "GET",
             credentials: "include", // important for cookies
@@ -61,7 +61,7 @@ const Settings = () => {
 
     try {
       const res = await fetch(
-        "https://kalaswati-156182032376.asia-south2.run.app/users/updateProfile",
+        "https://gurugramartco-156182032376.asia-south2.run.app/users/updateProfile",
         {
           method: "PUT",
           headers: {

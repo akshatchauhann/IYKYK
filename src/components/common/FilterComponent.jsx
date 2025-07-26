@@ -16,7 +16,7 @@ const FilterComponent = ({
       setError(null);
       try {
         const response = await fetch(
-          "https://kalaswati-156182032376.asia-south2.run.app/products/categories"
+          "https://gurugramartco-156182032376.asia-south2.run.app/products/categories"
         );
         if (!response.ok) {
           throw new Error("Failed to fetch categories");

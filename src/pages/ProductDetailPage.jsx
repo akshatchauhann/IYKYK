@@ -121,7 +121,7 @@ const ProductDetailPage = () => {
     const fetchProduct = async () => {
       try {
         const res = await fetch(
-          `https://kalaswati-156182032376.asia-south2.run.app/products/${id}`
+          `https://gurugramartco-156182032376.asia-south2.run.app/products/${id}`
         );
         if (!res.ok) throw new Error("Failed to fetch product.");
         const data = await res.json();
@@ -142,7 +142,7 @@ const ProductDetailPage = () => {
     const fetchRelatedProducts = async () => {
       try {
         const res = await fetch(
-          `https://kalaswati-156182032376.asia-south2.run.app/products?category=${encodeURIComponent(
+          `https://gurugramartco-156182032376.asia-south2.run.app/products?category=${encodeURIComponent(
             product.category.main
           )}`
         );

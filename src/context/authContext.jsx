@@ -11,7 +11,7 @@ export const AuthProvider = ({ children }) => {
     const checkAuth = async () => {
       try {
         const res = await fetch(
-          "https://kalaswati-156182032376.asia-south2.run.app/users/me",
+          "https://gurugramartco-156182032376.asia-south2.run.app/users/me",
           {
             credentials: "include", // 👈 This sends HTTP-only cookie
           }
@@ -38,7 +38,7 @@ export const AuthProvider = ({ children }) => {
   const logout = async () => {
     try {
       await fetch(
-        "https://kalaswati-156182032376.asia-south2.run.app/users/logout",
+        "https://gurugramartco-156182032376.asia-south2.run.app/users/logout",
         {
           method: "POST",
           credentials: "include",

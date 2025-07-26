@@ -78,7 +78,7 @@ const Checkout = () => {
   const handleAddAddress = async () => {
     try {
       const res = await fetch(
-        "https://kalaswati-156182032376.asia-south2.run.app/addresses",
+        "https://gurugramartco-156182032376.asia-south2.run.app/addresses",
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -116,7 +116,7 @@ const Checkout = () => {
   const handleEditAddress = async () => {
     try {
       const res = await fetch(
-        `https://kalaswati-156182032376.asia-south2.run.app/addresses/${editingAddress._id}`,
+        `https://gurugramartco-156182032376.asia-south2.run.app/addresses/${editingAddress._id}`,
         {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
@@ -159,7 +159,7 @@ const Checkout = () => {
   const handleDeleteAddress = async (addressId) => {
     try {
       const res = await fetch(
-        `https://kalaswati-156182032376.asia-south2.run.app/addresses/${addressId}`,
+        `https://gurugramartco-156182032376.asia-south2.run.app/addresses/${addressId}`,
         {
           method: "DELETE",
           credentials: "include",
@@ -237,7 +237,7 @@ const Checkout = () => {
     const fetchAddresses = async () => {
       try {
         const res = await fetch(
-          "https://kalaswati-156182032376.asia-south2.run.app/addresses",
+          "https://gurugramartco-156182032376.asia-south2.run.app/addresses",
           {
             credentials: "include",
           }
@@ -266,7 +266,7 @@ const Checkout = () => {
 
     if (paymentMethod === "cod") {
       const res = await fetch(
-        "https://kalaswati-156182032376.asia-south2.run.app/payments/cod",
+        "https://gurugramartco-156182032376.asia-south2.run.app/payments/cod",
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -278,7 +278,7 @@ const Checkout = () => {
     } else {
       // Use init order API to get orderId
       const initRes = await fetch(
-        "https://kalaswati-156182032376.asia-south2.run.app/orders/init",
+        "https://gurugramartco-156182032376.asia-south2.run.app/orders/init",
         {
           method: "POST",
           credentials: "include",
@@ -295,7 +295,7 @@ const Checkout = () => {
 
       // Use existing create order API with the orderId from init API
       const createOrderRes = await fetch(
-        `https://kalaswati-156182032376.asia-south2.run.app/payments/create/${orderId}`,
+        `https://gurugramartco-156182032376.asia-south2.run.app/payments/create/${orderId}`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -319,7 +319,7 @@ const Checkout = () => {
 
       if (createOrderData && createOrderData.razorpayOrder) {
         const keyRes = await fetch(
-          "https://kalaswati-156182032376.asia-south2.run.app/payments/key"
+          "https://gurugramartco-156182032376.asia-south2.run.app/payments/key"
         );
         const keyData = await keyRes.json();
         const razorpayKey = keyData.key || "YOUR_RAZORPAY_KEY";
@@ -333,7 +333,7 @@ const Checkout = () => {
           order_id: createOrderData.razorpayOrder.id,
           handler: function (response) {
             fetch(
-              "https://kalaswati-156182032376.asia-south2.run.app/payments/verify",
+              "https://gurugramartco-156182032376.asia-south2.run.app/payments/verify",
               {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -619,7 +619,7 @@ const Checkout = () => {
                         try {
                           // Fetch Razorpay key from backend
                           const keyRes = await fetch(
-                            "https://kalaswati-156182032376.asia-south2.run.app/payments/key"
+                            "https://gurugramartco-156182032376.asia-south2.run.app/payments/key"
                           );
                           const keyData = await keyRes.json();
                           const razorpayKey =
@@ -627,7 +627,7 @@ const Checkout = () => {
 
                           // Create order in backend
                           const orderRes = await fetch(
-                            "https://kalaswati-156182032376.asia-south2.run.app/orders",
+                            "https://gurugramartco-156182032376.asia-south2.run.app/orders",
                             {
                               method: "POST",
                               headers: { "Content-Type": "application/json" },
@@ -664,7 +664,7 @@ const Checkout = () => {
 
                           // Create Razorpay order on backend
                           const res = await fetch(
-                            `https://kalaswati-156182032376.asia-south2.run.app/payments/create/${orderId}`,
+                            `https://gurugramartco-156182032376.asia-south2.run.app/payments/create/${orderId}`,
                             {
                               method: "POST",
                               headers: { "Content-Type": "application/json" },
@@ -696,7 +696,7 @@ const Checkout = () => {
                               order_id: data.razorpayOrder.id,
                               handler: function (response) {
                                 fetch(
-                                  "https://kalaswati-156182032376.asia-south2.run.app/payments/verify",
+                                  "https://gurugramartco-156182032376.asia-south2.run.app/payments/verify",
                                   {
                                     method: "POST",
                                     headers: {
@@ -720,7 +720,7 @@ const Checkout = () => {
                                 ).then(async () => {
                                   // ✅ Clear the cart after successful payment
                                   await fetch(
-                                    "https://kalaswati-156182032376.asia-south2.run.app/cart/clear",
+                                    "https://gurugramartco-156182032376.asia-south2.run.app/cart/clear",
                                     {
                                       method: "DELETE",
                                       credentials: "include",

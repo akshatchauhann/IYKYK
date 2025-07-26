@@ -27,7 +27,7 @@ const Shop = () => {
 
       // Use the same endpoint as your Shop page
       const response = await fetch(
-        "https://kalaswati-156182032376.asia-south2.run.app/products",
+        "https://gurugramartco-156182032376.asia-south2.run.app/products",
         {
           method: "GET",
           headers: {

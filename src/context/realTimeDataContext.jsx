@@ -27,14 +27,14 @@ export const RealTimeDataProvider = ({ children }) => {
     const fetchInitialCounts = async () => {
       try {
         const cartRes = await fetch(
-          "https://kalaswati-156182032376.asia-south2.run.app/cart/summary",
+          "https://gurugramartco-156182032376.asia-south2.run.app/cart/summary",
           { credentials: "include" }
         );
         const cartData = await cartRes.json();
         setCartCount(cartData.totalItems || 0);
 
         const wishlistRes = await fetch(
-          "https://kalaswati-156182032376.asia-south2.run.app/wishlist",
+          "https://gurugramartco-156182032376.asia-south2.run.app/wishlist",
           { credentials: "include" }
         );
         const wishlistData = await wishlistRes.json();
@@ -42,7 +42,7 @@ export const RealTimeDataProvider = ({ children }) => {
 
         // Removed notifications count API call as it does not exist
         // rely on socket events for notification count updates
-        // const notifRes = await fetch("https://kalaswati-156182032376.asia-south2.run.app/notifications/count", { credentials: "include" });
+        // const notifRes = await fetch("https://gurugramartco-156182032376.asia-south2.run.app/notifications/count", { credentials: "include" });
         // const notifData = await notifRes.json();
         // setNotificationCount(notifData.count || 0);
       } catch (err) {

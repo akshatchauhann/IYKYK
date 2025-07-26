@@ -14,7 +14,7 @@ const CategorySection = () => {
       try {
         setLoading(true);
         const response = await fetch(
-          "https://kalaswati-156182032376.asia-south2.run.app/products/categories"
+          "https://gurugramartco-156182032376.asia-south2.run.app/products/categories"
         );
 
         if (!response.ok) {
@@ -45,7 +45,7 @@ const CategorySection = () => {
         // Method 1: Batch API call (recommended)
         // If your backend supports getting all counts in one call
         const response = await fetch(
-          "https://kalaswati-156182032376.asia-south2.run.app/products/categories/counts"
+          "https://gurugramartco-156182032376.asia-south2.run.app/products/categories/counts"
         );
 
         if (response.ok) {

@@ -41,7 +41,7 @@ const Orders = () => {
     const fetchOrders = async () => {
       try {
         const response = await fetch(
-          "https://kalaswati-156182032376.asia-south2.run.app/orders",
+          "https://gurugramartco-156182032376.asia-south2.run.app/orders",
           {
             method: "GET",
             credentials: "include",
@@ -123,7 +123,7 @@ const Orders = () => {
   const handleViewDetails = async (orderId) => {
     try {
       const response = await fetch(
-        `https://kalaswati-156182032376.asia-south2.run.app/orders/${orderId}`,
+        `https://gurugramartco-156182032376.asia-south2.run.app/orders/${orderId}`,
         {
           method: "GET",
           credentials: "include",

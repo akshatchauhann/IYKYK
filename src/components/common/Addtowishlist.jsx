@@ -3,7 +3,7 @@ import { useState } from "react";
 
 // ✅ Backend URL
 const API_BASE_URL =
-  "https://kalaswati-156182032376.asia-south2.run.app/wishlist";
+  "https://gurugramartco-156182032376.asia-south2.run.app/wishlist";
 
 // ✅ Handle all fetch responses
 const handleApiResponse = async (response) => {

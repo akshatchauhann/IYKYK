@@ -194,7 +194,7 @@ const Cart = () => {
     const token = sessionStorage.getItem("token");
     try {
       const res = await fetch(
-        `https://kalaswati-156182032376.asia-south2.run.app/orders/init`,
+        `https://gurugramartco-156182032376.asia-south2.run.app/orders/init`,
         {
           method: "POST",
           headers: {
