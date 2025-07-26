@@ -10,7 +10,6 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
-    "@vitejs/plugin-react": "^4.7.0",
     "bcryptjs": "^3.0.2",
     "cloudinary": "^1.30.0",
     "config": "^4.0.0",
