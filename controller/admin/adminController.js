@@ -58,7 +58,7 @@ exports.registerAdmin = async (req, res) => {
     res.cookie("accessToken", token, {
       httpOnly: true,
       secure: true, // Set to true in production
-      sameSite: "Lax",
+      sameSite: "None",
       maxAge: 24 * 60 * 60 * 1000, // 1 day
     });
 
@@ -118,7 +118,7 @@ exports.loginAdmin = async (req, res) => {
 
     res.cookie("accessToken", token, {
       httpOnly: true,
-      sameSite: "lax",
+      sameSite: "None",
       secure: true,
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
