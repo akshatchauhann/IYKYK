@@ -43,12 +43,13 @@ const Shop = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [fetchError, setFetchError] = useState(null);
   const { setWishlistCount, wishlistCount } = useRealTimeData();
+  const { getWishlist } = useWishlist();
 
   // Fetch wishlist on mount to initialize favorites
   useEffect(() => {
     const fetchWishlist = async () => {
       try {
-        const wishlist = await wishlistService.getWishlist();
+        const wishlist = await getWishlist();
         if (wishlist && wishlist.items) {
           const favSet = new Set(
             wishlist.items
