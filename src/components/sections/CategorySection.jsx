@@ -4,8 +4,6 @@ const CategorySection = () => {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [productCounts, setProductCounts] = useState({});
-  const [countsLoading, setCountsLoading] = useState(true);
   const navigate = useNavigate();
 
   // Fetch categories from backend
@@ -33,95 +31,6 @@ const CategorySection = () => {
 
     fetchCategories();
   }, []);
-
-  // Fetch real-time product counts for each category
-  useEffect(() => {
-    const fetchProductCounts = async () => {
-      if (categories.length === 0) return;
-
-      try {
-        setCountsLoading(true);
-
-        // Method 1: Batch API call (recommended)
-        // If your backend supports getting all counts in one call
-        const response = await fetch(
-          "https://gurugramartco-156182032376.asia-south2.run.app/products/categories/counts"
-        );
-
-        if (response.ok) {
-          const counts = await response.json();
-          setProductCounts(counts);
-        } else {
-          // Method 2: Individual API calls for each category
-          const countPromises = categories.map(async (category) => {
-            try {
-              const categoryId = category.id || category.slug;
-              const countResponse = await fetch(
-                `https://gurugramartco-156182032376.asia-south2.run.app/products/categories/${categoryId}/count`
-              );
-
-              if (countResponse.ok) {
-                const countData = await countResponse.json();
-                return {
-                  categoryId,
-                  count: countData.count || countData.total || 0,
-                };
-              }
-              return { categoryId, count: 0 };
-            } catch (err) {
-              console.error(
-                `Error fetching count for category ${categoryId}:`,
-                err
-              );
-              return { categoryId, count: 0 };
-            }
-          });
-
-          const results = await Promise.all(countPromises);
-          const countsObj = results.reduce((acc, { categoryId, count }) => {
-            acc[categoryId] = count;
-            return acc;
-          }, {});
-
-          setProductCounts(countsObj);
-        }
-      } catch (err) {
-        console.error("Error fetching product counts:", err);
-        // Set default counts to avoid showing undefined
-        const defaultCounts = categories.reduce((acc, category) => {
-          acc[category.id || category.slug] = 0;
-          return acc;
-        }, {});
-        setProductCounts(defaultCounts);
-      } finally {
-        setCountsLoading(false);
-      }
-    };
-
-    fetchProductCounts();
-  }, [categories]);
-
-  // Optional: Set up real-time updates with polling or WebSocket
-  useEffect(() => {
-    if (categories.length === 0) return;
-
-    // Polling approach - update counts every 30 seconds
-    const interval = setInterval(async () => {
-      try {
-        const response = await fetch(
-          "https://gurugramartco-156182032376.asia-south2.run.app/products/categories/counts"
-        );
-        if (response.ok) {
-          const counts = await response.json();
-          setProductCounts(counts);
-        }
-      } catch (err) {
-        console.error("Error updating product counts:", err);
-      }
-    }, 30000); // 30 seconds
-
-    return () => clearInterval(interval);
-  }, [categories]);
 
   const containerVariants = {
     hidden: { opacity: 0 },

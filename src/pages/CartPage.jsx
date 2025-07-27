@@ -53,7 +53,7 @@ const Cart = () => {
     };
 
     loadCart();
-  }, [showError]);
+  }, []);
 
   const updateQuantity = async (productId, quantity) => {
     if (quantity < 1) return;

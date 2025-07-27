@@ -40,10 +40,10 @@ const HeroSection = () => {
             transition={{ duration: 1 }}
             className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold leading-tight tracking-tight"
           >
-            When soul meets
+            Art that speaks,
             <br />
             <span className="text-white bg-gradient-to-r from-white to-amber-100 bg-clip-text">
-            stories that inspire.
+            stories that resonate.
             </span>
           </motion.h1>
 
@@ -102,7 +102,7 @@ const HeroSection = () => {
             className="w-full sm:w-[48%] h-40 sm:h-48 md:h-56 lg:h-64 xl:h-72 rounded-lg overflow-hidden relative group cursor-pointer shadow-xl"
           >
             <img
-              src="/images/art-1.jpg"
+              src="/images/bg-image-2.jpg"
               alt="Whispers in the Wind"
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 grayscale"
             />
