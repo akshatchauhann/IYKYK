@@ -1,11 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom"; // ✅ Added
 import { useRealTimeData } from "../../context/realTimeDataContext";
-<<<<<<< HEAD
 import { useNotifications } from "../common/NotificationContext";
-=======
 
->>>>>>> 03ebd44a8f43a5ceaf9cf5032cf9fb8b26dce8f4
 // ✅ Backend URL
 const API_BASE_URL =
   "https://gurugramartco-156182032376.asia-south2.run.app/cart";
@@ -23,7 +20,7 @@ const handleApiResponse = async (response) => {
 
 // ✅ Cart Service with Cookie Auth (credentials: 'include')
 export const cartService = {
-     addToCart: async (productId, quantity = 1, options = {}) => {
+  addToCart: async (productId, quantity = 1, options = {}) => {
     const response = await fetch(`${API_BASE_URL}/add`, {
       method: "POST",
       credentials: "include",
