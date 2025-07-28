@@ -54,6 +54,7 @@ app.options(/^\/.*$/, cors());
 // 🍪 Middleware
 app.use(cookieParser());
 app.use(express.json());
+app.use(express.static(path.join(__dirname, "dist")));
 app.use(express.urlencoded({ extended: true }));
 app.use(morgan("dev"));
 
@@ -85,6 +86,10 @@ app.use("/cart", require("./routes/cartRoutes"));
 app.use("/orders", require("./routes/orderRoutes"));
 app.use("/products", require("./routes/productRoutes"));
 app.use("/wishlist", require("./routes/wishlistRoutes"));
+
+app.get("*", (req, res) => {
+  res.sendFile(path.join(__dirname, "dist", "index.html"));
+});
 
 // ✅ Default route
 app.get("/", (req, res) => {
