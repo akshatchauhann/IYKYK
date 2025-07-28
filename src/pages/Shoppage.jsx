@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useRealTimeData } from "../context/realTimeDataContext"; // adjust path if needed
+import { useAuth } from "../context/authContext"; // ⬅️ update the path as per your project
 
 import {
   Filter,
@@ -28,6 +29,9 @@ import FilterComponent from "../components/common/FilterComponent";
 import { useNotifications } from "../components/common/NotificationContext"; // Adjust path as needed
 
 const Shop = () => {
+  const { user } = useAuth(); // ✅ get logged-in user
+  const { showWarning } = useNotifications();
+
   const [selectedFilter, setSelectedFilter] = useState("all");
   const [selectedSubcategory, setSelectedSubcategory] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
@@ -697,6 +701,11 @@ const Shop = () => {
                           whileTap={{ scale: 0.9 }}
                           onClick={(e) => {
                             e.stopPropagation();
+                            if (!user?.email) {
+                              showWarning("Please log in to favorite items");
+                              navigate("/login");
+                              return;
+                            }
                             toggleFavorite(artwork);
                           }}
                           className="p-2 bg-white rounded-full shadow-lg hover:shadow-xl transition-shadow"
@@ -715,6 +724,12 @@ const Shop = () => {
                           whileTap={{ scale: 0.9 }}
                           onClick={(e) => {
                             e.stopPropagation();
+                            if (!user?.email) {
+                              showWarning("Please log in to view details");
+                              navigate("/login");
+                              return;
+                            }
+                            // TODO: Add view logic here if needed
                           }}
                           className="p-2 bg-white rounded-full shadow-lg hover:shadow-xl transition-shadow"
                         >
@@ -726,7 +741,12 @@ const Shop = () => {
                           whileTap={{ scale: 0.9 }}
                           onClick={(e) => {
                             e.stopPropagation();
-                            handleAddToCart(artwork);
+                            if (!user?.email) {
+                              showWarning("Please log in to add items to cart");
+                              navigate("/login"); // 🔁 Redirect if user not logged in
+                              return;
+                            }
+                            handleAddToCart(artwork); // ✅ Only call if logged in
                           }}
                           disabled={loadingItems.has(artwork._id)}
                           className="p-2 bg-stone-800 rounded-full shadow-lg hover:shadow-xl transition-shadow disabled:opacity-50 disabled:cursor-not-allowed"

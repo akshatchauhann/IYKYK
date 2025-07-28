@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useParams, useLocation, Link } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../context/authContext";
 import {
   Heart,
   ShoppingBag,
@@ -30,6 +31,7 @@ import {
 import { useCart } from "../components/common/Addtocart"; // ✅ adjust path as needed
 import { useWishlist } from "../components/common/Addtowishlist"; // ✅ adjust path as needed
 import { motion, AnimatePresence } from "framer-motion";
+import { useNotifications } from "../components/common/NotificationContext";
 
 // ✅ Get wishlist from localStorage
 const getStoredWishlist = () => {
@@ -42,6 +44,10 @@ const getStoredWishlist = () => {
 };
 
 const ProductDetailPage = () => {
+const { user } = useAuth();
+const { showWarning } = useNotifications();
+
+
   const { id } = useParams();
   const location = useLocation();
   const initialArtwork = location.state?.artwork || null;
@@ -236,6 +242,15 @@ const ProductDetailPage = () => {
     window.open(shareUrl, "_blank", "noopener,noreferrer");
   };
 
+   const handleFavoriteClick = () => {
+    if (!user) {
+      showWarning("Please log in first");
+      navigate("/login");
+      return;
+    }
+    toggleFavorite(); // ✅ if user is logged in, toggle favorite
+  };
+
   return (
     <main className="min-h-screen bg-stone-50">
       <section className="bg-white border-b border-stone-100">
@@ -401,7 +416,7 @@ const ProductDetailPage = () => {
                   </Link>
                 </div>
                 <button
-                  onClick={toggleFavorite}
+                   onClick={handleFavoriteClick}
                   className={`p-3 rounded-full border transition-all duration-300 ${
                     isFavorited
                       ? "bg-red-50 border-red-200 text-red-600"
