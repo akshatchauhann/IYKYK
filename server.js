@@ -9,6 +9,7 @@ const socketio = require("socket.io");
 const connectDB = require("./connection/mongodb");
 const initSocket = require("./services/socketService");
 const adminSocketService = require("./services/adminSocketService");
+const path = require("path");
 
 const PORT = process.env.PORT || 8080;
 
@@ -87,7 +88,7 @@ app.use("/orders", require("./routes/orderRoutes"));
 app.use("/products", require("./routes/productRoutes"));
 app.use("/wishlist", require("./routes/wishlistRoutes"));
 
-app.get("*", (req, res) => {
+app.get(/^\/.*$/, (req, res) => {
   res.sendFile(path.join(__dirname, "dist", "index.html"));
 });
 
