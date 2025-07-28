@@ -1,19 +1,7 @@
 /* eslint-disable no-unused-vars */
 import React from "react";
 import { motion } from "framer-motion";
-import {
-  MapPin,
-  Phone,
-  Mail,
-  Clock,
-  Send,
-  User,
-  MessageSquare,
-  Calendar,
-  Award,
-  Globe,
-  Shield,
-} from "lucide-react";
+import { Phone, Mail, Send } from "lucide-react";
 import { Link } from "react-router-dom";
 import Waves from "../components/animations/wave_bgeffect";
 
@@ -27,7 +15,10 @@ const Contact = () => {
     {
       icon: Mail,
       title: "Email",
-      details: ["info@gurugramgallryofart.com", "gurugramgalleryofart@gmail.com"],
+      details: [
+        "info@gurugramgallryofart.com",
+        "gurugramgalleryofart@gmail.com",
+      ],
     },
   ];
 
@@ -236,7 +227,9 @@ const Contact = () => {
                         <info.icon className="w-6 h-6" />
                       </div>
                       <div className="flex-1">
-                        <h4 className="font-medium text-stone-800 mb-2">{info.title}</h4>
+                        <h4 className="font-medium text-stone-800 mb-2">
+                          {info.title}
+                        </h4>
                         <div className="space-y-1">
                           {info.details.map((detail, i) => (
                             <p key={i} className="text-stone-600">
