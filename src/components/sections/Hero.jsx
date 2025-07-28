@@ -31,7 +31,7 @@ const HeroSection = () => {
             transition={{ duration: 0.8 }}
             className="text-xs sm:text-sm uppercase text-neutral-300 tracking-wider font-light"
           >
-            When Soul meets Art.
+            Pure vision. Curated beauty.
           </motion.p>
 
           <motion.h1
@@ -40,10 +40,10 @@ const HeroSection = () => {
             transition={{ duration: 1 }}
             className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold leading-tight tracking-tight"
           >
-            When soul meets
+            Art that speaks,
             <br />
             <span className="text-white bg-gradient-to-r from-white to-amber-100 bg-clip-text">
-              stories that inspire.
+            stories that resonate.
             </span>
           </motion.h1>
 
@@ -53,8 +53,7 @@ const HeroSection = () => {
             transition={{ duration: 1, delay: 0.3 }}
             className="text-sm sm:text-base md:text-lg text-neutral-300 max-w-sm sm:max-w-md md:max-w-lg mx-auto lg:mx-0 leading-relaxed"
           >
-            As a dynamic video studio agency, we craft high-quality content that
-            engages, inspires, and leaves a lasting impression.
+            A space where art lives, breathes, and connects.
           </motion.p>
 
           <motion.div
@@ -103,7 +102,7 @@ const HeroSection = () => {
             className="w-full sm:w-[48%] h-40 sm:h-48 md:h-56 lg:h-64 xl:h-72 rounded-lg overflow-hidden relative group cursor-pointer shadow-xl"
           >
             <img
-              src="/images/art-1.jpg"
+              src="/images/bg-image-2.jpg"
               alt="Whispers in the Wind"
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 grayscale"
             />

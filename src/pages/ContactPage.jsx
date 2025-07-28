@@ -63,14 +63,12 @@ const Contact = () => {
     {
       icon: Phone,
       title: "Phone",
-      details: ["+39 055 123 4567", "+39 055 765 4321"],
-      link: "tel:+390551234567",
+      details: ["(+91) 96438 52008", "(+91) 8882104624"],
     },
     {
       icon: Mail,
       title: "Email",
-      details: ["info@gurugramgallryofart.com", "curator@gurugramgallryofart.com"],
-      link: "mailto:info@gurugramgallryofart.com",
+      details: ["info@gurugramgallryofart.com", "gurugramgalleryofart@gmail.com"],
     },
   ];
 
@@ -215,7 +213,7 @@ const Contact = () => {
                         value={formData.phone}
                         onChange={handleInputChange}
                         className="w-full px-4 py-3 border border-stone-200 focus:border-amber-600 focus:outline-none transition-colors bg-white text-stone-800"
-                        placeholder="+1 (555) 123-4567"
+                        placeholder="+91-9876543210"
                       />
                     </div>
 
