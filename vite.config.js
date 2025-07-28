@@ -9,5 +9,5 @@ export default defineConfig({
     strictPort: true,
     allowedHosts: "all", // extra safety — let all hosts connect
   },
-  base: "./",
+  base: "/",
 });
