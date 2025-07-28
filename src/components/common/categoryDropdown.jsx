@@ -24,7 +24,7 @@ const CategoryDropdown = ({
       try {
         setLoading(true);
         const response = await fetch(
-          "http://localhost:5005/products/categories"
+          "https://gurugramartco-156182032376.asia-south2.run.app/products/categories"
         );
         if (!response.ok) throw new Error("Network error");
         const data = await response.json();

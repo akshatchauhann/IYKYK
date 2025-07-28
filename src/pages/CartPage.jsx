@@ -18,6 +18,7 @@ import { Link } from "react-router-dom";
 import { useCart } from "../components/common/Addtocart"; // Adjust path accordingly
 import { useWishlist } from "../components/common/Addtowishlist";
 import { useNotifications } from "../components/common/NotificationContext"; // Add this import
+import { useAuth } from "../context/authContext";
 
 const Cart = () => {
   const [cartItems, setCartItems] = useState([]);
@@ -31,18 +32,23 @@ const Cart = () => {
 
   const { addToWishlist } = useWishlist();
 
+  const { isLoggedIn } = useAuth();
+
   // Use the common notification system
   const {
     showSuccess,
     showError,
     showWishlistAddNotification,
     showInfo,
-    showWarning
+    showWarning,
   } = useNotifications();
 
   useEffect(() => {
     const loadCart = async () => {
       try {
+        if (!isLoggedIn) {
+          return;
+        }
         const data = await getCart();
         setCartItems(data.items || []);
         setUserId(data.user);
@@ -53,7 +59,7 @@ const Cart = () => {
     };
 
     loadCart();
-  }, [showError]);
+  }, []);
 
   const updateQuantity = async (productId, quantity) => {
     if (quantity < 1) return;
@@ -105,7 +111,7 @@ const Cart = () => {
 
       // Remove from cart
       await removeFromCart(item.product._id);
-      
+
       // Update cart items
       const data = await getCart();
       setCartItems(data.items || []);
@@ -114,20 +120,16 @@ const Cart = () => {
       setSavedItems((prev) => new Set([...prev, item.product._id]));
 
       // Show wishlist notification with product details
-      showWishlistAddNotification(
-        "Saved to your wishlist for later!",
-        {
-          name: item.product.name,
-          artist: item.product.artist,
-          image: item.product.images?.[0]
-        }
-      );
+      showWishlistAddNotification("Saved to your wishlist for later!", {
+        name: item.product.name,
+        artist: item.product.artist,
+        image: item.product.images?.[0],
+      });
     } catch (error) {
       console.error("Error saving for later:", error);
-      showError(
-        error.message || "Failed to save item for later",
-        { title: "Save Error" }
-      );
+      showError(error.message || "Failed to save item for later", {
+        title: "Save Error",
+      });
     }
   };
 
@@ -138,21 +140,15 @@ const Cart = () => {
       setAppliedPromo(promo);
       setPromoCode("");
       setShowPromoInput(false);
-      showSuccess(
-        `Promo code applied: ${promo.description}`,
-        { 
-          title: "Discount Applied",
-          duration: 3000 
-        }
-      );
+      showSuccess(`Promo code applied: ${promo.description}`, {
+        title: "Discount Applied",
+        duration: 3000,
+      });
     } else {
-      showError(
-        "Invalid promo code. Please check and try again.",
-        { 
-          title: "Invalid Code",
-          duration: 3000 
-        }
-      );
+      showError("Invalid promo code. Please check and try again.", {
+        title: "Invalid Code",
+        duration: 3000,
+      });
     }
   };
 
@@ -203,14 +199,17 @@ const Cart = () => {
   const handleCheckout = async () => {
     const token = sessionStorage.getItem("token");
     try {
-      const res = await fetch(`http://localhost:5005/orders/init`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          // Authorization: `Bearer ${token}`,
-        },
-        credentials: "include",
-      });
+      const res = await fetch(
+        `https://gurugramartco-156182032376.asia-south2.run.app/orders/init`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            // Authorization: `Bearer ${token}`,
+          },
+          credentials: "include",
+        }
+      );
 
       const data = await res.json();
       if (res.ok) {
@@ -220,10 +219,9 @@ const Cart = () => {
           window.location.href = "/checkout";
         }, 1000);
       } else {
-        showError(
-          data.message || "Failed to initiate checkout",
-          { title: "Checkout Error" }
-        );
+        showError(data.message || "Failed to initiate checkout", {
+          title: "Checkout Error",
+        });
       }
     } catch (err) {
       showError(
@@ -588,7 +586,7 @@ const Cart = () => {
                             onChange={(e) => setPromoCode(e.target.value)}
                             className="w-full p-3 border border-stone-300 rounded-lg focus:border-stone-800 focus:outline-none font-light"
                             onKeyPress={(e) => {
-                              if (e.key === 'Enter') {
+                              if (e.key === "Enter") {
                                 applyPromoCode();
                               }
                             }}

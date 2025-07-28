@@ -27,7 +27,7 @@ const UserProfile = () => {
   const [otp, setOtp] = useState("");
   const [newEmail, setNewEmail] = useState("");
 
-  const BASE_URL = "http://localhost:5005";
+  const BASE_URL = "https://gurugramartco-156182032376.asia-south2.run.app";
 
   useEffect(() => {
     const fetchUserProfile = async () => {

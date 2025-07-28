@@ -13,7 +13,7 @@ const Shop = () => {
   const xPosition = useMotionValue(0);
   const carouselRef = useRef(null);
   const autoScrollTimeoutRef = useRef(null);
-  
+
   // State for fetched shop items
   const [shopItems, setShopItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -24,32 +24,35 @@ const Shop = () => {
     try {
       setLoading(true);
       setError(null);
-      
+
       // Use the same endpoint as your Shop page
-      const response = await fetch("http://localhost:5005/products", {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
+      const response = await fetch(
+        "https://gurugramartco-156182032376.asia-south2.run.app/products",
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
 
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
 
       const data = await response.json();
-      
+
       // For the shop section, we might want to limit the items or show featured ones
       // You can modify this logic based on your needs
       let items = Array.isArray(data) ? data : data.items || [];
-      
+
       // Optional: Filter for featured items or limit the count for the section
       // items = items.filter(item => item.featured); // Show only featured items
       items = items.slice(0, 10); // Limit to 10 items for the section
-      
+
       setShopItems(items);
     } catch (err) {
-      console.error('Error fetching shop items:', err);
+      console.error("Error fetching shop items:", err);
       setError(err.message);
     } finally {
       setLoading(false);
@@ -62,12 +65,13 @@ const Shop = () => {
   }, []);
 
   // Create duplicated items for infinite loop (triple for better infinite scrolling)
-  const duplicatedItems = shopItems.length > 0 ? [...shopItems, ...shopItems, ...shopItems] : [];
+  const duplicatedItems =
+    shopItems.length > 0 ? [...shopItems, ...shopItems, ...shopItems] : [];
 
   // Calculate the distance for movement
   const itemWidth = 220 + 24; // width + gap
   const totalDistance = shopItems.length > 0 ? itemWidth * shopItems.length : 0; // Distance to move one full set
-  
+
   // Constant speed for consistent animation
   const ANIMATION_SPEED = 50; // pixels per second - adjust this value to change speed
   const MANUAL_SCROLL_SENSITIVITY = 2; // Multiplier for manual scroll speed
@@ -76,27 +80,27 @@ const Shop = () => {
   // Handle manual scroll - only horizontal scrolling (trackpad)
   const handleWheel = (e) => {
     if (!carouselRef.current || shopItems.length === 0) return;
-    
+
     // Only respond to horizontal scroll (deltaX), ignore vertical scroll (deltaY)
     if (e.deltaX === 0) return;
-    
+
     e.preventDefault();
     setIsManualScrolling(true);
     controls.stop();
-    
+
     // Clear existing timeout
     if (autoScrollTimeoutRef.current) {
       clearTimeout(autoScrollTimeoutRef.current);
     }
-    
+
     const currentX = xPosition.get();
     const scrollDelta = e.deltaX;
-    const newX = currentX - (scrollDelta * MANUAL_SCROLL_SENSITIVITY);
-    
+    const newX = currentX - scrollDelta * MANUAL_SCROLL_SENSITIVITY;
+
     // Handle infinite loop positioning
     let adjustedX = newX;
     const singleSetWidth = totalDistance;
-    
+
     // If we've scrolled too far to the right (showing original items)
     if (adjustedX > 0) {
       adjustedX = adjustedX - singleSetWidth;
@@ -105,9 +109,9 @@ const Shop = () => {
     else if (adjustedX < -singleSetWidth * 2) {
       adjustedX = adjustedX + singleSetWidth;
     }
-    
+
     xPosition.set(adjustedX);
-    
+
     // Resume auto-scroll after a delay
     autoScrollTimeoutRef.current = setTimeout(() => {
       setIsManualScrolling(false);
@@ -125,11 +129,11 @@ const Shop = () => {
     if (autoScrollTimeoutRef.current) {
       clearTimeout(autoScrollTimeoutRef.current);
     }
-    
+
     // Always resume immediately when mouse leaves, regardless of manual scrolling state
     setIsManualScrolling(false);
     setIsPaused(false);
-    
+
     // Force immediate restart of animation
     setTimeout(() => {
       startAutoScroll();
@@ -139,13 +143,13 @@ const Shop = () => {
   // Start auto-scroll animation
   const startAutoScroll = () => {
     if (shopItems.length === 0) return;
-    
+
     const currentPos = xPosition.get();
-    
+
     // Normalize position to ensure we're in the right range for infinite scrolling
     let normalizedPos = currentPos;
     const singleSetWidth = totalDistance;
-    
+
     // Ensure we're in the middle set for smooth infinite scrolling
     if (normalizedPos > -singleSetWidth) {
       normalizedPos = normalizedPos - singleSetWidth;
@@ -154,12 +158,12 @@ const Shop = () => {
       normalizedPos = normalizedPos + singleSetWidth;
       xPosition.set(normalizedPos);
     }
-    
+
     // Calculate distance to complete one cycle
     const targetPos = normalizedPos - singleSetWidth;
     const distance = Math.abs(targetPos - normalizedPos);
     const duration = distance / ANIMATION_SPEED;
-    
+
     controls.start({
       x: targetPos,
       transition: {
@@ -174,11 +178,11 @@ const Shop = () => {
               duration: singleSetWidth / ANIMATION_SPEED,
               repeat: Infinity,
               ease: "linear",
-              repeatType: "loop"
-            }
+              repeatType: "loop",
+            },
           });
-        }
-      }
+        },
+      },
     });
   };
 
@@ -194,15 +198,15 @@ const Shop = () => {
     if (shopItems.length > 0) {
       // Start from the middle set for infinite scrolling
       xPosition.set(-totalDistance);
-      
+
       controls.start({
         x: -totalDistance * 2,
         transition: {
           duration: totalDistance / ANIMATION_SPEED,
           repeat: Infinity,
           ease: "linear",
-          repeatType: "loop"
-        }
+          repeatType: "loop",
+        },
       });
     }
   }, [shopItems.length, totalDistance]);
@@ -230,7 +234,7 @@ const Shop = () => {
               Loading our exclusive collection...
             </p>
           </div>
-          
+
           {/* Loading skeleton */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
             {[...Array(4)].map((_, index) => (
@@ -331,15 +335,19 @@ const Shop = () => {
                 viewport={{ once: true }}
                 transition={{ duration: 0.8, delay: index * 0.1 }}
                 className="group cursor-pointer"
-                whileHover={{ 
+                whileHover={{
                   scale: 1.02,
-                  transition: { duration: 0.3 }
+                  transition: { duration: 0.3 },
                 }}
               >
                 <Link to={`/product/${item._id || item.id}`} className="block">
                   <div className="relative overflow-hidden aspect-[4/5] mb-3 rounded-lg shadow-lg">
                     <motion.img
-                      src={item.images?.[0] || item.image || '/images/placeholder.jpg'}
+                      src={
+                        item.images?.[0] ||
+                        item.image ||
+                        "/images/placeholder.jpg"
+                      }
                       alt={item.name || item.title}
                       className="w-full h-full object-cover"
                       initial={{ filter: "grayscale(100%)" }}
@@ -347,7 +355,7 @@ const Shop = () => {
                       viewport={{ once: false, amount: 0.4 }}
                       transition={{ duration: 1.2 }}
                       onError={(e) => {
-                        e.target.src = '/images/placeholder.jpg';
+                        e.target.src = "/images/placeholder.jpg";
                       }}
                     />
 
@@ -376,7 +384,10 @@ const Shop = () => {
                     </p>
 
                     <p className="text-amber-700 font-medium text-sm">
-                      ${typeof item.price === 'number' ? item.price.toLocaleString() : item.price}
+                      $
+                      {typeof item.price === "number"
+                        ? item.price.toLocaleString()
+                        : item.price}
                     </p>
                   </div>
                 </Link>
@@ -389,11 +400,11 @@ const Shop = () => {
         <div className="hidden md:block relative overflow-hidden">
           {/* Left blur gradient - reduced from w-20 to w-8 */}
           <div className="absolute left-0 top-0 w-8 h-full bg-gradient-to-r from-white via-white/40 to-transparent z-10 pointer-events-none"></div>
-          
+
           {/* Right blur gradient - reduced from w-20 to w-8 */}
           <div className="absolute right-0 top-0 w-8 h-full bg-gradient-to-l from-white via-white/40 to-transparent z-10 pointer-events-none"></div>
-          
-          <div 
+
+          <div
             ref={carouselRef}
             onWheel={handleWheel}
             className="cursor-grab active:cursor-grabbing"
@@ -401,9 +412,9 @@ const Shop = () => {
             <motion.div
               className="flex gap-6 py-4"
               animate={controls}
-              style={{ 
+              style={{
                 x: xPosition,
-                width: `${duplicatedItems.length * itemWidth}px`
+                width: `${duplicatedItems.length * itemWidth}px`,
               }}
             >
               {duplicatedItems.map((item, index) => (
@@ -411,20 +422,30 @@ const Shop = () => {
                   key={`${item._id || item.id}-${index}`}
                   initial={{ opacity: 0, y: 40 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.8, delay: (index % shopItems.length) * 0.1 }}
+                  transition={{
+                    duration: 0.8,
+                    delay: (index % shopItems.length) * 0.1,
+                  }}
                   className="group cursor-pointer flex-shrink-0"
                   style={{ width: "200px" }}
-                  whileHover={{ 
+                  whileHover={{
                     scale: 1.02,
-                    transition: { duration: 0.3 }
+                    transition: { duration: 0.3 },
                   }}
                   onHoverStart={handleHoverStart}
                   onHoverEnd={handleHoverEnd}
                 >
-                  <Link to={`/product/${item._id || item.id}`} className="block">
+                  <Link
+                    to={`/product/${item._id || item.id}`}
+                    className="block"
+                  >
                     <div className="relative overflow-hidden aspect-[4/5] mb-3 rounded-lg shadow-lg">
                       <motion.img
-                        src={item.images?.[0] || item.image || '/images/placeholder.jpg'}
+                        src={
+                          item.images?.[0] ||
+                          item.image ||
+                          "/images/placeholder.jpg"
+                        }
                         alt={item.name || item.title}
                         className="w-full h-full object-cover"
                         initial={{ filter: "grayscale(100%)" }}
@@ -432,7 +453,7 @@ const Shop = () => {
                         viewport={{ once: false, amount: 0.4 }}
                         transition={{ duration: 1.2 }}
                         onError={(e) => {
-                          e.target.src = '/images/placeholder.jpg';
+                          e.target.src = "/images/placeholder.jpg";
                         }}
                       />
 
@@ -461,7 +482,10 @@ const Shop = () => {
                       </p>
 
                       <p className="text-amber-700 font-medium text-sm">
-                        ${typeof item.price === 'number' ? item.price.toLocaleString() : item.price}
+                        $
+                        {typeof item.price === "number"
+                          ? item.price.toLocaleString()
+                          : item.price}
                       </p>
                     </div>
                   </Link>

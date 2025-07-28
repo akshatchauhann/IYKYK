@@ -22,14 +22,12 @@ const Contact = () => {
     {
       icon: Phone,
       title: "Phone",
-      details: ["+39 055 123 4567", "+39 055 765 4321"],
-      link: "tel:+390551234567",
+      details: ["(+91) 96438 52008", "(+91) 8882104624"],
     },
     {
       icon: Mail,
       title: "Email",
-      details: ["info@gurugramgallryofart.com", "curator@gurugramgallryofart.com"],
-      link: "mailto:info@gurugramgallryofart.com",
+      details: ["info@gurugramgallryofart.com", "gurugramgalleryofart@gmail.com"],
     },
   ];
 

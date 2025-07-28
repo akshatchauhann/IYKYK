@@ -1,9 +1,14 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom"; // ✅ Added
 import { useRealTimeData } from "../../context/realTimeDataContext";
+<<<<<<< HEAD
 import { useNotifications } from "../common/NotificationContext";
+=======
+
+>>>>>>> 03ebd44a8f43a5ceaf9cf5032cf9fb8b26dce8f4
 // ✅ Backend URL
-const API_BASE_URL = "http://localhost:5005/cart";
+const API_BASE_URL =
+  "https://gurugramartco-156182032376.asia-south2.run.app/cart";
 
 // ✅ Helper to handle all fetch responses
 const handleApiResponse = async (response) => {

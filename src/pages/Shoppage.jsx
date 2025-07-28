@@ -47,12 +47,13 @@ const Shop = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [fetchError, setFetchError] = useState(null);
   const { setWishlistCount, wishlistCount } = useRealTimeData();
+  const { getWishlist } = useWishlist();
 
   // Fetch wishlist on mount to initialize favorites
   useEffect(() => {
     const fetchWishlist = async () => {
       try {
-        const wishlist = await wishlistService.getWishlist();
+        const wishlist = await getWishlist();
         if (wishlist && wishlist.items) {
           const favSet = new Set(
             wishlist.items
@@ -418,7 +419,9 @@ const Shop = () => {
       setFetchError(null);
 
       try {
-        const response = await fetch("http://localhost:5005/products");
+        const response = await fetch(
+          "https://gurugramartco-156182032376.asia-south2.run.app/products"
+        );
         if (!response.ok) {
           throw new Error("Failed to fetch artworks");
         }

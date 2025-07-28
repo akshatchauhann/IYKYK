@@ -47,14 +47,17 @@ export default function LoginForm() {
     setIsLoading(true);
 
     try {
-      const res = await fetch("http://localhost:5005/users/login", {
-        method: "POST",
-        credentials: "include", // 👈 sends the cookie
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ email, password }),
-      });
+      const res = await fetch(
+        "https://gurugramartco-156182032376.asia-south2.run.app/users/login",
+        {
+          method: "POST",
+          credentials: "include", // 👈 sends the cookie
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ email, password }),
+        }
+      );
 
       const data = await res.json();
 
@@ -62,7 +65,7 @@ export default function LoginForm() {
 
       // Save token to localStorage for API auth
       if (data.token) {
-        localStorage.setItem('token', data.token);
+        localStorage.setItem("token", data.token);
       }
 
       login(data.user); // 👈 Set user in context
@@ -224,7 +227,7 @@ export default function LoginForm() {
                 <motion.button
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
-                  type="button" 
+                  type="button"
                   onClick={handleLogin}
                   disabled={isLoading}
                   className="w-full relative group mt-6"
