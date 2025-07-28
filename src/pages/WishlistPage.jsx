@@ -60,30 +60,29 @@ const Wishlist = () => {
   const [fetched, setFetched] = useState(false);
 
   useEffect(() => {
+    if (!isLoggedin || fetched) return;
+
     const fetchWishlistData = async () => {
-      console.log("✅ Wishlist useEffect triggered");
-
       try {
-        if (!isLoggedin || fetched) return;
-
         const res = await getWishlist();
         console.log("✅ Wishlist response:", res);
 
         setWishlistItems(
-          (res.items || [])
-            .filter((i) => i.product)
-            .map((i) => ({
-              ...i.product,
-              id: i.product._id || i._id,
-            }))
+          (res.items || []).map((i) => {
+            const product = i.product || i;
+            return {
+              ...product,
+              id: product._id || i._id,
+            };
+          })
         );
 
-        setFetched(true); // ✅ Mark as done
+        setFetched(true);
       } catch (err) {
         console.error("❌ Error fetching wishlist:", err.message);
         setError(err.message);
       } finally {
-        setIsLoading(false);
+        setIsLoading(false); // ✅ this will always run
       }
     };
 
