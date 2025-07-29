@@ -1,7 +1,22 @@
 import React from "react";
 import { Card, CardContent, Button } from "../AdminUI";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext"; // Update path if needed
 
 const AdminSettings = () => {
+  const navigate = useNavigate();
+  const { logout } = useAuth();
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+      localStorage.removeItem("accessToken");
+      navigate("/admin/login");
+    } catch (err) {
+      console.error("Logout failed:", err.message);
+    }
+  };
+
   return (
     <Card>
       <CardContent>
@@ -23,7 +38,10 @@ const AdminSettings = () => {
             <p className="text-xs sm:text-sm text-stone-600 mb-4">
               Logout from the admin dashboard and return to the main site.
             </p>
-            <Button className="bg-red-600 hover:bg-red-700 text-white text-sm sm:text-base px-4 sm:px-6 w-full sm:w-auto">
+            <Button
+              onClick={handleLogout}
+              className="bg-red-600 hover:bg-red-700 text-white text-sm sm:text-base px-4 sm:px-6 w-full sm:w-auto"
+            >
               Logout from Dashboard
             </Button>
           </div>

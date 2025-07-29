@@ -39,17 +39,14 @@ const Signup = () => {
     setError("");
 
     try {
-      const res = await fetch(
-        "https://gurugramartco-156182032376.asia-south2.run.app/users/register/send-otp",
-        {
-          method: "POST",
-          credentials: "include",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ email }),
-        }
-      );
+      const res = await fetch("/api/users/register/send-otp", {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email }),
+      });
 
       const data = await res.json();
       if (!res.ok) throw new Error(data.message);
@@ -65,17 +62,14 @@ const Signup = () => {
     setError("");
 
     try {
-      const res = await fetch(
-        "https://gurugramartco-156182032376.asia-south2.run.app/users/register/verify",
-        {
-          method: "POST",
-          credentials: "include", // 👈 sends the cookie
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ email, otp, name, password }),
-        }
-      );
+      const res = await fetch("/api/users/register/verify", {
+        method: "POST",
+        credentials: "include", // 👈 sends the cookie
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email, otp, name, password }),
+      });
 
       const data = await res.json();
       if (!res.ok) throw new Error(data.message);

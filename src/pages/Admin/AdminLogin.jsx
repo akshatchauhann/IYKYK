@@ -1,6 +1,6 @@
 /* eslint-disable no-unused-vars */
 import { useNavigate } from "react-router-dom";
-import { useState } from "react";
+import { useState, useEffect } from "react"; // ✅ Added useEffect
 import { motion } from "framer-motion";
 import { useAuth } from "../../context/authContext";
 
@@ -10,46 +10,42 @@ const AdminLogin = () => {
   const [password, setPassword] = useState("");
   const [role, setRole] = useState("admin"); // default role
   const [error, setError] = useState("");
-  const { login } = useAuth();
+  const { login, user } = useAuth(); // ✅ Destructure user
 
   const handleLogin = async (e) => {
     e.preventDefault();
     setError("");
 
     try {
-      const res = await fetch(
-        "https://gurugramartco-156182032376.asia-south2.run.app/admin/login",
-        {
-          method: "POST",
-          credentials: "include",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ email, password, role }),
-        }
-      );
+      const res = await fetch("/api/admin/login", {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email, password, role }),
+      });
 
       const data = await res.json();
       if (!res.ok) throw new Error(data.message);
 
-      // Store token in localStorage
+      // Optional: store token for other reasons (not needed for cookie auth)
       if (data.token) {
         localStorage.setItem("accessToken", data.token);
       }
 
-      login(data.token);
-
-      console.log("Admin login successful:", data);
-
-      if (data.user.role === "admin" || data.user.role === "superadmin") {
-        navigate("/admin/dashboard");
-      } else {
-        setError("Unauthorized: Not an admin");
-      }
+      login(data.token); // ✅ Triggers AuthContext to refetch user
     } catch (err) {
       setError(err.message || "Login failed");
     }
   };
+
+  // ✅ Reactively navigate when user becomes available
+  useEffect(() => {
+    if (user?.role === "admin" || user?.role === "superadmin") {
+      navigate("/admin/dashboard");
+    }
+  }, [user, navigate]);
 
   return (
     <div

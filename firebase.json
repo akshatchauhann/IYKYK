@@ -5,6 +5,10 @@
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
     "rewrites": [
       {
+        "source": "/api/**",
+        "destination": "https://gurugramartco-156182032376.asia-south2.run.app/api/**"
+      },
+      {
         "source": "**",
         "destination": "/index.html"
       }

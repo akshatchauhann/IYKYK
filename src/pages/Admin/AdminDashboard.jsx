@@ -36,7 +36,7 @@ import AdminCustomers from "./components/AdminCustomers";
 import AdminAnalytics from "./components/AdminAnalytics";
 import AdminSettings from "./components/AdminSettings";
 
-const BASE_URL = "https://gurugramartco-156182032376.asia-south2.run.app";
+const BASE_URL = "/api";
 
 // Enhanced TabsList Component with Perfect Responsiveness
 const ResponsiveTabsList = ({ children, className = "" }) => {
@@ -225,13 +225,10 @@ const AdminDashboard = () => {
     }
     console.log("AdminDashboard socket token from localStorage:", token);
 
-    const socket = io(
-      "https://gurugramartco-156182032376.asia-south2.run.app/admin",
-      {
-        auth: { token },
-        withCredentials: true,
-      }
-    );
+    const socket = io("/api/admin", {
+      auth: { token },
+      withCredentials: true,
+    });
 
     socketRef.current = socket;
 
@@ -354,14 +351,11 @@ const AdminDashboard = () => {
     productData.images.forEach((file) => formData.append("images", file));
 
     try {
-      const res = await fetch(
-        "https://gurugramartco-156182032376.asia-south2.run.app/products",
-        {
-          method: "POST",
-          credentials: "include",
-          body: formData,
-        }
-      );
+      const res = await fetch("/api/products", {
+        method: "POST",
+        credentials: "include",
+        body: formData,
+      });
       const result = await res.json();
       if (!res.ok) throw new Error("Failed to add product");
       setProducts((prev) => [...prev, result]);
@@ -405,14 +399,11 @@ const AdminDashboard = () => {
     productData.images.forEach((file) => formData.append("images", file));
 
     try {
-      const res = await fetch(
-        `https://gurugramartco-156182032376.asia-south2.run.app/products/${editingProduct._id}`,
-        {
-          method: "PUT",
-          credentials: "include",
-          body: formData,
-        }
-      );
+      const res = await fetch(`/api/products/${editingProduct._id}`, {
+        method: "PUT",
+        credentials: "include",
+        body: formData,
+      });
       const result = await res.json();
       if (!res.ok) throw new Error("Failed to update product");
       setProducts((prev) =>
@@ -470,13 +461,10 @@ const AdminDashboard = () => {
       return;
 
     try {
-      const res = await fetch(
-        `https://gurugramartco-156182032376.asia-south2.run.app/products/${id}`,
-        {
-          method: "DELETE",
-          credentials: "include", // required if using session/cookie auth
-        }
-      );
+      const res = await fetch(`/api/products/${id}`, {
+        method: "DELETE",
+        credentials: "include", // required if using session/cookie auth
+      });
 
       if (!res.ok) throw new Error("Failed to delete");
 

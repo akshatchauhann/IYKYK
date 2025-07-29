@@ -4,8 +4,7 @@ import { useRealTimeData } from "../../context/realTimeDataContext";
 import { useNotifications } from "../common/NotificationContext";
 
 // ✅ Backend URL
-const API_BASE_URL =
-  "https://gurugramartco-156182032376.asia-south2.run.app/cart";
+const API_BASE_URL = "/api/cart";
 
 // ✅ Helper to handle all fetch responses
 const handleApiResponse = async (response) => {

@@ -44,9 +44,8 @@ const getStoredWishlist = () => {
 };
 
 const ProductDetailPage = () => {
-const { user } = useAuth();
-const { showWarning } = useNotifications();
-
+  const { user } = useAuth();
+  const { showWarning } = useNotifications();
 
   const { id } = useParams();
   const location = useLocation();
@@ -126,9 +125,7 @@ const { showWarning } = useNotifications();
 
     const fetchProduct = async () => {
       try {
-        const res = await fetch(
-          `https://gurugramartco-156182032376.asia-south2.run.app/products/${id}`
-        );
+        const res = await fetch(`/api/products/${id}`);
         if (!res.ok) throw new Error("Failed to fetch product.");
         const data = await res.json();
         setProduct(data);
@@ -148,9 +145,7 @@ const { showWarning } = useNotifications();
     const fetchRelatedProducts = async () => {
       try {
         const res = await fetch(
-          `https://gurugramartco-156182032376.asia-south2.run.app/products?category=${encodeURIComponent(
-            product.category.main
-          )}`
+          `/api/products?category=${encodeURIComponent(product.category.main)}`
         );
         if (!res.ok) throw new Error("Failed to fetch related products.");
         const data = await res.json();
@@ -242,7 +237,7 @@ const { showWarning } = useNotifications();
     window.open(shareUrl, "_blank", "noopener,noreferrer");
   };
 
-   const handleFavoriteClick = () => {
+  const handleFavoriteClick = () => {
     if (!user) {
       showWarning("Please log in first");
       navigate("/login");
@@ -416,7 +411,7 @@ const { showWarning } = useNotifications();
                   </Link>
                 </div>
                 <button
-                   onClick={handleFavoriteClick}
+                  onClick={handleFavoriteClick}
                   className={`p-3 rounded-full border transition-all duration-300 ${
                     isFavorited
                       ? "bg-red-50 border-red-200 text-red-600"

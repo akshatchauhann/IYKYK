@@ -27,7 +27,7 @@ import { useNotifications } from "../components/common/NotificationContext"; // 
 import { useAuth } from "../context/authContext";
 
 // API Configuration
-const API_BASE_URL = "https://gurugramartco-156182032376.asia-south2.run.app";
+const API_BASE_URL = "/api";
 
 const Wishlist = () => {
   const [wishlistItems, setWishlistItems] = useState([]);

@@ -17,9 +17,7 @@ const SearchComponent = ({ mode = "desktop" }) => {
   const fetchSearchSuggestions = async (query) => {
     try {
       const res = await fetch(
-        `https://gurugramartco-156182032376.asia-south2.run.app/products/search?query=${encodeURIComponent(
-          query
-        )}`,
+        `/api/products/search?query=${encodeURIComponent(query)}`,
         { credentials: "include" }
       );
       const data = await res.json();

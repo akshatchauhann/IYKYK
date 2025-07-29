@@ -26,17 +26,15 @@ export const RealTimeDataProvider = ({ children }) => {
     // Fetch initial counts from backend APIs
     const fetchInitialCounts = async () => {
       try {
-        const cartRes = await fetch(
-          "https://gurugramartco-156182032376.asia-south2.run.app/cart/summary",
-          { credentials: "include" }
-        );
+        const cartRes = await fetch("/api/cart/summary", {
+          credentials: "include",
+        });
         const cartData = await cartRes.json();
         setCartCount(cartData.totalItems || 0);
 
-        const wishlistRes = await fetch(
-          "https://gurugramartco-156182032376.asia-south2.run.app/wishlist",
-          { credentials: "include" }
-        );
+        const wishlistRes = await fetch("/api/wishlist", {
+          credentials: "include",
+        });
         const wishlistData = await wishlistRes.json();
         setWishlistCount(wishlistData.items ? wishlistData.items.length : 0);
       } catch (err) {

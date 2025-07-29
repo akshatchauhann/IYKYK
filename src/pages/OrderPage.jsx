@@ -40,16 +40,13 @@ const Orders = () => {
   useEffect(() => {
     const fetchOrders = async () => {
       try {
-        const response = await fetch(
-          "https://gurugramartco-156182032376.asia-south2.run.app/orders",
-          {
-            method: "GET",
-            credentials: "include",
-            headers: {
-              "Content-Type": "application/json",
-            },
-          }
-        );
+        const response = await fetch("/api/orders", {
+          method: "GET",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        });
 
         if (!response.ok) throw new Error("Failed to fetch orders");
 
@@ -122,16 +119,13 @@ const Orders = () => {
 
   const handleViewDetails = async (orderId) => {
     try {
-      const response = await fetch(
-        `https://gurugramartco-156182032376.asia-south2.run.app/orders/${orderId}`,
-        {
-          method: "GET",
-          credentials: "include",
-          headers: {
-            "Content-Type": "application/json",
-          },
-        }
-      );
+      const response = await fetch(`/api/orders/${orderId}`, {
+        method: "GET",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
 
       if (!response.ok) throw new Error("Failed to fetch order details");
 

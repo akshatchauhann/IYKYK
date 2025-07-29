@@ -419,9 +419,7 @@ const Shop = () => {
       setFetchError(null);
 
       try {
-        const response = await fetch(
-          "https://gurugramartco-156182032376.asia-south2.run.app/products"
-        );
+        const response = await fetch("/api/products");
         if (!response.ok) {
           throw new Error("Failed to fetch artworks");
         }
