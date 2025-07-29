@@ -10,15 +10,12 @@ const Contact = () => {
     {
       icon: Phone,
       title: "Phone",
-      details: ["(+91) 96438 52008", "(+91) 8882104624"],
+      details: ["(+91) 8882104624"],
     },
     {
       icon: Mail,
       title: "Email",
-      details: [
-        "info@gurugramgallryofart.com",
-        "gurugramgalleryofart@gmail.com",
-      ],
+      details: ["info@gurugramartco.com", "gurugramgalleryofart@gmail.com"],
     },
   ];
 
