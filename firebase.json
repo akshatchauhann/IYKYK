@@ -6,7 +6,10 @@
     "rewrites": [
       {
         "source": "/api/**",
-        "destination": "https://gurugramartco-156182032376.asia-south2.run.app/api/**"
+        "run": {
+          "serviceId": "gurugramartco",
+          "region": "asia-south2"
+        }
       },
       {
         "source": "**",

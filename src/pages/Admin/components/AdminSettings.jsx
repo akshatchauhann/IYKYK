@@ -1,7 +1,7 @@
 import React from "react";
 import { Card, CardContent, Button } from "../AdminUI";
 import { useNavigate } from "react-router-dom";
-import { useAuth } from "../../context/AuthContext"; // Update path if needed
+import { useAuth } from "../../../context/authContext"; // Update path if needed
 
 const AdminSettings = () => {
   const navigate = useNavigate();
