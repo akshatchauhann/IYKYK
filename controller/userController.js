@@ -93,6 +93,7 @@ exports.verifyOtpAndRegister = async (req, res) => {
       httpOnly: true,
       secure: true,
       sameSite: "None",
+      path: "/",
       maxAge: 24 * 60 * 60 * 1000,
     });
 
@@ -138,6 +139,7 @@ exports.login = async (req, res) => {
       httpOnly: true,
       secure: true,
       sameSite: "None",
+      path: "/",
       maxAge: 24 * 60 * 60 * 1000, // 1 day
     });
 
@@ -162,6 +164,7 @@ exports.logout = (req, res) => {
       httpOnly: true,
       secure: true,
       sameSite: "None",
+      path: "/",
       maxAge: 24 * 60 * 60 * 1000, // 1 day
     });
     res.json({ message: "Logged out successfully" });
@@ -228,10 +231,6 @@ exports.verifyEmailChangeOtp = async (req, res) => {
 
     const user = await User.findById(userId);
     if (!user) return res.status(404).json({ message: "User not found" });
-
-    console.log("user.email =", user.email);
-    console.log("OTP submitted =", otp);
-    console.log("OTP stored =", otpStore.get(user.email));
 
     const isValid = otpStore.isValid(user.email, otp);
     if (!isValid) {
