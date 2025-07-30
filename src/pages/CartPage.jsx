@@ -199,14 +199,17 @@ const Cart = () => {
   const handleCheckout = async () => {
     const token = sessionStorage.getItem("token");
     try {
-      const res = await fetch(`/api/orders/init`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          // Authorization: `Bearer ${token}`,
-        },
-        credentials: "include",
-      });
+      const res = await fetch(
+        `https://gurugramartco-156182032376.asia-south2.run.app/orders/init`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            // Authorization: `Bearer ${token}`,
+          },
+          credentials: "include",
+        }
+      );
 
       const data = await res.json();
       if (res.ok) {

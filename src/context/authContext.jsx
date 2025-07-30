@@ -10,9 +10,12 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     const checkAuth = async () => {
       try {
-        const res = await fetch("/api/users/me", {
-          credentials: "include", // 👈 This sends HTTP-only cookie
-        });
+        const res = await fetch(
+          "https://gurugramartco-156182032376.asia-south2.run.app/users/me",
+          {
+            credentials: "include", // 👈 This sends HTTP-only cookie
+          }
+        );
 
         if (!res.ok) throw new Error("Not authenticated");
 
@@ -28,16 +31,33 @@ export const AuthProvider = ({ children }) => {
     checkAuth();
   }, []);
 
-  const login = (user) => {
-    setUser(user);
+  const login = async () => {
+    try {
+      const res = await fetch(
+        "https://gurugramartco-156182032376.asia-south2.run.app/users/me",
+        {
+          credentials: "include",
+        }
+      );
+      if (!res.ok) throw new Error("Failed to fetch user");
+
+      const data = await res.json();
+      setUser(data.user);
+    } catch (err) {
+      setUser(null);
+      console.error("Login failed while fetching user:", err.message);
+    }
   };
 
   const logout = async () => {
     try {
-      await fetch("/api/users/logout", {
-        method: "POST",
-        credentials: "include",
-      });
+      await fetch(
+        "https://gurugramartco-156182032376.asia-south2.run.app/users/logout",
+        {
+          method: "POST",
+          credentials: "include",
+        }
+      );
       setUser(null);
     } catch {
       console.log("Could not fetch the logout api");

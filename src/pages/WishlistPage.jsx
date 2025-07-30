@@ -27,7 +27,7 @@ import { useNotifications } from "../components/common/NotificationContext"; // 
 import { useAuth } from "../context/authContext";
 
 // API Configuration
-const API_BASE_URL = "/api";
+const API_BASE_URL = "https://gurugramartco-156182032376.asia-south2.run.app";
 
 const Wishlist = () => {
   const [wishlistItems, setWishlistItems] = useState([]);
@@ -60,24 +60,25 @@ const Wishlist = () => {
   const [fetched, setFetched] = useState(false);
 
   useEffect(() => {
-    if (!isLoggedin || fetched) return;
+    if (!isLoggedin || fetched) {
+      setError("You need to login to access your wishlist");
+      return;
+    }
 
     const fetchWishlistData = async () => {
       try {
         const res = await getWishlist();
         console.log("✅ Wishlist response:", res);
 
-        setWishlistItems(
-          (res.items || []).map((i) => {
-            const product = i.product || i;
-            return {
-              ...product,
-              id: product._id || i._id,
-            };
-          })
-        );
+        (res.items || [])
+          .filter((i) => i?.product) // skip unpopulated entries
+          .map((i) => ({
+            ...i.product,
+            id: i.product._id,
+          }));
 
         setFetched(true);
+        setIsLoading(false);
       } catch (err) {
         console.error("❌ Error fetching wishlist:", err.message);
         setError(err.message);
@@ -87,7 +88,7 @@ const Wishlist = () => {
     };
 
     fetchWishlistData();
-  }, [isLoggedin, fetched]);
+  }, []);
 
   const handleRemoveItem = async (productId) => {
     try {
@@ -408,6 +409,46 @@ const Wishlist = () => {
                 Please wait while we fetch your saved artworks...
               </p>
             </div>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  // Empty state (after loading)
+  if (!isLoading && sortedItems.length === 0) {
+    return (
+      <main className="min-h-screen bg-stone-50">
+        <section className="relative py-24 bg-gradient-to-br from-stone-100 via-amber-50/10 to-stone-200">
+          <div className="container mx-auto px-4 max-w-6xl">
+            <div className="text-center">
+              <div className="h-px bg-amber-600 w-20 mx-auto mb-8"></div>
+              <h1 className="font-serif text-5xl md:text-6xl font-light mb-6 text-stone-800 tracking-wide">
+                My Wishlist
+              </h1>
+              <p className="text-lg text-stone-600 font-light max-w-2xl mx-auto leading-relaxed">
+                Curated artworks you've saved for future consideration
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <div className="container mx-auto px-4 max-w-7xl py-20">
+          <div className="text-center py-24">
+            <div className="w-24 h-24 mx-auto mb-8 bg-stone-200 rounded-full flex items-center justify-center">
+              <Heart className="w-12 h-12 text-stone-400" />
+            </div>
+            <h3 className="font-serif text-3xl text-stone-800 mb-4">
+              Your wishlist is empty
+            </h3>
+            <p className="text-stone-600 mb-8 max-w-md mx-auto leading-relaxed">
+              Save artworks you love to build your perfect collection.
+            </p>
+            <Link to="/shop">
+              <button className="inline-flex items-center space-x-3 px-8 py-4 bg-stone-900 text-white hover:bg-stone-800 transition-colors rounded">
+                <span>Discover Art</span>
+              </button>
+            </Link>
           </div>
         </div>
       </main>

@@ -78,12 +78,15 @@ const Checkout = () => {
   // Address management functions
   const handleAddAddress = async () => {
     try {
-      const res = await fetch("/api/addresses", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify(addressForm),
-      });
+      const res = await fetch(
+        "https://gurugramartco-156182032376.asia-south2.run.app/addresses",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify(addressForm),
+        }
+      );
 
       if (res.ok) {
         const newAddress = await res.json();
@@ -113,12 +116,15 @@ const Checkout = () => {
 
   const handleEditAddress = async () => {
     try {
-      const res = await fetch(`/api/addresses/${editingAddress._id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify(addressForm),
-      });
+      const res = await fetch(
+        `https://gurugramartco-156182032376.asia-south2.run.app/addresses/${editingAddress._id}`,
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify(addressForm),
+        }
+      );
 
       if (res.ok) {
         const updatedAddress = await res.json();
@@ -153,10 +159,13 @@ const Checkout = () => {
 
   const handleDeleteAddress = async (addressId) => {
     try {
-      const res = await fetch(`/api/addresses/${addressId}`, {
-        method: "DELETE",
-        credentials: "include",
-      });
+      const res = await fetch(
+        `https://gurugramartco-156182032376.asia-south2.run.app/addresses/${addressId}`,
+        {
+          method: "DELETE",
+          credentials: "include",
+        }
+      );
 
       if (res.ok) {
         setSavedAddresses((prev) =>
@@ -228,9 +237,12 @@ const Checkout = () => {
     // Fetch addresses
     const fetchAddresses = async () => {
       try {
-        const res = await fetch("/api/addresses", {
-          credentials: "include",
-        });
+        const res = await fetch(
+          "https://gurugramartco-156182032376.asia-south2.run.app/addresses",
+          {
+            credentials: "include",
+          }
+        );
 
         if (!res.ok) throw new Error("Failed to fetch addresses");
         const data = await res.json();
@@ -511,36 +523,41 @@ const Checkout = () => {
 
                         try {
                           // Fetch Razorpay key
-                          const keyRes = await fetch("/api/payments/key");
+                          const keyRes = await fetch(
+                            "https://gurugramartco-156182032376.asia-south2.run.app/payments/key"
+                          );
                           const keyData = await keyRes.json();
                           const razorpayKey =
                             keyData.key || "YOUR_RAZORPAY_KEY";
 
                           // Create order
-                          const orderRes = await fetch("/api/orders", {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            credentials: "include",
-                            body: JSON.stringify({
-                              items: cartItems.map((item) => ({
-                                product: item.product._id,
-                                quantity: item.quantity || 1,
-                              })),
-                              shippingAddress: {
-                                fullName:
-                                  selectedAddress?.name ||
-                                  selectedAddress?.nickname ||
-                                  selectedAddress?.type ||
-                                  "",
-                                mobile: selectedAddress?.phone || "",
-                                pin: selectedAddress?.zip || "",
-                                address: selectedAddress?.street || "",
-                                city: selectedAddress?.city || "",
-                                state: selectedAddress?.state || "",
-                                country: selectedAddress?.country || "India",
-                              },
-                            }),
-                          });
+                          const orderRes = await fetch(
+                            "https://gurugramartco-156182032376.asia-south2.run.app/orders",
+                            {
+                              method: "POST",
+                              headers: { "Content-Type": "application/json" },
+                              credentials: "include",
+                              body: JSON.stringify({
+                                items: cartItems.map((item) => ({
+                                  product: item.product._id,
+                                  quantity: item.quantity || 1,
+                                })),
+                                shippingAddress: {
+                                  fullName:
+                                    selectedAddress?.name ||
+                                    selectedAddress?.nickname ||
+                                    selectedAddress?.type ||
+                                    "",
+                                  mobile: selectedAddress?.phone || "",
+                                  pin: selectedAddress?.zip || "",
+                                  address: selectedAddress?.street || "",
+                                  city: selectedAddress?.city || "",
+                                  state: selectedAddress?.state || "",
+                                  country: selectedAddress?.country || "India",
+                                },
+                              }),
+                            }
+                          );
 
                           if (!orderRes.ok) {
                             showNotification(
@@ -555,7 +572,7 @@ const Checkout = () => {
 
                           // Create Razorpay order
                           const res = await fetch(
-                            `/api/payments/create/${orderId}`,
+                            `https://gurugramartco-156182032376.asia-south2.run.app/payments/create/${orderId}`,
                             {
                               method: "POST",
                               headers: { "Content-Type": "application/json" },
@@ -586,32 +603,38 @@ const Checkout = () => {
                               description: "Order Payment",
                               order_id: data.razorpayOrder.id,
                               handler: async function (response) {
-                                await fetch("/api/payments/verify", {
-                                  method: "POST",
-                                  headers: {
-                                    "Content-Type": "application/json",
-                                  },
-                                  credentials: "include",
-                                  body: JSON.stringify({
-                                    razorpay_order_id:
-                                      response.razorpay_order_id,
-                                    razorpay_payment_id:
-                                      response.razorpay_payment_id,
-                                    razorpay_signature:
-                                      response.razorpay_signature,
-                                    orderDetails: {
-                                      orderId,
-                                      items: cartItems,
-                                      total,
+                                await fetch(
+                                  "https://gurugramartco-156182032376.asia-south2.run.app/payments/verify",
+                                  {
+                                    method: "POST",
+                                    headers: {
+                                      "Content-Type": "application/json",
                                     },
-                                  }),
-                                });
+                                    credentials: "include",
+                                    body: JSON.stringify({
+                                      razorpay_order_id:
+                                        response.razorpay_order_id,
+                                      razorpay_payment_id:
+                                        response.razorpay_payment_id,
+                                      razorpay_signature:
+                                        response.razorpay_signature,
+                                      orderDetails: {
+                                        orderId,
+                                        items: cartItems,
+                                        total,
+                                      },
+                                    }),
+                                  }
+                                );
 
                                 // Clear the cart after payment
-                                await fetch("/api/cart/clear", {
-                                  method: "DELETE",
-                                  credentials: "include",
-                                });
+                                await fetch(
+                                  "https://gurugramartco-156182032376.asia-south2.run.app/cart/clear",
+                                  {
+                                    method: "DELETE",
+                                    credentials: "include",
+                                  }
+                                );
 
                                 setCartItems([]);
                                 setActiveStep(2);

@@ -125,7 +125,9 @@ const ProductDetailPage = () => {
 
     const fetchProduct = async () => {
       try {
-        const res = await fetch(`/api/products/${id}`);
+        const res = await fetch(
+          `https://gurugramartco-156182032376.asia-south2.run.app/products/${id}`
+        );
         if (!res.ok) throw new Error("Failed to fetch product.");
         const data = await res.json();
         setProduct(data);
@@ -145,7 +147,9 @@ const ProductDetailPage = () => {
     const fetchRelatedProducts = async () => {
       try {
         const res = await fetch(
-          `/api/products?category=${encodeURIComponent(product.category.main)}`
+          `https://gurugramartco-156182032376.asia-south2.run.app/products?category=${encodeURIComponent(
+            product.category.main
+          )}`
         );
         if (!res.ok) throw new Error("Failed to fetch related products.");
         const data = await res.json();

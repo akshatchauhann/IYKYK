@@ -47,14 +47,17 @@ export default function LoginForm() {
     setIsLoading(true);
 
     try {
-      const res = await fetch("/api/users/login", {
-        method: "POST",
-        credentials: "include", // 👈 sends the cookie
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ email, password }),
-      });
+      const res = await fetch(
+        "https://gurugramartco-156182032376.asia-south2.run.app/users/login",
+        {
+          method: "POST",
+          credentials: "include", // 👈 sends the cookie
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ email, password }),
+        }
+      );
 
       const data = await res.json();
 

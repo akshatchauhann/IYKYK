@@ -26,12 +26,15 @@ const Shop = () => {
       setError(null);
 
       // Use the same endpoint as your Shop page
-      const response = await fetch("/api/products", {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
+      const response = await fetch(
+        "https://gurugramartco-156182032376.asia-south2.run.app/products",
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
 
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);

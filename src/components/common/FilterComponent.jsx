@@ -15,7 +15,9 @@ const FilterComponent = ({
       setLoading(true);
       setError(null);
       try {
-        const response = await fetch("/api/products/categories");
+        const response = await fetch(
+          "https://gurugramartco-156182032376.asia-south2.run.app/products/categories"
+        );
         if (!response.ok) {
           throw new Error("Failed to fetch categories");
         }

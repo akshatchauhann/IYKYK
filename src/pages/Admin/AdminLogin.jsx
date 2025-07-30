@@ -17,24 +17,23 @@ const AdminLogin = () => {
     setError("");
 
     try {
-      const res = await fetch("/api/admin/login", {
-        method: "POST",
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ email, password, role }),
-      });
+      const res = await fetch(
+        "https://gurugramartco-156182032376.asia-south2.run.app/admin/login",
+        {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ email, password, role }),
+        }
+      );
 
       const data = await res.json();
       if (!res.ok) throw new Error(data.message);
 
-      // Optional: store token for other reasons (not needed for cookie auth)
-      if (data.token) {
-        localStorage.setItem("accessToken", data.token);
-      }
-
-      login(data.token); // ✅ Triggers AuthContext to refetch user
+      await login(); // ✅ Now fetches real user object
+      navigate("/admin/dashboard"); // ✅ Navigate only after user is set
     } catch (err) {
       setError(err.message || "Login failed");
     }

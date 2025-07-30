@@ -44,7 +44,7 @@ const Notifications = () => {
     const token = sessionStorage.getItem("token");
     if (!token) return;
 
-    socket = io("/api", {
+    socket = io("https://gurugramartco-156182032376.asia-south2.run.app", {
       auth: { token },
       withCredentials: true,
     });
