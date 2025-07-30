@@ -1,4 +1,5 @@
 const jwt = require("jsonwebtoken");
+const cookie = require("cookie"); // <-- needed to parse cookie
 const {
   setSocketId,
   getSocketId,
@@ -6,17 +7,20 @@ const {
 } = require("./connectedUsers");
 
 module.exports = function (io) {
-  // Middleware for authenticating socket connection using JWT
-  io.use(async (socket, next) => {
+  // ✅ Use cookie-based JWT auth
+  io.use((socket, next) => {
     try {
-      const token = socket.handshake.auth.token;
+      const cookies = cookie.parse(socket.request.headers.cookie || "");
+      const token = cookies.accessToken;
+
       if (!token) return next(new Error("Authentication required"));
 
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
-      socket.user = decoded; // Attach user data to socket
-      return next();
+      socket.user = decoded;
+      next();
     } catch (err) {
-      return next(new Error("Invalid token"));
+      console.error("❌ Socket auth failed:", err.message);
+      next(new Error("Unauthorized"));
     }
   });
 
@@ -27,18 +31,12 @@ module.exports = function (io) {
 
     console.log(`✅ User ${userId} connected via socket ${socket.id}`);
 
-    // Optional welcome notification
     socket.emit("receive-notification", {
       message: `Welcome ${
         socket.user.name || "User"
       }! Real-time notifications enabled.`,
     });
-    console.log(
-      "🔔 Sent welcome notification to",
-      socket.user.name || socket.user.id
-    );
 
-    // Server listens for send-notification events (e.g. from admin panel)
     socket.on("send-notification", ({ toUserId, message }) => {
       const targetSocketId = getSocketId(toUserId);
       if (targetSocketId) {
@@ -48,7 +46,6 @@ module.exports = function (io) {
       }
     });
 
-    // Handle disconnection
     socket.on("disconnect", () => {
       removeSocketId(userId);
       console.log(`🔌 User ${userId} disconnected`);
