@@ -105,8 +105,9 @@ const paymentConfirmation = async (to, order) => {
   const html = `
     <h2>🎉 Payment Successful!</h2>
     <p>Hi ${order.userName || "Customer"},</p>
-    <p>Your payment for <strong>Order #$
-      {order._id}</strong> has been successfully received.</p>
+    <p>Your payment for <strong>Order #${
+      order._id
+    }</strong> has been successfully received.</p>
     <ul>
       <li><strong>Total Paid:</strong> ₹${order.totalAmount}</li>
       <li><strong>Payment Method:</strong> ${order.paymentMethod}</li>
