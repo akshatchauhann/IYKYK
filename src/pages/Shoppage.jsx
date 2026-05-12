@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../config/api";
 import React, { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -420,7 +421,7 @@ const Shop = () => {
 
       try {
         const response = await fetch(
-          "https://gurugramartco-156182032376.asia-south2.run.app/products"
+          `${API_BASE_URL}/products`
         );
         if (!response.ok) {
           throw new Error("Failed to fetch artworks");

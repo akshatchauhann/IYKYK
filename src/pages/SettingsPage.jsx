@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../config/api";
 import React, { useState, useEffect } from "react";
 import { User, Mail, Save, Camera, Phone, Check } from "lucide-react";
 
@@ -19,7 +20,7 @@ const Settings = () => {
     const fetchUser = async () => {
       try {
         const res = await fetch(
-          "https://gurugramartco-156182032376.asia-south2.run.app/users/getMe",
+          `${API_BASE_URL}/users/getMe`,
           {
             method: "GET",
             credentials: "include", // important for cookies
@@ -61,7 +62,7 @@ const Settings = () => {
 
     try {
       const res = await fetch(
-        "https://gurugramartco-156182032376.asia-south2.run.app/users/updateProfile",
+        `${API_BASE_URL}/users/updateProfile`,
         {
           method: "PUT",
           headers: {

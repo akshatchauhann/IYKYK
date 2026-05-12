@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../config/api";
 import { createContext, useContext, useEffect, useState } from "react";
 
 const AuthContext = createContext();
@@ -11,7 +12,7 @@ export const AuthProvider = ({ children }) => {
     const checkAuth = async () => {
       try {
         const res = await fetch(
-          "https://gurugramartco-156182032376.asia-south2.run.app/users/me",
+          `${API_BASE_URL}/users/me`,
           {
             credentials: "include", // 👈 This sends HTTP-only cookie
           }
@@ -34,7 +35,7 @@ export const AuthProvider = ({ children }) => {
   const login = async () => {
     try {
       const res = await fetch(
-        "https://gurugramartco-156182032376.asia-south2.run.app/users/me",
+        `${API_BASE_URL}/users/me`,
         {
           credentials: "include",
         }
@@ -52,7 +53,7 @@ export const AuthProvider = ({ children }) => {
   const logout = async () => {
     try {
       await fetch(
-        "https://gurugramartco-156182032376.asia-south2.run.app/users/logout",
+        `${API_BASE_URL}/users/logout`,
         {
           method: "POST",
           credentials: "include",

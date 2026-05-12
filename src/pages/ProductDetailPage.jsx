@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../config/api";
 /* eslint-disable no-unused-vars */
 import React, { useState, useEffect, useRef } from "react";
 import { useParams, useLocation, Link } from "react-router-dom";
@@ -126,7 +127,7 @@ const ProductDetailPage = () => {
     const fetchProduct = async () => {
       try {
         const res = await fetch(
-          `https://gurugramartco-156182032376.asia-south2.run.app/products/${id}`
+          `${API_BASE_URL}/products/${id}`
         );
         if (!res.ok) throw new Error("Failed to fetch product.");
         const data = await res.json();
@@ -147,7 +148,7 @@ const ProductDetailPage = () => {
     const fetchRelatedProducts = async () => {
       try {
         const res = await fetch(
-          `https://gurugramartco-156182032376.asia-south2.run.app/products?category=${encodeURIComponent(
+          `${API_BASE_URL}/products?category=${encodeURIComponent(
             product.category.main
           )}`
         );

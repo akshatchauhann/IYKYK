@@ -1,9 +1,8 @@
+import { API_BASE_URL } from "../../config/api";
 // AddToWishlist.jsx - Hook + Wishlist API with Cookie-based Auth
 import { useState } from "react";
 
-// ✅ Backend URL
-const API_BASE_URL =
-  "https://gurugramartco-156182032376.asia-south2.run.app/wishlist";
+const WISHLIST_API_BASE = `${API_BASE_URL}/wishlist`;
 
 // ✅ Handle all fetch responses
 const handleApiResponse = async (response) => {
@@ -20,7 +19,7 @@ const handleApiResponse = async (response) => {
 export const wishlistService = {
   // Add single product to wishlist
   addToWishlist: async (productId, options = {}) => {
-    const response = await fetch(`${API_BASE_URL}/add`, {
+    const response = await fetch(`${WISHLIST_API_BASE}/add`, {
       method: "POST",
       credentials: "include",
       headers: {
@@ -36,7 +35,7 @@ export const wishlistService = {
 
   // Remove item from wishlist
   removeFromWishlist: async (productId) => {
-    const response = await fetch(`${API_BASE_URL}/remove/${productId}`, {
+    const response = await fetch(`${WISHLIST_API_BASE}/remove/${productId}`, {
       method: "DELETE",
       credentials: "include",
     });
@@ -45,7 +44,7 @@ export const wishlistService = {
 
   // Get all wishlist items
   getWishlist: async () => {
-    const response = await fetch(`${API_BASE_URL}`, {
+    const response = await fetch(`${WISHLIST_API_BASE}`, {
       method: "GET",
       credentials: "include",
     });
@@ -54,7 +53,7 @@ export const wishlistService = {
 
   // Remove multiple items
   removeMultipleFromWishlist: async (productIds) => {
-    const response = await fetch(`${API_BASE_URL}/remove-multiple`, {
+    const response = await fetch(`${WISHLIST_API_BASE}/remove-multiple`, {
       method: "DELETE",
       credentials: "include",
       headers: {

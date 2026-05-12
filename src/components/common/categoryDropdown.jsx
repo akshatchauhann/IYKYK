@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../../config/api";
 import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 
@@ -24,7 +25,7 @@ const CategoryDropdown = ({
       try {
         setLoading(true);
         const response = await fetch(
-          "https://gurugramartco-156182032376.asia-south2.run.app/products/categories"
+          `${API_BASE_URL}/products/categories`
         );
         if (!response.ok) throw new Error("Network error");
         const data = await response.json();

@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../../config/api";
 /* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable no-unused-vars */
 // components/sections/Shop.jsx
@@ -27,7 +28,7 @@ const Shop = () => {
 
       // Use the same endpoint as your Shop page
       const response = await fetch(
-        "https://gurugramartco-156182032376.asia-south2.run.app/products",
+        `${API_BASE_URL}/products`,
         {
           method: "GET",
           headers: {

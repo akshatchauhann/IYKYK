@@ -1,11 +1,10 @@
+import { API_BASE_URL } from "../../config/api";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom"; // ✅ Added
 import { useRealTimeData } from "../../context/realTimeDataContext";
 import { useNotifications } from "../common/NotificationContext";
 
-// ✅ Backend URL
-const API_BASE_URL =
-  "https://gurugramartco-156182032376.asia-south2.run.app/cart";
+const CART_API_BASE = `${API_BASE_URL}/cart`;
 
 // ✅ Helper to handle all fetch responses
 const handleApiResponse = async (response) => {
@@ -21,7 +20,7 @@ const handleApiResponse = async (response) => {
 // ✅ Cart Service with Cookie Auth (credentials: 'include')
 export const cartService = {
   addToCart: async (productId, quantity = 1, options = {}) => {
-    const response = await fetch(`${API_BASE_URL}/add`, {
+    const response = await fetch(`${CART_API_BASE}/add`, {
       method: "POST",
       credentials: "include",
       headers: {
@@ -37,7 +36,7 @@ export const cartService = {
   },
 
   bulkAddToCart: async (items) => {
-    const response = await fetch(`${API_BASE_URL}/bulkadd`, {
+    const response = await fetch(`${CART_API_BASE}/bulkadd`, {
       method: "POST",
       credentials: "include",
       headers: {
@@ -49,7 +48,7 @@ export const cartService = {
   },
 
   updateCartItem: async (productId, quantity) => {
-    const response = await fetch(`${API_BASE_URL}/update`, {
+    const response = await fetch(`${CART_API_BASE}/update`, {
       method: "PUT",
       credentials: "include",
       headers: {
@@ -61,7 +60,7 @@ export const cartService = {
   },
 
   removeFromCart: async (productId) => {
-    const response = await fetch(`${API_BASE_URL}/remove/${productId}`, {
+    const response = await fetch(`${CART_API_BASE}/remove/${productId}`, {
       method: "DELETE",
       credentials: "include",
     });
@@ -69,14 +68,14 @@ export const cartService = {
   },
 
   getCart: async () => {
-    const response = await fetch(`${API_BASE_URL}`, {
+    const response = await fetch(`${CART_API_BASE}`, {
       credentials: "include",
     });
     return await handleApiResponse(response);
   },
 
   clearCart: async () => {
-    const response = await fetch(`${API_BASE_URL}/clear`, {
+    const response = await fetch(`${CART_API_BASE}/clear`, {
       method: "DELETE",
       credentials: "include",
     });
@@ -84,7 +83,7 @@ export const cartService = {
   },
 
   applyCoupon: async (couponCode) => {
-    const response = await fetch(`${API_BASE_URL}/coupon`, {
+    const response = await fetch(`${CART_API_BASE}/coupon`, {
       method: "POST",
       credentials: "include",
       headers: {
@@ -96,7 +95,7 @@ export const cartService = {
   },
 
   getCartSummary: async () => {
-    const response = await fetch(`${API_BASE_URL}/summary`, {
+    const response = await fetch(`${CART_API_BASE}/summary`, {
       credentials: "include",
     });
     return await handleApiResponse(response);

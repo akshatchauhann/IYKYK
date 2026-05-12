@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../../config/api";
 import React, { useState, useEffect, useRef } from "react";
 import io from "socket.io-client";
 import {
@@ -36,7 +37,7 @@ import AdminCustomers from "./components/AdminCustomers";
 import AdminAnalytics from "./components/AdminAnalytics";
 import AdminSettings from "./components/AdminSettings";
 
-const BASE_URL = "https://gurugramartco-156182032376.asia-south2.run.app";
+const BASE_URL = `${API_BASE_URL}`;
 
 // Enhanced TabsList Component with Perfect Responsiveness
 const ResponsiveTabsList = ({ children, className = "" }) => {
@@ -226,7 +227,7 @@ const AdminDashboard = () => {
     console.log("AdminDashboard socket token from localStorage:", token);
 
     const socket = io(
-      "https://gurugramartco-156182032376.asia-south2.run.app/admin",
+      `${API_BASE_URL}/admin`,
       {
         auth: { token },
         withCredentials: true,
@@ -355,7 +356,7 @@ const AdminDashboard = () => {
 
     try {
       const res = await fetch(
-        "https://gurugramartco-156182032376.asia-south2.run.app/products",
+        `${API_BASE_URL}/products`,
         {
           method: "POST",
           credentials: "include",
@@ -406,7 +407,7 @@ const AdminDashboard = () => {
 
     try {
       const res = await fetch(
-        `https://gurugramartco-156182032376.asia-south2.run.app/products/${editingProduct._id}`,
+        `${API_BASE_URL}/products/${editingProduct._id}`,
         {
           method: "PUT",
           credentials: "include",
@@ -471,7 +472,7 @@ const AdminDashboard = () => {
 
     try {
       const res = await fetch(
-        `https://gurugramartco-156182032376.asia-south2.run.app/products/${id}`,
+        `${API_BASE_URL}/products/${id}`,
         {
           method: "DELETE",
           credentials: "include", // required if using session/cookie auth

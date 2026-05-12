@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../config/api";
 /* eslint-disable no-unused-vars */
 import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -40,7 +41,7 @@ const AddressesPage = () => {
   const fetchAddresses = async () => {
     try {
       const res = await fetch(
-        "https://gurugramartco-156182032376.asia-south2.run.app/addresses",
+        `${API_BASE_URL}/addresses`,
         {
           credentials: "include",
         }
@@ -70,8 +71,8 @@ const AddressesPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     const url = isEditing
-      ? `https://gurugramartco-156182032376.asia-south2.run.app/addresses/${editId}`
-      : "https://gurugramartco-156182032376.asia-south2.run.app/addresses";
+      ? `${API_BASE_URL}/addresses/${editId}`
+      : `${API_BASE_URL}/addresses`;
     const method = isEditing ? "PUT" : "POST";
 
     try {
@@ -101,7 +102,7 @@ const AddressesPage = () => {
   const deleteAddress = async (id) => {
     try {
       const res = await fetch(
-        `https://gurugramartco-156182032376.asia-south2.run.app/addresses/${id}`,
+        `${API_BASE_URL}/addresses/${id}`,
         {
           method: "DELETE",
           credentials: "include",

@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../config/api";
 import { useState, useEffect } from "react";
 import io from "socket.io-client";
 import { motion } from "framer-motion";
@@ -44,7 +45,7 @@ const Notifications = () => {
     const token = sessionStorage.getItem("token");
     if (!token) return;
 
-    socket = io("https://gurugramartco-156182032376.asia-south2.run.app", {
+    socket = io(`${API_BASE_URL}`, {
       auth: { token },
       withCredentials: true,
     });

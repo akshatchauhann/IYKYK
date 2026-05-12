@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../../config/api";
 /* eslint-disable no-unused-vars */
 // components/SearchComponent.jsx
 import React, { useState, useEffect, useRef } from "react";
@@ -17,7 +18,7 @@ const SearchComponent = ({ mode = "desktop" }) => {
   const fetchSearchSuggestions = async (query) => {
     try {
       const res = await fetch(
-        `https://gurugramartco-156182032376.asia-south2.run.app/products/search?query=${encodeURIComponent(
+        `${API_BASE_URL}/products/search?query=${encodeURIComponent(
           query
         )}`,
         { credentials: "include" }

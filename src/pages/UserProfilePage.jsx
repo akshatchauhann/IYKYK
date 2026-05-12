@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../config/api";
 import React, { useState, useMemo, useCallback, useEffect } from "react";
 import {
   User,
@@ -27,7 +28,7 @@ const UserProfile = () => {
   const [otp, setOtp] = useState("");
   const [newEmail, setNewEmail] = useState("");
 
-  const BASE_URL = "https://gurugramartco-156182032376.asia-south2.run.app";
+  const BASE_URL = `${API_BASE_URL}`;
 
   useEffect(() => {
     const fetchUserProfile = async () => {

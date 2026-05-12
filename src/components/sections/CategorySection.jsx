@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../../config/api";
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 const CategorySection = () => {
@@ -12,7 +13,7 @@ const CategorySection = () => {
       try {
         setLoading(true);
         const response = await fetch(
-          "https://gurugramartco-156182032376.asia-south2.run.app/products/categories"
+          `${API_BASE_URL}/products/categories`
         );
 
         if (!response.ok) {

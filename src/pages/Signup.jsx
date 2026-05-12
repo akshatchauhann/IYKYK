@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../config/api";
 // import { useEffect, useState } from "react";
 // import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
@@ -40,7 +41,7 @@ const Signup = () => {
 
     try {
       const res = await fetch(
-        "https://gurugramartco-156182032376.asia-south2.run.app/users/register/send-otp",
+        `${API_BASE_URL}/users/register/send-otp`,
         {
           method: "POST",
           credentials: "include",
@@ -66,7 +67,7 @@ const Signup = () => {
 
     try {
       const res = await fetch(
-        "https://gurugramartco-156182032376.asia-south2.run.app/users/register/verify",
+        `${API_BASE_URL}/users/register/verify`,
         {
           method: "POST",
           credentials: "include", // 👈 sends the cookie

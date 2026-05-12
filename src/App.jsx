@@ -1,4 +1,4 @@
-import { Routes, Route, useLocation, Navigate } from "react-router-dom";
+import { Routes, Route, useLocation, Navigate, Outlet } from "react-router-dom";
 import { useState, useEffect } from "react";
 import Navbar from "./components/common/Navbar";
 import CustomCursor from "./components/animations/CustomCursor";
@@ -22,8 +22,6 @@ import Checkout from "./pages/CheckoutPage";
 import Settings from "./pages/SettingsPage";
 
 // Admin Pages
-import AdminSignup from "./pages/Admin/AdminSignup";
-import AdminLogin from "./pages/Admin/AdminLogin";
 import AdminDashboard from "./pages/Admin/AdminDashboard";
 
 // Contexts
@@ -32,7 +30,6 @@ import { RealTimeDataProvider } from "./context/realTimeDataContext";
 
 // Protected Routes
 import ProtectedRoute from "./components/common/ProtectedRoutes";
-import AdminRoute from "./components/common/AdminRoutes";
 
 // Hook to detect footer visibility
 const useFooterVisibility = () => {
@@ -110,12 +107,12 @@ const ConditionalFloatingText = () => {
   );
 };
 
-const AdminLayout = ({ children }) => (
+const AdminLayout = () => (
   <NotificationProvider position="top-right" maxNotifications={3}>
     <div className="relative">
       <CustomCursor />
       <ScrollToTop />
-      {children}
+      <Outlet />
     </div>
   </NotificationProvider>
 );
@@ -138,42 +135,14 @@ const MainLayout = ({ children }) => (
 const App = () => {
   return (
     <Routes>
-      {/* Admin Routes */}
-      <Route
-        path="/admin/*"
-        element={
-          <AdminLayout>
-            <Routes>
-              <Route path="signup" element={<AdminSignup />} />
-              <Route path="login" element={<AdminLogin />} />
-              <Route
-                path="dashboard"
-                element={
-                  <AdminRoute>
-                    <AdminDashboard />
-                  </AdminRoute>
-                }
-              />
-              <Route
-                path="*"
-                element={
-                  <main className="min-h-screen bg-black text-white flex items-center justify-center">
-                    <div className="text-center">
-                      <h1 className="text-4xl mb-4">🔒 Admin Page Not Found</h1>
-                      <a
-                        href="/admin/dashboard"
-                        className="bg-amber-600 px-6 py-3 rounded-lg text-white hover:bg-amber-700"
-                      >
-                        Back to Dashboard
-                      </a>
-                    </div>
-                  </main>
-                }
-              />
-            </Routes>
-          </AdminLayout>
-        }
-      />
+      {/* Admin: nested routes so /admin and /admin/dashboard both resolve */}
+      <Route path="/admin" element={<AdminLayout />}>
+        <Route index element={<AdminDashboard />} />
+        <Route path="dashboard" element={<AdminDashboard />} />
+        <Route path="login" element={<Navigate to="/admin" replace />} />
+        <Route path="signup" element={<Navigate to="/admin" replace />} />
+        <Route path="*" element={<Navigate to="/admin" replace />} />
+      </Route>
 
       {/* Main App Routes */}
       <Route

@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../config/api";
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useCart } from "../components/common/Addtocart";
@@ -79,7 +80,7 @@ const Checkout = () => {
   const handleAddAddress = async () => {
     try {
       const res = await fetch(
-        "https://gurugramartco-156182032376.asia-south2.run.app/addresses",
+        `${API_BASE_URL}/addresses`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -117,7 +118,7 @@ const Checkout = () => {
   const handleEditAddress = async () => {
     try {
       const res = await fetch(
-        `https://gurugramartco-156182032376.asia-south2.run.app/addresses/${editingAddress._id}`,
+        `${API_BASE_URL}/addresses/${editingAddress._id}`,
         {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
@@ -160,7 +161,7 @@ const Checkout = () => {
   const handleDeleteAddress = async (addressId) => {
     try {
       const res = await fetch(
-        `https://gurugramartco-156182032376.asia-south2.run.app/addresses/${addressId}`,
+        `${API_BASE_URL}/addresses/${addressId}`,
         {
           method: "DELETE",
           credentials: "include",
@@ -238,7 +239,7 @@ const Checkout = () => {
     const fetchAddresses = async () => {
       try {
         const res = await fetch(
-          "https://gurugramartco-156182032376.asia-south2.run.app/addresses",
+          `${API_BASE_URL}/addresses`,
           {
             credentials: "include",
           }
@@ -524,7 +525,7 @@ const Checkout = () => {
                         try {
                           // Fetch Razorpay key
                           const keyRes = await fetch(
-                            "https://gurugramartco-156182032376.asia-south2.run.app/payments/key"
+                            `${API_BASE_URL}/payments/key`
                           );
                           const keyData = await keyRes.json();
                           const razorpayKey =
@@ -532,7 +533,7 @@ const Checkout = () => {
 
                           // Create order
                           const orderRes = await fetch(
-                            "https://gurugramartco-156182032376.asia-south2.run.app/orders",
+                            `${API_BASE_URL}/orders`,
                             {
                               method: "POST",
                               headers: { "Content-Type": "application/json" },
@@ -572,7 +573,7 @@ const Checkout = () => {
 
                           // Create Razorpay order
                           const res = await fetch(
-                            `https://gurugramartco-156182032376.asia-south2.run.app/payments/create/${orderId}`,
+                            `${API_BASE_URL}/payments/create/${orderId}`,
                             {
                               method: "POST",
                               headers: { "Content-Type": "application/json" },
@@ -604,7 +605,7 @@ const Checkout = () => {
                               order_id: data.razorpayOrder.id,
                               handler: async function (response) {
                                 await fetch(
-                                  "https://gurugramartco-156182032376.asia-south2.run.app/payments/verify",
+                                  `${API_BASE_URL}/payments/verify`,
                                   {
                                     method: "POST",
                                     headers: {
@@ -629,7 +630,7 @@ const Checkout = () => {
 
                                 // Clear the cart after payment
                                 await fetch(
-                                  "https://gurugramartco-156182032376.asia-south2.run.app/cart/clear",
+                                  `${API_BASE_URL}/cart/clear`,
                                   {
                                     method: "DELETE",
                                     credentials: "include",

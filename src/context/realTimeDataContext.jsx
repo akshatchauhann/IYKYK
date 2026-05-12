@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../config/api";
 import React, { createContext, useContext, useEffect, useState } from "react";
 import socketService from "../socket/socketConnection";
 import { useAuth } from "./authContext";
@@ -27,7 +28,7 @@ export const RealTimeDataProvider = ({ children }) => {
     const fetchInitialCounts = async () => {
       try {
         const cartRes = await fetch(
-          "https://gurugramartco-156182032376.asia-south2.run.app/cart/summary",
+          `${API_BASE_URL}/cart/summary`,
           {
             credentials: "include",
           }
@@ -36,7 +37,7 @@ export const RealTimeDataProvider = ({ children }) => {
         setCartCount(cartData.totalItems || 0);
 
         const wishlistRes = await fetch(
-          "https://gurugramartco-156182032376.asia-south2.run.app/wishlist",
+          `${API_BASE_URL}/wishlist`,
           {
             credentials: "include",
           }

@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../config/api";
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -41,7 +42,7 @@ const Orders = () => {
     const fetchOrders = async () => {
       try {
         const response = await fetch(
-          "https://gurugramartco-156182032376.asia-south2.run.app/orders",
+          `${API_BASE_URL}/orders`,
           {
             method: "GET",
             credentials: "include",
@@ -123,7 +124,7 @@ const Orders = () => {
   const handleViewDetails = async (orderId) => {
     try {
       const response = await fetch(
-        `https://gurugramartco-156182032376.asia-south2.run.app/orders/${orderId}`,
+        `${API_BASE_URL}/orders/${orderId}`,
         {
           method: "GET",
           credentials: "include",

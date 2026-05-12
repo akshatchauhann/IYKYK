@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../../config/api";
 import React, { useState, useEffect } from "react";
 
 const FilterComponent = ({
@@ -16,7 +17,7 @@ const FilterComponent = ({
       setError(null);
       try {
         const response = await fetch(
-          "https://gurugramartco-156182032376.asia-south2.run.app/products/categories"
+          `${API_BASE_URL}/products/categories`
         );
         if (!response.ok) {
           throw new Error("Failed to fetch categories");

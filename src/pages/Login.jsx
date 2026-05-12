@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../config/api";
 import React, { useState } from "react";
 import { motion, useMotionValue, useTransform } from "framer-motion";
 import { Mail, Lock, Eye, EyeOff, ArrowRight } from "lucide-react";
@@ -48,7 +49,7 @@ export default function LoginForm() {
 
     try {
       const res = await fetch(
-        "https://gurugramartco-156182032376.asia-south2.run.app/users/login",
+        `${API_BASE_URL}/users/login`,
         {
           method: "POST",
           credentials: "include", // 👈 sends the cookie

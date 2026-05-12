@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../config/api";
 // CartPage.jsx — Updated with common notification system
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -200,7 +201,7 @@ const Cart = () => {
     const token = sessionStorage.getItem("token");
     try {
       const res = await fetch(
-        `https://gurugramartco-156182032376.asia-south2.run.app/orders/init`,
+        `${API_BASE_URL}/orders/init`,
         {
           method: "POST",
           headers: {
