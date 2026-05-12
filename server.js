@@ -30,10 +30,7 @@ app.use(
 );
 
 const allowedOrigins = [
-  "https://www.gurugramartco.com",
-  "https://gurugramartco.com",
-  "https://gurguramartco.web.app",
-  "https://www.gurguramartco.web.app",
+  "http://localhost:5173/"
 ];
 
 app.use((req, res, next) => {
